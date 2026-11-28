@@ -121,7 +121,9 @@ public final class TreeScan {
                     // wood that doesn't join from here may still join from the block under it
                     if (joins || !Wood.sameWood(log, s)) seen.add(q.asLong());
                     if (!joins || Math.abs(q.getX() - origin.getX()) > radius || Math.abs(q.getZ() - origin.getZ()) > radius) continue;
-                    if (floodLogs >= maxLogs) {
+                    // max_logs is one tree's size, checked once the logs have owners; the flood also walks the touching
+                    // trees, and stops for good at four times that
+                    if (floodLogs >= 4 * maxLogs) {
                         tooBig = true;
                         return no("too big");
                     }
@@ -175,6 +177,10 @@ public final class TreeScan {
             ours.add(nodes.get(i));
         }
         if (owned == 0) return no("owned by another tree");
+        if (owned > maxLogs) {
+            tooBig = true;
+            return no("too big");
+        }
         // build rules (job/p2): leaves touching the owned logs, at least one per 8 logs, and natural leaves 1-2 above the top
         int leafCount = 0, top = Integer.MIN_VALUE;
         for (BlockPos p : ours) {

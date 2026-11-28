@@ -1207,6 +1207,21 @@ final class Parity {
         check("log bridge: bridge split between the trees", bridge >= 2 && bridge <= 3, bridge + " of 5 bridge logs stay with the neighbour");
         finish(120);
 
+        // max_logs counts the chopped tree's own logs: 19 are connected here, about half are this tree's
+        plot();
+        customTree(0, 0, 7, 2, "oak_log", "oak_leaves");
+        customTree(6, 0, 7, 2, "oak_log", "oak_leaves");
+        cmd("fill " + at(1, 3, 0) + " " + at(5, 3, 0) + " minecraft:oak_log[axis=x]");
+        tick(40);
+        cfg("max_logs", 16);
+        hold("minecraft:iron_axe");
+        chop(0, 0, 0);
+        int mineLeft = logsIn(0, 0, 0, 0, 6, 0), otherLeft = logsIn(6, 0, 0, 6, 6, 0);
+        check("crowded: a tree under max_logs falls though the touching trees add up to more", mineLeft == 0 && otherLeft == 7,
+            mineLeft + " left of the chopped trunk, neighbour " + otherLeft + " of 7, scan " + io.github.profetgit.vanillatimber.server.TreeScan.why);
+        finish(120);
+        cfg("max_logs", Config.Key.MAX_LOGS.def);
+
         // real dark oaks growing into each other
         plot();
         feature("dark_oak", 0, 0);

@@ -1,8 +1,9 @@
 # Changelog
 
-## 2.3.3 (unreleased)
+## 2.3.4 (unreleased)
 
 ### Fixed
+- **A big tree in a dense forest is no longer refused as "too big" because of its neighbours.** The `max_logs` limit counted the trunks of every touching tree; it now counts only the logs of the tree you chop. (A knot of trees more than four times the limit is still left alone.)
 - **Trees from worldgen mods fall whole.** Branch blocks (Naturalist Biomes) stayed hanging with their leaves, and trunks that mix logs with bark blocks of the same wood (William Wythers' Overhauled Overworld) only partly fell or not at all. Timber now treats the logs, bark blocks and `_branch` blocks of one wood as one trunk. Stripped wood joins a plain trunk only when it sits straight on top of it, and a log, bark block or branch you placed yourself is still left alone.
 
 ### Added
