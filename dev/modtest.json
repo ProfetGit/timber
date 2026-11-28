@@ -323,6 +323,19 @@
     }
   },
   "addons": {
+    "naturalist": {
+      "jars": [
+        "dev/addons/naturalist-biomes.jar",
+        "dev/addons/naturalist-lithostitched.jar"
+      ]
+    },
+    "wwoo": {
+      "jars": [
+        "dev/addons/wwoo-26.3.jar",
+        "dev/addons/wwoo-cristellib.jar",
+        "dev/addons/wwoo-cloth.jar"
+      ]
+    },
     "starlight": {
       "jars": [
         "dev/addons/ScalableLux-*.jar"

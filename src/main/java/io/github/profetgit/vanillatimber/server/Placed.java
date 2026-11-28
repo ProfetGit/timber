@@ -92,7 +92,7 @@ public final class Placed extends SavedData {
     }
 
     public static boolean isLog(BlockState s) {
-        return TreeTypes.forTrunk(s) != null;
+        return TreeTypes.forTrunk(s) != null || Wood.branch(s);
     }
 
     /** A player put a log at {@code pos}. */

@@ -90,7 +90,7 @@ public final class TreeScan {
         int radius = Config.radius(), maxLogs = Config.maxLogs(), maxBlocks = Config.maxBlocks();
         Placed placed = Placed.get(level);
         boolean protect = Config.on(Config.Key.PROTECT);
-        // flood (1.3.6 flood/*): 26 neighbours of the same log within the radius across, plus creaking hearts on a
+        // flood (1.3.6 flood/*): 26 neighbours of the same wood (Wood.joins) within the radius across, plus creaking hearts on a
         // face; node 0 is the chopped cell. Placed logs are walked through but never owned.
         List<BlockPos> nodes = new ArrayList<>();
         Long2IntOpenHashMap index = new Long2IntOpenHashMap();
@@ -104,6 +104,8 @@ public final class TreeScan {
         int floodLogs = 0;
         for (int i = 0; i < nodes.size(); i++) {
             BlockPos p = nodes.get(i);
+            // the chopped cell (and a chop-mode layer's) is already gone: it was the chopped block
+            BlockState here = level.getBlockState(p), from = i == 0 || here.isAir() ? chopped : here;
             for (int dx = -1; dx <= 1; dx++) for (int dy = -1; dy <= 1; dy++) for (int dz = -1; dz <= 1; dz++) {
                 if (dx == 0 && dy == 0 && dz == 0) continue;
                 BlockPos q = p.offset(dx, dy, dz);
@@ -115,8 +117,10 @@ public final class TreeScan {
                     seen.add(q.asLong());
                     heart.set(nodes.size());
                 } else {
-                    seen.add(q.asLong());
-                    if (!s.is(log) || Math.abs(q.getX() - origin.getX()) > radius || Math.abs(q.getZ() - origin.getZ()) > radius) continue;
+                    boolean joins = Wood.joins(log, from, s, dy == 1 && dx == 0 && dz == 0);
+                    // wood that doesn't join from here may still join from the block under it
+                    if (joins || !Wood.sameWood(log, s)) seen.add(q.asLong());
+                    if (!joins || Math.abs(q.getX() - origin.getX()) > radius || Math.abs(q.getZ() - origin.getZ()) > radius) continue;
                     if (floodLogs >= maxLogs) {
                         tooBig = true;
                         return no("too big");
@@ -341,7 +345,7 @@ public final class TreeScan {
 
     /** A trunk cell stands on ground unless the block below is {@code #timber:not_ground}, its own trunk or crown (a mushroom stem on a stem). */
     private static boolean ground(BlockState below, Block log, TreeType type) {
-        return !below.is(NOT_GROUND) && !below.is(log) && !type.isCrown(below);
+        return !below.is(NOT_GROUND) && !Wood.sameWood(log, below) && !type.isCrown(below);
     }
 
     private static Tree no(String reason) {

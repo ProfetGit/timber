@@ -1,0 +1,68 @@
+package io.github.profetgit.vanillatimber.server;
+
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+
+/**
+ * Which blocks make up one trunk. Worldgen mods build a tree from more than one block: logs with bark blocks
+ * ({@code stripped_spruce_log} + {@code stripped_spruce_wood}), or logs with their own branch blocks
+ * ({@code maple_log} + {@code maple_branch}, in no log tag), or a plain lower trunk under a stripped upper one (a
+ * Scots pine). A trunk is the chopped block, the log or bark block of the same wood, and that wood's branches: the block
+ * named {@code <wood>_branch}, or one in {@code #timber:branches} from the same mod. Between stripped and plain wood the
+ * trunk only crosses straight up, so a stripped build beside a tree stays.
+ */
+public final class Wood {
+    public static final TagKey<Block> BRANCHES = TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("timber", "branches"));
+    private static final Pattern LOG = Pattern.compile("(stripped_)?(.+?)_(log|wood|stem|hyphae)");
+    private static final Map<Block, Name> NAMES = new ConcurrentHashMap<>();
+
+    /** {@code kind}: "log" for logs and bark blocks, "stem" for the nether's, "branch", or "" for anything else. */
+    private record Name(String mod, String wood, boolean stripped, String kind) {}
+
+    private Wood() {}
+
+    /**
+     * Whether {@code s}, next to the trunk block {@code from}, is part of a trunk of {@code trunk} blocks; {@code above}:
+     * it sits straight on top of {@code from}.
+     */
+    static boolean joins(Block trunk, BlockState from, BlockState s, boolean above) {
+        if (s.is(trunk)) return true;
+        if (!sameWood(trunk, s)) return false;
+        Name b = name(s.getBlock());
+        return b.kind().equals("branch") || s.is(BRANCHES) || above || b.stripped() == name(from.getBlock()).stripped();
+    }
+
+    /** Whether {@code s} is wood of the same tree as {@code trunk}, stripped or not. */
+    static boolean sameWood(Block trunk, BlockState s) {
+        if (s.is(trunk)) return true;
+        if (s.isAir() || s.is(TreeTypes.NEVER)) return false;
+        Name a = name(trunk), b = name(s.getBlock());
+        if (a.kind().isEmpty() || !a.mod().equals(b.mod())) return false;
+        return s.is(BRANCHES) || a.wood().equals(b.wood()) && (b.kind().equals("branch") || b.kind().equals(a.kind()));
+    }
+
+    /** A branch block: not a trunk to chop, but part of one (and protected like a log when a player places it). */
+    static boolean branch(BlockState s) {
+        return s.is(BRANCHES) || name(s.getBlock()).kind().equals("branch");
+    }
+
+    private static Name name(Block block) {
+        return NAMES.computeIfAbsent(block, b -> {
+            Identifier id = BuiltInRegistries.BLOCK.getKey(b);
+            String path = id.getPath();
+            if (path.endsWith("_branch")) return new Name(id.getNamespace(), path.substring(0, path.length() - 7), false, "branch");
+            Matcher m = LOG.matcher(path);
+            if (!m.matches()) return new Name(id.getNamespace(), path, false, "");
+            String kind = m.group(3).equals("stem") || m.group(3).equals("hyphae") ? "stem" : "log";
+            return new Name(id.getNamespace(), m.group(2), m.group(1) != null, kind);
+        });
+    }
+}

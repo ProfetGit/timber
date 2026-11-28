@@ -580,7 +580,7 @@ final class Parity {
 
     // ---- groups ----
 
-    static final String[] ALL = {"oak", "swap", "gates", "protection", "neighbours", "direction", "stump", "landing", "modes", "durability", "anim", "pose", "robustness", "settings", "trees", "decor", "mangroves", "paleoaks", "giants", "perf_spruce", "fungi", "mushrooms", "custom_type", "modded_fallback", "azaleas", "swamps", "jungles", "m3sheet", "azshapes", "multibreak", "claims", "config_reload", "conflict", "crash", "migrate", "hooks", "replant", "knock", "chops", "layer", "screen", "land", "fall_time", "tools"};
+    static final String[] ALL = {"oak", "swap", "gates", "protection", "neighbours", "direction", "stump", "landing", "modes", "durability", "anim", "pose", "robustness", "settings", "trees", "decor", "mangroves", "paleoaks", "giants", "perf_spruce", "fungi", "mushrooms", "custom_type", "modded_fallback", "families", "azaleas", "swamps", "jungles", "m3sheet", "azshapes", "multibreak", "claims", "config_reload", "conflict", "crash", "migrate", "hooks", "replant", "knock", "chops", "layer", "screen", "land", "fall_time", "tools"};
 
     /** World rules and defaults every group assumes; run again after the world is reopened. */
     static void setup() {
@@ -609,8 +609,8 @@ final class Parity {
 
     static void run(String groups) {
         setup();
-        for (String g : java.util.stream.Stream.concat(java.util.Arrays.stream(ALL), java.util.stream.Stream.of("giants_xl", "m8sheet", "chopsheet", "layersheet", "widesheet", "ghosttrace", "looks", "looksdense", "looksdensebefore", "looksbefore", "looksprobe", "looksprobebefore", "looksplants", "looksplantsbefore")).toList()) {
-            if (!((groups.equals("all") && !g.startsWith("looks") && !g.equals("m8sheet") && !g.equals("chopsheet") && !g.equals("layersheet") && !g.equals("widesheet") && !g.equals("ghosttrace")) || ("," + groups + ",").contains("," + g + ","))) continue;
+        for (String g : java.util.stream.Stream.concat(java.util.Arrays.stream(ALL), java.util.stream.Stream.of("giants_xl", "m8sheet", "chopsheet", "layersheet", "widesheet", "ghosttrace", "looks", "looksdense", "looksdensebefore", "looksbefore", "looksprobe", "looksprobebefore", "looksplants", "looksplantsbefore", "realmods")).toList()) {
+            if (!((groups.equals("all") && !g.startsWith("looks") && !g.equals("m8sheet") && !g.equals("chopsheet") && !g.equals("layersheet") && !g.equals("widesheet") && !g.equals("ghosttrace") && !g.equals("realmods")) || ("," + groups + ",").contains("," + g + ","))) continue;
             long t0 = System.currentTimeMillis();
             SelfTest.group = g;
             try {
@@ -646,6 +646,8 @@ final class Parity {
                     case "mushrooms" -> mushrooms();
                     case "custom_type" -> customType();
                     case "modded_fallback" -> moddedFallback();
+                    case "families" -> families();
+                    case "realmods" -> realMods();
                     case "azaleas" -> azaleas();
                     case "swamps" -> leafWalk("swamp_oak", 12);
                     case "jungles" -> leafWalk("jungle_tree", 16);
@@ -2078,6 +2080,155 @@ final class Parity {
         info("  modded leaves: untagged LeavesBlock " + untagged + ", " + settled + " with distance < 7");
         fellAll("modded_fallback: a mod's log with untagged LeavesBlock leaves", p(0, 0, 0), s -> is(s, "vanilla_timber:test_log"), s -> is(s, "vanilla_timber:test_leaves"), s -> false);
         check("modded_fallback: the fixture leaves are a LeavesBlock outside #minecraft:leaves", untagged && settled > 0, "untagged " + untagged + ", settled " + settled);
+    }
+
+    private static String path(BlockState s) {
+        return BuiltInRegistries.BLOCK.getKey(s.getBlock()).getPath();
+    }
+
+    /** Issues #2 and #8: one trunk of several blocks (log + bark block, log + a mod's branch block) falls whole; another wood beside it stays. */
+    static void families() {
+        plot();
+        customTree(0, 0, 7, 2, "stripped_spruce_log", "spruce_leaves");
+        cmd("fill " + at(0, 4, 0) + " " + at(0, 6, 0) + " minecraft:stripped_spruce_wood");
+        tick(40);
+        fellAll("families: a stripped trunk with its bark blocks on top", p(0, 0, 0), s -> path(s).startsWith("stripped_spruce_"), s -> is(s, "minecraft:spruce_leaves"), s -> false);
+
+        plot();
+        customTree(0, 0, 6, 2, "oak_wood", "oak_leaves");
+        cmd("fill " + at(1, 2, 0) + " " + at(4, 2, 0) + " minecraft:oak_log[axis=x]");
+        cmd("fill " + at(3, 3, -1) + " " + at(5, 3, 1) + " minecraft:oak_leaves keep");
+        tick(40);
+        fellAll("families: a bark-block trunk with log limbs", p(0, 0, 0), s -> is(s, "minecraft:oak_wood") || is(s, "minecraft:oak_log"), s -> is(s, "minecraft:oak_leaves"), s -> false);
+
+        plot();
+        customTree(0, 0, 8, 2, "spruce_log", "spruce_leaves");
+        cmd("fill " + at(0, 4, 0) + " " + at(0, 7, 0) + " minecraft:stripped_spruce_log");
+        cmd("fill " + at(1, 5, 0) + " " + at(2, 5, 0) + " minecraft:stripped_spruce_wood");
+        tick(40);
+        fellAll("families: a plain lower trunk with a stripped top and bark limbs", p(0, 0, 0), s -> path(s).contains("spruce_") && !path(s).endsWith("_leaves"), s -> is(s, "minecraft:spruce_leaves"), s -> false);
+
+        // another wood, and the stripped form of this one, standing against the trunk
+        plot();
+        customTree(0, 0, 6, 2, "oak_log", "oak_leaves");
+        cmd("fill " + at(1, 0, 0) + " " + at(1, 2, 0) + " minecraft:stripped_oak_log");
+        cmd("fill " + at(-1, 0, 0) + " " + at(-1, 2, 0) + " minecraft:birch_log");
+        cmd("fill " + at(0, 0, 1) + " " + at(0, 1, 1) + " minecraft:dark_oak_wood");
+        tick(40);
+        hold("minecraft:netherite_axe");
+        destroy(p(0, 0, 0));
+        tick(2);
+        int own = blocks("minecraft:oak_log", 8), stripped = blocks("minecraft:stripped_oak_log", 8), birch = blocks("minecraft:birch_log", 8), dark = blocks("minecraft:dark_oak_wood", 8);
+        finish(160);
+        check("families: stripped, birch and dark oak blocks against an oak stay", own == 0 && stripped == 3 && birch == 3 && dark == 2,
+            "oak left " + own + ", stripped " + stripped + "/3, birch " + birch + "/3, dark oak wood " + dark + "/2");
+
+        if (BuiltInRegistries.BLOCK.getOptional(Identifier.fromNamespaceAndPath("vanilla_timber", "test_branch")).isEmpty()) {
+            check("families: test blocks registered", false, "not registered (scene parity only)");
+            return;
+        }
+        testPack();
+        branchTree();
+        fellAll("families: a mod's branch blocks (in no log tag) and the leaves on them", p(0, 0, 0),
+            s -> is(s, "vanilla_timber:test_log") || is(s, "vanilla_timber:test_branch"), s -> is(s, "vanilla_timber:test_leaves"), s -> false);
+        branchTree();
+        on(() -> {
+            Placed.add(level, p(3, 2, 0));
+            return null;
+        });
+        hold("minecraft:netherite_axe");
+        destroy(p(0, 0, 0));
+        tick(2);
+        boolean kept = blockId(p(3, 2, 0)).equals("vanilla_timber:test_branch"), gone = blockId(p(1, 2, 0)).equals("minecraft:air");
+        finish(160);
+        check("families: a branch a player placed stays, the tree's own go", kept && gone, "placed " + blockId(p(3, 2, 0)) + ", own " + blockId(p(1, 2, 0)));
+    }
+
+    private static void branchTree() {
+        plot();
+        customTree(0, 0, 6, 2, "vanilla_timber:test_log", "vanilla_timber:test_leaves");
+        cmd("fill " + at(1, 2, 0) + " " + at(3, 2, 0) + " vanilla_timber:test_branch[axis=x]");
+        cmd("fill " + at(3, 3, 0) + " " + at(3, 4, 0) + " vanilla_timber:test_branch");
+        // leaves out of the log's reach, touching the branch: no log tag, so their distance stays 7
+        for (String leaf : List.of(at(3, 5, 0), at(4, 4, 0), at(3, 4, 1), at(3, 4, -1))) cmd("setblock " + leaf + " vanilla_timber:test_leaves keep");
+        tick(40);
+    }
+
+    /** Only when named, with the mods installed ({@code --addon naturalist} / {@code wwoo}): their own trees, chopped at the foot. */
+    static void realMods() {
+        int ran = 0;
+        for (String f : List.of("maple_forest_tree_big_green_1", "maple_forest_tree_small_orange_1", "frozen_forest_pine_default_tree_big_1",
+            "frozen_forest_pine_frozen_tree_small_1", "arid_grasslands_tree_big_1", "redwood_forest_tree_big_1", "redwood_forest_tree_big_sequoia_1", "wetlands_tree_1")) {
+            ran += realTree("naturalist_biomes", "place template naturalist_biomes:" + f + " ", -5, f);
+        }
+        // whole trees only: the corner and tween features are bare trunk pieces of these
+        for (String f : List.of("tree/pine/sylvestris/1", "tree/pine/sylvestris/3", "tree/pine/sylvestris/4", "tree/maple", "tree/ancient_dark_oak", "tree/ancient_copper_beech",
+            "tree/pale_oak_1", "tree/dark_forest_yew")) {
+            ran += realTree("wythers", "place feature wythers:" + f + " ", 0, f);
+        }
+        check("realmods: at least one mod's trees were placed", ran > 0, ran + " trees");
+    }
+
+    private static int realTree(String mod, String command, int off, String name) {
+        plot();
+        List<String> said = cmd(command + at(off, 0, off));
+        tick(60);
+        Predicate<BlockState> wood = s -> path(s).matches(".+_(log|wood|branch)");
+        int before = count(wood, 20), leaves = count(Parity::natLeaf, 20);
+        if (before < 4) {
+            info("  realmods: " + name + " not placed (" + mod + "): " + said);
+            return 0;
+        }
+        // the foot: the lowest trunk block nearest the middle
+        BlockPos base = on(() -> {
+            for (int y = 0; y < 6; y++) {
+                BlockPos best = null;
+                for (BlockPos q : BlockPos.betweenClosed(cx - 9, Y + y, cz - 9, cx + 9, Y + y, cz + 9)) {
+                    if (path(level.getBlockState(q)).matches(".+_(log|wood)") && (best == null || q.distSqr(p(0, y, 0)) < best.distSqr(p(0, y, 0)))) best = q.immutable();
+                }
+                if (best != null) return best;
+            }
+            return null;
+        });
+        if (base == null) {
+            check("realmods " + name + ": has a foot to chop", false, before + " trunk blocks, none near the ground");
+            return 1;
+        }
+        hold("minecraft:netherite_axe");
+        destroy(base);
+        tick(2);
+        String why = io.github.profetgit.vanillatimber.server.TreeScan.why;
+        int left = count(wood, 20), leftLeaves = count(Parity::natLeaf, 20);
+        // what stayed: block id, how many, and the span of its offsets from the chopped cell
+        BlockPos foot = base;
+        String stayed = on(() -> {
+            java.util.Map<String, int[]> m = new java.util.TreeMap<>();
+            for (BlockPos q : BlockPos.betweenClosed(cx - 20, Y - 1, cz - 20, cx + 20, Y + 40, cz + 20)) {
+                BlockState s = level.getBlockState(q);
+                if (!wood.test(s)) continue;
+                int dy = q.getY() - foot.getY(), side = Math.max(Math.abs(q.getX() - foot.getX()), Math.abs(q.getZ() - foot.getZ()));
+                int[] v = m.computeIfAbsent(path(s), k -> new int[] {0, 99, -99, 99, 0});
+                v[0]++;
+                v[1] = Math.min(v[1], dy);
+                v[2] = Math.max(v[2], dy);
+                v[3] = Math.min(v[3], side);
+                v[4] = Math.max(v[4], side);
+            }
+            StringBuilder out = new StringBuilder();
+            m.forEach((k, v) -> out.append(' ').append(k).append(" x").append(v[0]).append(" dy ").append(v[1]).append("..").append(v[2]).append(" side ").append(v[3]).append("..").append(v[4]).append(';'));
+            return out.toString();
+        });
+        info("  realmods: " + name + " foot " + foot.toShortString() + ", stayed:" + stayed);
+        finish(200);
+        // roots under the cut stay (as on vanilla trees), and a second wood's root flare up to a stump's height
+        int high = on(() -> {
+            int n = 0;
+            for (BlockPos q : BlockPos.betweenClosed(cx - 20, foot.getY() + 3, cz - 20, cx + 20, Y + 40, cz + 20)) if (wood.test(level.getBlockState(q))) n++;
+            return n;
+        });
+        check("realmods " + name + ": no trunk or branch left above the stump, leaves gone", high == 0 && leftLeaves <= Math.max(2, leaves * 5 / 100),
+            before + " trunk/branch -> " + left + ", leaves " + leaves + " -> " + leftLeaves + (why == null ? "" : ", scan: " + why) + (left == 0 ? "" : ", stayed:" + stayed));
+        return 1;
     }
 
     /** Random azalea trees: how many the crown rule (a natural leaf 1-2 above a top log, 1.3.6) accepts. */

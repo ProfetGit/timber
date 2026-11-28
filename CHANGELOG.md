@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.3.3 (unreleased)
+
+### Fixed
+- **Trees from worldgen mods fall whole.** Branch blocks (Naturalist Biomes) stayed hanging with their leaves, and trunks that mix logs with bark blocks of the same wood (William Wythers' Overhauled Overworld) only partly fell or not at all. Timber now treats the logs, bark blocks and `_branch` blocks of one wood as one trunk. Stripped wood joins a plain trunk only when it sits straight on top of it, and a log, bark block or branch you placed yourself is still left alone.
+
+### Added
+- **Block tag `timber:branches`** (empty by default): for a mod whose branch blocks aren't named `<wood>_branch`. Blocks in it join trunks from the same mod.
+
 ## 2.3.2 — 2026-11-28
 
 ### Added
