@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.3.2 — 2026-11-28
+
+### Added
+- **Menu button** setting, at the end of the settings list: put the Profet golem button in the Game Menu on Auto, in one of the four corners, or hide it.
+
+### Fixed
+- **Forge servers start again.** With 2.3.1, a Forge dedicated server stopped while loading with "Attempted to load class ... Screen for invalid dist DEDICATED_SERVER". Update the server to 2.3.2.
+- **The golem button no longer sits on top of other buttons** in the Game Menu or pushes other mods' buttons aside (seen with Field Guide).
+- **Other mods' crashes are no longer offered as Timber's** when the game starts, and a bug report now says when the attached crash doesn't mention Timber.
+
 ## 2.3.1 — 2026-11-27
 
 ### Added

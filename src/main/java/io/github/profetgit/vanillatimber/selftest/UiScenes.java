@@ -1,5 +1,7 @@
 package io.github.profetgit.vanillatimber.selftest;
 
+import io.github.profetgit.profetsettings.CrashPrompt;
+import io.github.profetgit.profetsettings.MenuButton;
 import io.github.profetgit.profetsettings.ModDef;
 import io.github.profetgit.profetsettings.Preview;
 import io.github.profetgit.profetsettings.ProfetSettings;
@@ -37,7 +39,7 @@ final class UiScenes {
             })
             .waitTicks(10)
             .check("ui: fonts, icon and language load", mc -> {
-                for (String path : new String[] {"profet_settings:font/tiny5.ttf", "profet_settings:textures/gui/sprites/golem.png", "vanilla_timber:icon.png",
+                for (String path : new String[] {"profet_settings:font/five.ttf", "profet_settings:textures/gui/sprites/golem.png", "vanilla_timber:icon.png",
                     "vanilla_timber:textures/gui/preview/glow.png", "vanilla_timber:preview/swing.json"}) {
                     if (mc.getResourceManager().getResource(Identifier.tryParse(path)).isEmpty()) return "missing " + path;
                 }
@@ -56,6 +58,7 @@ final class UiScenes {
             .waitTicks(30)
             .check("ui: the golem button opens the hub", mc -> ProfetSettings.isScreen(mc.gui.screen()) ? null : "screen " + mc.gui.screen());
         //?}
+        menuButton(s);
         s.run(mc -> mc.gui.setScreen(ConfigHook.create(null))).waitTicks(30)
             .check("ui: the config button opens the hub on Timber", mc -> hub(mc).debugSelected().id.equals(Timber.ID) ? null : "selected " + hub(mc).debugSelected().id)
             .check("ui: singleplayer edits the config file", mc -> TimberSettings.lastMode == TimberScreen.Mode.LOCAL ? null : "mode " + TimberSettings.lastMode)
@@ -90,6 +93,7 @@ final class UiScenes {
         cancel(s);
         modes(s);
         bugReport(s);
+        crashPrompt(s);
         s.run(mc -> {
             reset();
             TimberSettings.forced = null;
@@ -376,6 +380,205 @@ final class UiScenes {
                 ProfetSettings.debugResetBugState();
                 mc.gui.setScreen(null);
             });
+    }
+
+    // ---- the golem button on the Game Menu ----
+
+    private static void menuButton(Script s) {
+        s.check("menu: vanilla 1.21 layout, beside the lowest half-width row", mc -> placed(menu(), MenuButton.AUTO, 346, 162, false))
+            .check("menu: another mod's button there, the golem goes elsewhere", mc -> {
+                List<MenuButton.Box> b = menu();
+                b.add(new MenuButton.Box(346, 162, 20, 20));
+                MenuButton.Spot at = MenuButton.place(MenuButton.AUTO, 480, 270, b, true);
+                if (at.x() == 346 && at.y() == 162) return "covers it";
+                return at.y() == 162 && MenuButton.free(new MenuButton.Box(at.x(), at.y(), 20, 20), 480, 270, b) ? null : "spot " + at;
+            })
+            .check("menu: joins the game's icon row", mc -> {
+                List<MenuButton.Box> b = menu();
+                for (int i = 0; i < 4; i++) b.add(new MenuButton.Box(196 + 24 * i, 214, 20, 20));
+                return placed(b, MenuButton.AUTO, 280, 214, true);
+            })
+            .check("menu: one small button beside a row is not an icon row", mc -> {
+                List<MenuButton.Box> b = menu();
+                b.add(new MenuButton.Box(110, 114, 20, 20));
+                return placed(b, MenuButton.AUTO, 346, 162, false);
+            })
+            // issue #14: two mod buttons left of the rows and Field Guide's left of Disconnect read as an icon row and were shoved
+            .check("menu: scattered small buttons are left alone", mc -> {
+                List<MenuButton.Box> b = menu();
+                for (int y : new int[] {114, 138, 186}) b.add(new MenuButton.Box(114, y, 20, 20));
+                return placed(b, MenuButton.AUTO, 346, 162, false);
+            })
+            .check("menu: corner choices", mc -> {
+                String e = placed(menu(), MenuButton.TOP_LEFT, 4, 4, false);
+                if (e == null) e = placed(menu(), MenuButton.TOP_RIGHT, 456, 4, false);
+                if (e == null) e = placed(menu(), MenuButton.BOTTOM_LEFT, 4, 246, false);
+                if (e == null) e = placed(menu(), MenuButton.BOTTOM_RIGHT, 456, 246, false);
+                List<MenuButton.Box> taken = menu();
+                taken.add(new MenuButton.Box(4, 4, 20, 20));
+                if (e == null) e = placed(taken, MenuButton.TOP_LEFT, 28, 4, false);
+                return e;
+            })
+            .check("menu: hidden places nothing", mc -> MenuButton.place(MenuButton.HIDDEN, 480, 270, menu(), true) == null ? null : "placed");
+        for (int gs : new int[] {2, 3, 4}) {
+            s.run(mc -> {
+                    MenuButton.set(MenuButton.AUTO);
+                    gui(mc, gs);
+                    mc.gui.setScreen(new PauseScreen(true));
+                })
+                .waitTicks(15)
+                .check("menu: gs" + gs + ": one golem button that covers no other button", mc -> golems(mc).size() != 1 ? "golem buttons: " + golems(mc).size() : covered(mc));
+            capture(s, "ui-menu-gs" + gs);
+        }
+        // a mod that adds its button after ours: whatever lands on the golem, the golem moves on the next frame
+        int[] was = new int[2];
+        s.run(mc -> {
+                gui(mc, 2);
+                mc.gui.setScreen(new PauseScreen(true));
+            })
+            .waitTicks(15)
+            .run(mc -> {
+                Button g = golems(mc).get(0);
+                was[0] = g.getX();
+                was[1] = g.getY();
+                for (var w : mc.gui.screen().children()) {
+                    if (w instanceof Button b && b != g && b.getWidth() == 98) {
+                        b.setX(g.getX());
+                        b.setY(g.getY());
+                        return;
+                    }
+                }
+                for (var w : mc.gui.screen().children()) {
+                    if (w instanceof Button b && b != g && b.getWidth() == 20) {
+                        b.setX(g.getX());
+                        b.setY(g.getY());
+                        return;
+                    }
+                }
+                throw new IllegalStateException("no button to move");
+            })
+            .waitTicks(10)
+            .check("menu: covered later, the golem moves to a free spot", mc -> {
+                Button g = golems(mc).get(0);
+                return g.getX() == was[0] && g.getY() == was[1] ? "did not move" : covered(mc);
+            });
+        capture(s, "ui-menu-moved");
+        s.run(mc -> {
+                MenuButton.set(MenuButton.TOP_LEFT);
+                mc.gui.setScreen(new PauseScreen(true));
+            })
+            .waitTicks(15)
+            .check("menu: Top left puts it in the corner", mc -> {
+                Button g = golems(mc).get(0);
+                return g.getX() == 4 && g.getY() == 4 ? null : g.getX() + "," + g.getY();
+            })
+            .run(mc -> {
+                MenuButton.set(MenuButton.AUTO);
+                mc.gui.setScreen(ConfigHook.create(null));
+            })
+            .waitTicks(30)
+            .check("menu: the option is listed but is not one of Timber's", mc -> {
+                ModDef m = hub(mc).debugSelected();
+                boolean listed = m.groups.stream().anyMatch(g -> g.items().stream().anyMatch(o -> o.key.equals(MenuButton.KEY)));
+                return listed && m.find(MenuButton.KEY) == null ? null : "listed " + listed;
+            });
+        click(s, MenuButton.KEY, 1f);
+        s.check("menu: a click changes the saved spot and no Timber setting", mc -> MenuButton.get() != MenuButton.AUTO && hub(mc).debugSelected().changedCount() == 0 ? null
+            : "spot " + MenuButton.get() + " changed " + hub(mc).debugSelected().changedCount());
+        capture(s, "ui-menu-option");
+        s.run(mc -> press(mc, hub(mc).debugCancel())).waitTicks(15)
+            .check("menu: Cancel puts the spot back", mc -> MenuButton.get() == MenuButton.AUTO ? null : "spot " + MenuButton.get())
+            .run(mc -> {
+                mc.gui.setScreen(null);
+                gui(mc, 2);
+            });
+    }
+
+    // a 480x270 Game Menu as before the icon row: two full-width buttons and two rows of halves
+    private static List<MenuButton.Box> menu() {
+        List<MenuButton.Box> b = new ArrayList<>();
+        b.add(new MenuButton.Box(138, 66, 204, 20));
+        for (int y : new int[] {90, 114, 138, 162}) {
+            b.add(new MenuButton.Box(138, y, 98, 20));
+            b.add(new MenuButton.Box(244, y, 98, 20));
+        }
+        b.add(new MenuButton.Box(138, 186, 204, 20));
+        return b;
+    }
+
+    private static String placed(List<MenuButton.Box> others, int choice, int x, int y, boolean joins) {
+        MenuButton.Spot s = MenuButton.place(choice, 480, 270, others, true);
+        return s != null && s.x() == x && s.y() == y && s.joinsRow() == joins ? null : "choice " + choice + ": " + s;
+    }
+
+    private static String covered(Minecraft mc) {
+        Button g = golems(mc).get(0);
+        for (var w : mc.gui.screen().children()) {
+            if (w != g && w instanceof Button b && b.visible && g.getX() < b.getX() + b.getWidth() && b.getX() < g.getX() + 20
+                && g.getY() < b.getY() + b.getHeight() && b.getY() < g.getY() + 20) {
+                return "golem " + g.getX() + "," + g.getY() + " covers a button at " + b.getX() + "," + b.getY();
+            }
+        }
+        return null;
+    }
+
+    // ---- the title screen's crash prompt ----
+
+    private static final String FRAME = "\tat net.minecraft.client.Minecraft.tick(Minecraft.java:1) ~[client.jar%23!/:?] "
+        + "{re:mixin,pl:mixin:APP:vanilla_timber.mixins.json:MinecraftMixin from mod vanilla_timber,pl:mi\n";
+
+    private static void crashPrompt(Script s) {
+        java.nio.file.Path[] file = new java.nio.file.Path[1];
+        s.run(mc -> {
+                ProfetSettings.debugResetBugState();
+                // another mod's crash on Forge: our name only in the mixin tags and the transformer audit
+                crash(mc, file, "java.lang.NullPointerException: other\n" + FRAME
+                    + "Transformer Audit:\n  net.minecraft.client.Minecraft\n    REASON: mixin\n"
+                    + "    PLUGIN: mixin:APP:vanilla_timber.mixins.json:MinecraftMixin\n    PLUGIN: mixin:AFTER\n\n\n");
+            })
+            .check("crash: another mod's crash that lists our mixins is not offered", mc -> CrashPrompt.pending() ? "offered" : null)
+            .run(mc -> {
+                gui(mc, 2);
+                mc.gui.setScreen(ConfigHook.create(null));
+            })
+            .waitTicks(20)
+            .run(mc -> press(mc, hub(mc).debugBugButton()))
+            .waitTicks(20)
+            .check("crash: a hand-written report says the attached crash does not name Timber", mc -> {
+                String body = hub(mc).debugBugBody();
+                return body.contains("does not name") ? null : "no note";
+            })
+            .run(mc -> {
+                UiInput.escape(hub(mc));
+                mc.gui.setScreen(null);
+                ProfetSettings.debugResetBugState();
+                crash(mc, file, "java.lang.NullPointerException: ours\n"
+                    + "\tat io.github.profetgit.vanillatimber.client.MeshFall.draw(MeshFall.java:1)\n\n");
+                CrashPrompt.rescanForTest();
+            })
+            .check("crash: a crash in Timber's own code is offered", mc -> CrashPrompt.pending() ? null : "not offered")
+            .run(mc -> {
+                try {
+                    Files.deleteIfExists(file[0]);
+                } catch (IOException ignored) {}
+                ProfetSettings.debugResetBugState();
+            });
+    }
+
+    // a crash report from just before this session, replacing the one before it
+    private static void crash(Minecraft mc, java.nio.file.Path[] file, String trace) {
+        try {
+            java.nio.file.Path dir = mc.gameDirectory.toPath().resolve("crash-reports");
+            Files.createDirectories(dir);
+            if (file[0] != null) Files.deleteIfExists(file[0]);
+            file[0] = dir.resolve("crash-2000-01-01_00.00.0" + (trace.contains("ours") ? 2 : 1) + "-client.txt");
+            Files.writeString(file[0], "---- Minecraft Crash Report ----\n// Test fixture\n\nTime: 2000-01-01\nDescription: Unexpected error\n\n" + trace
+                + "A detailed walkthrough of the error, its code path and all known details is as follows:\n-- System Details --\n");
+            long start = java.lang.management.ManagementFactory.getRuntimeMXBean().getStartTime();
+            Files.setLastModifiedTime(file[0], java.nio.file.attribute.FileTime.fromMillis(start - 30_000));
+        } catch (IOException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     // ---- helpers ----
