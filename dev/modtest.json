@@ -323,6 +323,11 @@
     }
   },
   "addons": {
+    "starlight": {
+      "jars": [
+        "dev/addons/ScalableLux-*.jar"
+      ]
+    },
     "fa": {
       "profile": {
         "26.3": "Fabric 26.3"

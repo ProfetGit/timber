@@ -447,6 +447,15 @@ public final class ChopModels {
         public void emitQuads(QuadEmitter emitter, BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random,
                               Predicate<@Nullable Direction> cullTest) {
             int box = ChoppedCells.box(pos);
+//? if >=26.1 {
+            // Fabric's renderer API calls with an empty world outside chunk building: an item or display (at zero) is the
+            // whole log; the breaking crack of a cut cell adds nothing, BlockCrackMixin draws it on the core. No light
+            // lookups there: an empty world has no light engine under Starlight (ScalableLux) and one throws.
+            if (level == BlockAndTintGetter.EMPTY) {
+                if (box == Cut.WHOLE || pos.equals(BlockPos.ZERO)) super.emitQuads(emitter, level, pos, state, random, cullTest);
+                return;
+            }
+//?}
             if (box == Cut.WHOLE) {
                 super.emitQuads(emitter, level, pos, state, random, cullTest);
                 return;
