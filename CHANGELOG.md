@@ -6,8 +6,8 @@
 - **Menu button** setting, at the end of the settings list: put the Profet golem button in the Game Menu on Auto, in one of the four corners, or hide it.
 
 ### Fixed
-- **Chop mode no longer crashes with ScalableLux or Starlight** (Fabric, Minecraft 26.x): the game closed as soon as the breaking crack showed on a narrowed log. The crack now also sits only on the narrowed log.
 - **Forge servers start again.** With 2.3.1, a Forge dedicated server stopped while loading with "Attempted to load class ... Screen for invalid dist DEDICATED_SERVER". Update the server to 2.3.2.
+- **Chop mode no longer crashes with ScalableLux or Starlight** (Fabric, Minecraft 26.x): the game closed as soon as the breaking crack showed on a narrowed log. The crack now also sits only on the narrowed log.
 - **The golem button no longer sits on top of other buttons** in the Game Menu or pushes other mods' buttons aside (seen with Field Guide).
 - **Other mods' crashes are no longer offered as Timber's** when the game starts, and a bug report now says when the attached crash doesn't mention Timber.
 

@@ -417,6 +417,38 @@
   },
   "mp": {
     "cases": {
+      "client_only": {
+        "server": "vanilla",
+        "clients": [
+          {
+            "user": "Host",
+            "role": "host",
+            "seconds": 60
+          }
+        ],
+        "steps": [
+          {
+            "wait": "Host joined the game",
+            "timeout": 240
+          }
+        ]
+      },
+      "server_only": {
+        "clients": [
+          {
+            "user": "Guest",
+            "role": "guest",
+            "modded": false,
+            "seconds": 60
+          }
+        ],
+        "steps": [
+          {
+            "wait": "Guest joined the game",
+            "timeout": 240
+          }
+        ]
+      },
       "join": {
         "clients": [
           {
