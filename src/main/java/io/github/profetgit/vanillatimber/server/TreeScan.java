@@ -3,9 +3,15 @@ package io.github.profetgit.vanillatimber.server;
 import io.github.profetgit.vanillatimber.core.FallSpec;
 import io.github.profetgit.vanillatimber.core.Layout;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
+import it.unimi.dsi.fastutil.ints.IntList;
+import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.longs.LongArrayList;
+import it.unimi.dsi.fastutil.longs.LongHeapPriorityQueue;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.BitSet;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -62,6 +68,12 @@ public final class TreeScan {
         }
         NEAR = near.toArray(new int[0][]);
     }
+
+    /** Bits of one field in {@link #spread}'s queue entries: room for a million nodes (a flood stops under 20000). */
+    private static final int NODE = 20;
+
+    /** A straight trunk this tall over the ground is one even when its crown is not straight over it. */
+    private static final int TALL = 12;
 
     private TreeScan() {}
 
@@ -137,8 +149,8 @@ public final class TreeScan {
         }
         if (floodLogs == 0) return no("no logs above");
 
-        // ownership (own/*): ground logs within 1.5 of each other seed one label, then every label spreads one 26-step
-        // layer at a time and the first to reach a log owns it; the tree is the chopped cell's label
+        // ownership (own/*): ground logs within 1.5 of each other seed one label (more when the cluster holds trunks that
+        // stand apart), then the labels spread together (spread: straight up first); the tree is the chopped cell's label
         int n = nodes.size();
         int[] label = new int[n];
         IntArrayList next = new IntArrayList();
@@ -146,7 +158,8 @@ public final class TreeScan {
         int labels = 0;
         for (int i = 0; i < n; i++) {
             if (!ground.get(i) || mine.get(i) || label[i] != 0) continue;
-            label[i] = ++labels;
+            int mark = ++labels, first = next.size();
+            label[i] = mark;
             next.add(i);
             stack.add(i);
             while (!stack.isEmpty()) {
@@ -154,11 +167,12 @@ public final class TreeScan {
                 for (int[] o : NEAR) {
                     int k = index.get(BlockPos.asLong(p.getX() + o[0], p.getY() + o[1], p.getZ() + o[2]));
                     if (k < 0 || !ground.get(k) || mine.get(k) || label[k] != 0) continue;
-                    label[k] = labels;
+                    label[k] = mark;
                     next.add(k);
                     stack.add(k);
                 }
             }
+            labels += split(level, type, nodes, index, mine, cut, label, next.subList(first, next.size()), labels);
         }
         spread(nodes, index, label, mine, next);
         int tree = label[0];
@@ -193,17 +207,10 @@ public final class TreeScan {
         // time, so a top log inside the crown counts too: crown on 2+ of its four sides or of the four around the cell above
         boolean crown = false;
         for (BlockPos p : ours) {
-            if (p.getY() < top - 1) continue;
-            if (type.isCrown(level.getBlockState(p.above())) || type.isCrown(level.getBlockState(p.above(2)))) crown = true;
-            else {
-                int side = 0, over = 0;
-                for (Direction d : Direction.Plane.HORIZONTAL) {
-                    if (type.isCrown(level.getBlockState(p.relative(d)))) side++;
-                    if (type.isCrown(level.getBlockState(p.above().relative(d)))) over++;
-                }
-                crown = side >= 2 || over >= 2;
+            if (p.getY() >= top - 1 && crowned(level, type, p)) {
+                crown = true;
+                break;
             }
-            if (crown) break;
         }
         if (!crown) return no("build: no crown over or around the top");
         BlockPos base = null, lowest = null;
@@ -368,20 +375,108 @@ public final class TreeScan {
     }
 
     /** One 26-step layer at a time from {@code front}: unowned, unplaced nodes take the label of the node that reaches them first. */
-    private static void spread(List<BlockPos> nodes, Long2IntOpenHashMap index, int[] label, BitSet mine, IntArrayList front) {
-        while (!front.isEmpty()) {
-            IntArrayList next = new IntArrayList();
-            for (int j = 0; j < front.size(); j++) {
-                int from = front.getInt(j);
-                BlockPos p = nodes.get(from);
-                for (int dx = -1; dx <= 1; dx++) for (int dy = -1; dy <= 1; dy++) for (int dz = -1; dz <= 1; dz++) {
-                    int k = index.get(BlockPos.asLong(p.getX() + dx, p.getY() + dy, p.getZ() + dz));
-                    if (k < 0 || label[k] != 0 || mine.get(k)) continue;
-                    label[k] = label[from];
-                    next.add(k);
+    /** Whether the trunk cell {@code p} ends in a crown: a crown block 1-2 above it, or around it or the cell over it. */
+    private static boolean crowned(ServerLevel level, TreeType type, BlockPos p) {
+        if (type.isCrown(level.getBlockState(p.above())) || type.isCrown(level.getBlockState(p.above(2)))) return true;
+        int side = 0, over = 0;
+        for (Direction d : Direction.Plane.HORIZONTAL) {
+            if (type.isCrown(level.getBlockState(p.relative(d)))) side++;
+            if (type.isCrown(level.getBlockState(p.above().relative(d)))) over++;
+        }
+        return side >= 2 || over >= 2;
+    }
+
+    /**
+     * Trees that only touch at the ground. A trunk in {@code cluster} (ground cells, all labelled {@code labels}) is a
+     * ground cell with wood straight over it, ending in a crown or {@link #TALL}; trunk cells that meet face to face, seen
+     * from above, are one (a 2x2, a thick giant). Trunks that stand apart (roots between them, or only corners touching)
+     * get a label each, and the other ground cells go to the nearest. Returns how many labels were added.
+     */
+    private static int split(ServerLevel level, TreeType type, List<BlockPos> nodes, Long2IntOpenHashMap index, BitSet mine,
+            LongOpenHashSet cut, int[] label, IntList cluster, int labels) {
+        Long2ObjectOpenHashMap<IntArrayList> trunks = new Long2ObjectOpenHashMap<>();
+        for (int j = 0; j < cluster.size(); j++) {
+            BlockPos p = nodes.get(cluster.getInt(j)), top = p;
+            while (true) {
+                BlockPos up = top.above();
+                int k = index.get(up.asLong());
+                // a chop-mode layer's cells are gone but the trunk went through them
+                if (k >= 0 ? mine.get(k) : cut == null || !cut.contains(up.asLong())) break;
+                top = up;
+            }
+            int rise = top.getY() - p.getY();
+            if (rise >= TALL || rise >= 3 && crowned(level, type, top))
+                trunks.computeIfAbsent(BlockPos.asLong(p.getX(), 0, p.getZ()), c -> new IntArrayList()).add(cluster.getInt(j));
+        }
+        if (trunks.size() < 2) return 0;
+        LongArrayList columns = new LongArrayList(trunks.keySet());
+        columns.sort(null);
+        LongOpenHashSet left = new LongOpenHashSet(columns);
+        IntOpenHashSet open = new IntOpenHashSet(cluster);
+        IntArrayList front = new IntArrayList();
+        LongArrayList queue = new LongArrayList();
+        int added = -1;
+        for (long start : columns) {
+            if (!left.remove(start)) continue;
+            // the first trunk keeps the cluster's label
+            added++;
+            queue.add(start);
+            while (!queue.isEmpty()) {
+                long c = queue.popLong();
+                for (int k : trunks.get(c)) {
+                    label[k] = labels + added;
+                    front.add(k);
+                    open.remove(k);
+                }
+                for (Direction d : Direction.Plane.HORIZONTAL) {
+                    long beside = BlockPos.offset(c, d);
+                    if (left.remove(beside)) queue.add(beside);
                 }
             }
-            front = next;
+        }
+        if (added == 0) return 0;
+        for (int j = 0; j < front.size(); j++) {
+            int from = front.getInt(j);
+            BlockPos p = nodes.get(from);
+            for (int[] o : NEAR) {
+                int k = index.get(BlockPos.asLong(p.getX() + o[0], p.getY() + o[1], p.getZ() + o[2]));
+                if (k < 0 || !open.remove(k)) continue;
+                label[k] = label[from];
+                front.add(k);
+            }
+        }
+        return added;
+    }
+
+    /**
+     * Each seed's label spreads over the 26 neighbours; a cell goes to the label that reaches it with the least travel
+     * sideways and down, then in the fewest steps. So a trunk standing over its own base stays its own, however a
+     * neighbour's branch touches it. Cells labelled before the call are left alone.
+     */
+    private static void spread(List<BlockPos> nodes, Long2IntOpenHashMap index, int[] label, BitSet mine, IntArrayList seeds) {
+        long[] best = new long[nodes.size()];
+        Arrays.fill(best, Long.MAX_VALUE);
+        // queue entry: travel, steps, node, NODE bits each
+        LongHeapPriorityQueue queue = new LongHeapPriorityQueue();
+        for (int j = 0; j < seeds.size(); j++) {
+            best[seeds.getInt(j)] = 0;
+            queue.enqueue(seeds.getInt(j));
+        }
+        while (!queue.isEmpty()) {
+            long entry = queue.dequeueLong();
+            int from = (int) (entry & (1 << NODE) - 1);
+            if (entry >>> NODE != best[from]) continue;
+            BlockPos p = nodes.get(from);
+            for (int dx = -1; dx <= 1; dx++) for (int dy = -1; dy <= 1; dy++) for (int dz = -1; dz <= 1; dz++) {
+                int k = index.get(BlockPos.asLong(p.getX() + dx, p.getY() + dy, p.getZ() + dz));
+                if (k < 0 || mine.get(k) || label[k] != 0 && best[k] == Long.MAX_VALUE) continue;
+                long travel = Math.abs(dx) + Math.abs(dz) + (dy < 0 ? 1 : 0);
+                long cost = best[from] + (travel << NODE) + 1;
+                if (cost >= best[k]) continue;
+                best[k] = cost;
+                label[k] = label[from];
+                queue.enqueue(cost << NODE | k);
+            }
         }
     }
 

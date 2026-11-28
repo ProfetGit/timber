@@ -15,6 +15,7 @@ import io.github.profetgit.vanillatimber.server.Players;
 import io.github.profetgit.vanillatimber.server.Say;
 import io.github.profetgit.vanillatimber.server.Viewers;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -1221,6 +1222,46 @@ final class Parity {
             mineLeft + " left of the chopped trunk, neighbour " + otherLeft + " of 7, scan " + io.github.profetgit.vanillatimber.server.TreeScan.why);
         finish(120);
         cfg("max_logs", Config.Key.MAX_LOGS.def);
+
+        // a low branch of one tree touches the next trunk, whose own base is deeper (WWOO pines): each stays its own tree
+        for (int pick : new int[] {0, 3}) {
+            plot();
+            cmd("fill " + at(-1, -5, -1) + " " + at(4, -1, 1) + " minecraft:dirt");
+            customTree(0, 0, 7, 2, "oak_log", "oak_leaves");
+            customTree(3, 0, 7, 2, "oak_log", "oak_leaves");
+            cmd("fill " + at(3, -4, 0) + " " + at(3, -1, 0) + " minecraft:oak_log");
+            cmd("setblock " + at(1, 1, 0) + " minecraft:oak_log[axis=x]");
+            cmd("setblock " + at(2, 2, 0) + " minecraft:oak_log[axis=x]");
+            tick(40);
+            hold("minecraft:iron_axe");
+            chop(pick, 0, 0);
+            int a = logsIn(0, 1, 0, 0, 6, 0), b = logsIn(3, 1, 0, 3, 6, 0);
+            int fell = pick == 0 ? a : b, stays = pick == 0 ? b : a;
+            check("touching branch, chop " + (pick == 0 ? "the branching tree" : "the touched tree") + ": it falls whole", fell == 0,
+                fell + " of 6 left above the cut");
+            check("touching branch, chop " + (pick == 0 ? "the branching tree" : "the touched tree") + ": the other trunk stays", stays == 6,
+                stays + " of 6");
+            finish(120);
+        }
+
+        // trees that only touch at the ground: surface roots meeting at corners (a WWOO forest), and trunks corner to corner
+        for (boolean roots : new boolean[] {true, false}) {
+            plot();
+            int x = roots ? 4 : 1, z = roots ? 0 : 1;
+            customTree(0, 0, 7, 2, "oak_log", "oak_leaves");
+            customTree(x, z, 7, 2, "oak_log", "oak_leaves");
+            if (roots) for (int[] r : new int[][] {{1, 1}, {2, 0}, {3, 1}}) cmd("setblock " + at(r[0], 0, r[1]) + " minecraft:oak_log[axis=x]");
+            // a short root of the chopped tree on its other corner: it goes with that tree
+            cmd("fill " + at(-1, 0, -1) + " " + at(-1, 1, -1) + " minecraft:oak_log");
+            tick(40);
+            hold("minecraft:iron_axe");
+            chop(0, 0, 0);
+            String name = roots ? "roots touching at corners" : "trunks touching at a corner";
+            int left = logsIn(0, 1, 0, 0, 6, 0), other = logsIn(x, 0, z, x, 6, z), root = logsIn(-1, 0, -1, -1, 1, -1);
+            check(name + ": chopped tree falls", left == 0 && root == 0, left + " of its trunk and " + root + " of its root left");
+            check(name + ": the other tree stays", other == 7, other + " of 7");
+            finish(120);
+        }
 
         // real dark oaks growing into each other
         plot();
@@ -3962,7 +4003,7 @@ final class Parity {
         irregularLayer();
     }
 
-    /** Chop mode on a trunk that is no rectangle: a plus with a cell touching it only at a corner (one ground cluster, so one tree). One chop cuts every upright log of the layer; each run of it narrows from its own outside; the last chop breaks them all and the tree tips about the whole footprint. */
+    /** Chop mode on a trunk that is no rectangle: a plus with a short root post touching it only at a corner (a full trunk there would be its own tree). One chop cuts every upright log of the layer; each run of it narrows from its own outside; the last chop breaks them all and the tree tips about the whole footprint. */
     static void irregularLayer() {
         shapeLayer("layer irregular: ", new int[][] {{-1, 1}, {-2, 2}, {-1, 2}, {0, 2}, {-1, 3}, {1, 1}}, new int[] {1, 1}, new int[] {-1, 2}, 4, true);
         // wider than 5 on one axis: a plus with 3-cell arms (11 cells, 7x5), the old tile limit
@@ -3984,7 +4025,7 @@ final class Parity {
             if (ly >= 7) cmd("fill " + at(-4, ly, 0) + " " + at(4, ly, 4) + " minecraft:dark_oak_leaves keep");
             else cmd("fill " + at(-6, ly, -2) + " " + at(6, ly, 6) + " minecraft:dark_oak_leaves keep");
         }
-        for (int[] c : shape) cmd("fill " + at(c[0], 0, c[1]) + " " + at(c[0], 7, c[1]) + " minecraft:dark_oak_log");
+        for (int[] c : shape) cmd("fill " + at(c[0], 0, c[1]) + " " + at(c[0], extras && Arrays.equals(c, hit) ? 2 : 7, c[1]) + " minecraft:dark_oak_log");
         tick(40);
         hold("minecraft:iron_axe");
         List<BlockPos> trunk = on(() -> {
