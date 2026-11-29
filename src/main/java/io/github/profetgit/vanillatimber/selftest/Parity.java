@@ -1263,6 +1263,31 @@ final class Parity {
             finish(120);
         }
 
+        // one giant on two feet (WWOO ancient trees): apart over a root at the ground, grown together above it
+        plot();
+        customTree(0, 0, 12, 2, "oak_log", "oak_leaves");
+        customTree(2, 0, 12, 2, "oak_log", "oak_leaves");
+        cmd("setblock " + at(1, 0, 0) + " minecraft:oak_log[axis=x]");
+        cmd("fill " + at(1, 2, 0) + " " + at(1, 9, 0) + " minecraft:oak_log");
+        tick(40);
+        hold("minecraft:iron_axe");
+        chop(0, 0, 0);
+        int giant = logsIn(0, 1, 0, 2, 11, 0);
+        check("trunks grown together above the ground: they fall as one", giant == 0, giant + " logs left above the cut");
+        finish(160);
+
+        // a giant's buttress: on its own ground, no crown of its own, grown into the trunk above it
+        plot();
+        customTree(0, 0, 12, 2, "oak_log", "oak_leaves");
+        cmd("fill " + at(2, 0, 0) + " " + at(2, 4, 0) + " minecraft:oak_log");
+        cmd("fill " + at(1, 2, 0) + " " + at(1, 4, 0) + " minecraft:oak_log");
+        tick(40);
+        hold("minecraft:iron_axe");
+        chop(0, 0, 0);
+        int buttress = logsIn(0, 1, 0, 2, 11, 0);
+        check("a buttress grown into the trunk: it falls with the trunk", buttress == 0, buttress + " logs left above the cut");
+        finish(160);
+
         // real dark oaks growing into each other
         plot();
         feature("dark_oak", 0, 0);

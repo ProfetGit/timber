@@ -2,6 +2,7 @@ package io.github.profetgit.vanillatimber.server;
 
 import io.github.profetgit.vanillatimber.core.FallSpec;
 import io.github.profetgit.vanillatimber.core.Layout;
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
@@ -74,6 +75,18 @@ public final class TreeScan {
 
     /** A straight trunk this tall over the ground is one even when its crown is not straight over it. */
     private static final int TALL = 12;
+
+    /** Trunks whose wood meets face to face on this many levels in a row, over both their feet, are one tree. */
+    private static final int JOINED = 3;
+
+    /** The same for wood with no trunk beside a trunk: it is no tree of its own, so it takes less to belong to one. */
+    private static final int LEANS = 2;
+
+    /** The widest a tree's own feet stand apart: wood further across is never compared (and a forest stays cheap). */
+    private static final int SPAN = 8;
+
+    /** The straight wood over the ground cell {@code cell}: its column, that cell's height and the highest it reaches. */
+    private record Run(long column, int foot, int head, int cell) {}
 
     private TreeScan() {}
 
@@ -156,6 +169,9 @@ public final class TreeScan {
         IntArrayList next = new IntArrayList();
         IntArrayList stack = new IntArrayList();
         int labels = 0;
+        List<Run> trunks = new ArrayList<>();
+        // the straight wood of each ground cluster that has no trunk
+        List<List<Run>> bare = new ArrayList<>();
         for (int i = 0; i < n; i++) {
             if (!ground.get(i) || mine.get(i) || label[i] != 0) continue;
             int mark = ++labels, first = next.size();
@@ -172,8 +188,9 @@ public final class TreeScan {
                     stack.add(k);
                 }
             }
-            labels += split(level, type, nodes, index, mine, cut, label, next.subList(first, next.size()), labels);
+            labels += split(level, type, nodes, index, mine, cut, label, next.subList(first, next.size()), labels, trunks, bare);
         }
+        join(nodes, mine, cut, label, trunks, bare);
         spread(nodes, index, label, mine, next);
         int tree = label[0];
         if (tree == 0) {
@@ -390,11 +407,14 @@ public final class TreeScan {
      * Trees that only touch at the ground. A trunk in {@code cluster} (ground cells, all labelled {@code labels}) is a
      * ground cell with wood straight over it, ending in a crown or {@link #TALL}; trunk cells that meet face to face, seen
      * from above, are one (a 2x2, a thick giant). Trunks that stand apart (roots between them, or only corners touching)
-     * get a label each, and the other ground cells go to the nearest. Returns how many labels were added.
+     * get a label each, and the other ground cells go to the nearest. Returns how many labels were added. The cluster's
+     * trunks go into {@code found}; the straight wood of a cluster with none into {@code bare}.
      */
     private static int split(ServerLevel level, TreeType type, List<BlockPos> nodes, Long2IntOpenHashMap index, BitSet mine,
-            LongOpenHashSet cut, int[] label, IntList cluster, int labels) {
+            LongOpenHashSet cut, int[] label, IntList cluster, int labels, List<Run> found, List<List<Run>> bare) {
         Long2ObjectOpenHashMap<IntArrayList> trunks = new Long2ObjectOpenHashMap<>();
+        List<Run> straight = new ArrayList<>();
+        int before = found.size();
         for (int j = 0; j < cluster.size(); j++) {
             BlockPos p = nodes.get(cluster.getInt(j)), top = p;
             while (true) {
@@ -405,9 +425,15 @@ public final class TreeScan {
                 top = up;
             }
             int rise = top.getY() - p.getY();
-            if (rise >= TALL || rise >= 3 && crowned(level, type, top))
-                trunks.computeIfAbsent(BlockPos.asLong(p.getX(), 0, p.getZ()), c -> new IntArrayList()).add(cluster.getInt(j));
+            Run run = new Run(BlockPos.asLong(p.getX(), 0, p.getZ()), p.getY(), top.getY(), cluster.getInt(j));
+            if (rise >= TALL || rise >= 3 && crowned(level, type, top)) {
+                trunks.computeIfAbsent(run.column(), c -> new IntArrayList()).add(run.cell());
+                found.add(run);
+            } else if (rise >= LEANS) {
+                straight.add(run);
+            }
         }
+        if (found.size() == before && !straight.isEmpty()) bare.add(straight);
         if (trunks.size() < 2) return 0;
         LongArrayList columns = new LongArrayList(trunks.keySet());
         columns.sort(null);
@@ -446,6 +472,73 @@ public final class TreeScan {
             }
         }
         return added;
+    }
+
+    /**
+     * Trunks that grow into one another above the ground are one tree, whichever ground they stand on (a giant on several
+     * feet); so is a cluster with no trunk of its own that grows into one (its buttress). Their labels become one.
+     */
+    private static void join(List<BlockPos> nodes, BitSet mine, LongOpenHashSet cut, int[] label, List<Run> trunks, List<List<Run>> bare) {
+        // the wood at each height looked at, numbered by piece
+        Int2ObjectOpenHashMap<Long2IntOpenHashMap> slices = new Int2ObjectOpenHashMap<>();
+        for (int i = 0; i < trunks.size(); i++) for (int j = i + 1; j < trunks.size(); j++) {
+            int keep = label[trunks.get(i).cell()], other = label[trunks.get(j).cell()];
+            if (keep != other && joined(nodes, mine, cut, slices, trunks.get(i), trunks.get(j), JOINED)) relabel(label, other, keep);
+        }
+        for (List<Run> foot : bare) {
+            grown:
+            for (Run run : foot) for (Run trunk : trunks) {
+                if (!joined(nodes, mine, cut, slices, run, trunk, LEANS)) continue;
+                relabel(label, label[run.cell()], label[trunk.cell()]);
+                break grown;
+            }
+        }
+    }
+
+    private static void relabel(int[] label, int from, int to) {
+        for (int i = 0; i < label.length; i++) if (label[i] == from) label[i] = to;
+    }
+
+    /** Whether the wood over two ground cells is one piece on {@code levels} levels in a row above both of them. */
+    private static boolean joined(List<BlockPos> nodes, BitSet mine, LongOpenHashSet cut, Int2ObjectOpenHashMap<Long2IntOpenHashMap> slices,
+            Run a, Run b, int levels) {
+        if (Math.abs(BlockPos.getX(a.column()) - BlockPos.getX(b.column())) > SPAN
+                || Math.abs(BlockPos.getZ(a.column()) - BlockPos.getZ(b.column())) > SPAN) return false;
+        int run = 0, top = Math.min(a.head(), b.head());
+        for (int y = Math.max(a.foot(), b.foot()) + 1; y <= top; y++) {
+            Long2IntOpenHashMap slice = slices.get(y);
+            if (slice == null) slices.put(y, slice = slice(nodes, mine, cut, y));
+            int piece = slice.get(BlockPos.asLong(BlockPos.getX(a.column()), y, BlockPos.getZ(a.column())));
+            run = piece != 0 && piece == slice.get(BlockPos.asLong(BlockPos.getX(b.column()), y, BlockPos.getZ(b.column()))) ? run + 1 : 0;
+            if (run >= levels) return true;
+        }
+        return false;
+    }
+
+    /** The wood at height {@code y}, each cell numbered (from 1) by the face-connected piece it belongs to. */
+    private static Long2IntOpenHashMap slice(List<BlockPos> nodes, BitSet mine, LongOpenHashSet cut, int y) {
+        LongOpenHashSet wood = new LongOpenHashSet();
+        for (int i = 0; i < nodes.size(); i++) if (!mine.get(i) && nodes.get(i).getY() == y) wood.add(nodes.get(i).asLong());
+        // a chop-mode layer's cells are gone but the trunk went through them
+        if (cut != null) for (long c : cut) if (BlockPos.getY(c) == y) wood.add(c);
+        Long2IntOpenHashMap pieces = new Long2IntOpenHashMap();
+        LongArrayList open = new LongArrayList();
+        int count = 0;
+        for (long start : wood.toLongArray()) {
+            if (pieces.containsKey(start)) continue;
+            pieces.put(start, ++count);
+            open.add(start);
+            while (!open.isEmpty()) {
+                long c = open.popLong();
+                for (Direction d : Direction.Plane.HORIZONTAL) {
+                    long beside = BlockPos.offset(c, d);
+                    if (!wood.contains(beside) || pieces.containsKey(beside)) continue;
+                    pieces.put(beside, count);
+                    open.add(beside);
+                }
+            }
+        }
+        return pieces;
     }
 
     /**

@@ -1,11 +1,11 @@
 # Changelog
 
-## 2.3.6 (unreleased)
+## 2.3.7 — 2026-11-29
 
 ### Fixed
-- **Trees that touch low down no longer fall together.** Common in William Wythers' pine forests: one tree's low branch could take the trunk beside it, and two trees whose roots or corners touched at the ground fell as one. Each trunk now stays its own tree unless the trunks stand face to face, as in a 2x2.
+- **Trees that touch low down no longer fall together.** Common in William Wythers' pine forests: one tree's low branch could take the trunk beside it, and two trees whose roots or corners touched at the ground fell as one. Each trunk now stays its own tree unless the trunks stand face to face, as in a 2x2, or grow into one another above the ground, as in a giant tree on several feet.
 - **A big tree in a dense forest is no longer refused as "too big" because of its neighbours.** The `max_logs` limit counted the trunks of every touching tree; it now counts only the logs of the tree you chop. (A knot of trees more than four times the limit is still left alone.)
-- **Trees from worldgen mods fall whole.** Branch blocks (Naturalist Biomes) stayed hanging with their leaves, and trunks that mix logs with bark blocks of the same wood (William Wythers' Overhauled Overworld) only partly fell or not at all. Timber now treats the logs, bark blocks and `_branch` blocks of one wood as one trunk. Stripped wood joins a plain trunk only when it sits straight on top of it, and a log, bark block or branch you placed yourself is still left alone.
+- **Trees from worldgen mods fall whole.** Branch blocks (Naturalist Biomes) stayed hanging with their leaves, and trunks that mix logs with bark blocks of the same wood (William Wythers' Overhauled Overworld) only partly fell or not at all. Timber now treats the logs, bark blocks and `_branch` blocks of one wood as one trunk. Stripped wood joins a plain trunk only when it sits straight on top of it, and a log, bark block or branch you placed yourself is still left alone. A few Overhauled Overworld trees need a second chop: a Scots pine can keep some stripped branches, and a copper beech with two separate stems falls one stem at a time.
 
 ### Added
 - **Block tag `timber:branches`** (empty by default): for a mod whose branch blocks aren't named `<wood>_branch`. Blocks in it join trunks from the same mod.
