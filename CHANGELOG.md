@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.3.8 — 2026-11-30
+
+### Fixed
+- **Leaves left behind by a falling tree now decay.** When a fall does not take every leaf, the rest disappear like normal leaves instead of staying forever. ([#21](https://github.com/ProfetGit/timber/issues/21))
+
 ## 2.3.7 — 2026-11-29
 
 ### Fixed
