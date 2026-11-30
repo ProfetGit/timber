@@ -581,7 +581,7 @@ final class Parity {
 
     // ---- groups ----
 
-    static final String[] ALL = {"oak", "swap", "gates", "protection", "neighbours", "direction", "stump", "landing", "modes", "durability", "anim", "pose", "robustness", "settings", "trees", "decor", "mangroves", "paleoaks", "giants", "perf_spruce", "fungi", "mushrooms", "custom_type", "modded_fallback", "families", "azaleas", "swamps", "jungles", "m3sheet", "azshapes", "multibreak", "claims", "config_reload", "conflict", "crash", "migrate", "hooks", "replant", "knock", "chops", "layer", "screen", "land", "fall_time", "tools"};
+    static final String[] ALL = {"oak", "swap", "gates", "protection", "neighbours", "direction", "stump", "landing", "modes", "durability", "anim", "pose", "robustness", "settings", "trees", "decor", "mangroves", "paleoaks", "giants", "perf_spruce", "fungi", "mushrooms", "custom_type", "modded_fallback", "families", "azaleas", "swamps", "jungles", "m3sheet", "azshapes", "multibreak", "claims", "config_reload", "conflict", "crash", "migrate", "hooks", "replant", "knock", "chops", "layer", "screen", "land", "fall_time", "tools", "leftover"};
 
     /** World rules and defaults every group assumes; run again after the world is reopened. */
     static void setup() {
@@ -667,6 +667,7 @@ final class Parity {
                     case "giants_xl" -> giantsXl();
                     case "fall_time" -> fallTime();
                     case "tools" -> tools();
+                    case "leftover" -> leftover();
                     case "looks" -> looks(false);
                     case "looksdense" -> looks(true);
                     case "looksdensebefore" -> {
@@ -769,6 +770,24 @@ final class Parity {
         int dropped = itemsOf("minecraft:oak_log", 24);
         check("oak: every log dropped", dropped == logs, dropped + " of " + logs);
         check("oak: axe used 1 per log", damage() == logs, "damage " + damage() + " for " + logs + " logs");
+    }
+
+    /** Leaves a fall leaves behind (here: over {@code max_blocks}) learn that the trunk is gone, so they can decay. */
+    static void leftover() {
+        plot();
+        customTree(0, 0, 7, 4, "oak_log", "oak_leaves");
+        tick(40);
+        cfg("max_blocks", 100);
+        hold("minecraft:iron_axe");
+        stand(-2, 0, -90);
+        chop(0, 0, 0);
+        finish(400);
+        tick(60);
+        int left = count(Parity::isLeaf, 10);
+        int stale = count(s -> isLeaf(s) && s.getValue(LeavesBlock.DISTANCE) < LeavesBlock.DECAY_DISTANCE, 10);
+        check("leftover: the limit leaves some leaves standing", left > 0 && count(Parity::isLog, 10) == 0, left + " leaves left");
+        check("leftover: leaves left behind lose their old distance", stale == 0, stale + " of " + left + " still think a log is near");
+        cfg("max_blocks", 5000);
     }
 
     /** The chop tick (frame 0) ends with the displays spawned and the visible blocks still in the world, except the anchor cell. */
