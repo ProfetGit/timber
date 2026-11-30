@@ -332,9 +332,25 @@ public final class Fall {
      * pops now if it cannot stay, as vanilla would have done with a neighbour update.
      */
     private void settle() {
+        wake();
         for (BlockPos q : tree.watch()) {
             BlockState s = level.getBlockState(q);
             if (!s.isAir() && !s.canSurvive(level, q)) level.destroyBlock(q, true);
+        }
+    }
+
+    /**
+     * Tree cells are cleared without neighbour updates, so a leaf the fall didn't take (over a limit, another tree's)
+     * would keep its old distance to a log and never decay: a tick on each leaf next to a cleared cell makes vanilla
+     * work the distance out again.
+     */
+    private void wake() {
+        BlockPos.MutableBlockPos q = new BlockPos.MutableBlockPos();
+        for (Tree.Part p : tree.parts()) {
+            for (net.minecraft.core.Direction d : net.minecraft.core.Direction.values()) {
+                BlockState s = level.getBlockState(q.setWithOffset(p.pos(), d));
+                if (s.getBlock() instanceof LeavesBlock) level.scheduleTick(q.immutable(), s.getBlock(), 1);
+            }
         }
     }
 
