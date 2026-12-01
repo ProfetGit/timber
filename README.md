@@ -5,7 +5,7 @@
 <a href="https://ko-fi.com/profetgit"><img src="https://raw.githubusercontent.com/ProfetGit/assets/main/buttons/kofi.webp" alt="Ko-fi" width="23.96%"></a>
 </p>
 
-![Fabric, Quilt, Forge and NeoForge. Minecraft 1.20.1, 1.21.1, 1.21.11, 26.1.2, 26.2 and 26.3.](https://raw.githubusercontent.com/ProfetGit/timber/main/docs/page/tags.webp)
+![Fabric, Quilt, Forge and NeoForge. Minecraft 1.20.1, 1.21.1, 1.21.11, 26.1.2, 26.2 and 26.3.](https://raw.githubusercontent.com/ProfetGit/timber/main/docs/page/tags-c20ddca1.webp)
 
 ![Chop a log with an axe and the whole tree falls. Sneak to break just one.](https://raw.githubusercontent.com/ProfetGit/timber/main/docs/page/hero.webp)
 

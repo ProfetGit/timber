@@ -1,6 +1,6 @@
 <p style="text-align: center"><img src="https://raw.githubusercontent.com/ProfetGit/timber/main/docs/banner.webp" alt="Timber"></p>
 
-<p style="text-align: center"><img src="https://raw.githubusercontent.com/ProfetGit/timber/main/docs/page/tags.webp" alt="Fabric, Quilt, Forge and NeoForge. Minecraft 1.20.1, 1.21.1, 1.21.11, 26.1.2, 26.2 and 26.3."></p>
+<p style="text-align: center"><img src="https://raw.githubusercontent.com/ProfetGit/timber/main/docs/page/tags-c20ddca1.webp" alt="Fabric, Quilt, Forge and NeoForge. Minecraft 1.20.1, 1.21.1, 1.21.11, 26.1.2, 26.2 and 26.3."></p>
 
 <p style="text-align: center"><img src="https://raw.githubusercontent.com/ProfetGit/timber/main/docs/page/hero.webp" alt="Chop a log with an axe and the whole tree falls. Sneak to break just one."></p>
 
