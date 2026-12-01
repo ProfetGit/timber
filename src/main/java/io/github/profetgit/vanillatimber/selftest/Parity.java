@@ -44,6 +44,7 @@ import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -788,6 +789,54 @@ final class Parity {
         check("leftover: the limit leaves some leaves standing", left > 0 && count(Parity::isLog, 10) == 0, left + " leaves left");
         check("leftover: leaves left behind lose their old distance", stale == 0, stale + " of " + left + " still think a log is near");
         cfg("max_blocks", 5000);
+
+        plot();
+        customTree(0, 0, 7, 3, "oak_log", "oak_leaves");
+        tick(40);
+        staleLeaves(10);
+        int had = count(Parity::natLeaf, 10);
+        hold("minecraft:iron_axe");
+        stand(-2, 0, -90);
+        chop(0, 0, 0);
+        finish(400);
+        tick(5);
+        int kept = count(Parity::natLeaf, 10);
+        check("leftover: leaves with wrong distances fall with their tree", had > 0 && kept == 0, kept + " of " + had + " left");
+
+        plot();
+        customTree(0, 0, 7, 3, "oak_log", "oak_leaves");
+        customTree(6, 0, 7, 3, "oak_log", "oak_leaves");
+        tick(40);
+        staleLeaves(14);
+        int theirs = leavesFrom(4, 14);
+        hold("minecraft:iron_axe");
+        stand(-2, 0, -90);
+        chop(0, 0, 0);
+        finish(400);
+        tick(5);
+        int near = leavesFrom(-14, 14) - leavesFrom(3, 14), stay = leavesFrom(4, 14);
+        check("leftover: with wrong distances, leaves nearer the felled trunk all go", near == 0, near + " left");
+        check("leftover: with wrong distances, the neighbour keeps its own side", theirs > 0 && stay == theirs, stay + " of " + theirs);
+    }
+
+    /** Every natural leaf claims to touch a log, stored without neighbour updates. */
+    static void staleLeaves(int r) {
+        on(() -> {
+            for (BlockPos q : BlockPos.betweenClosed(cx - r, Y - 1, cz - r, cx + r, Y + 40, cz + r)) {
+                BlockState s = level.getBlockState(q);
+                if (natLeaf(s)) level.setBlock(q.immutable(), s.setValue(LeavesBlock.DISTANCE, 1), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            }
+            return null;
+        });
+    }
+
+    /** Natural leaves from {@code dx} blocks east of the plot's middle on. */
+    static int leavesFrom(int dx, int r) {
+        return on(() -> {
+            int n = 0;
+            for (BlockPos q : BlockPos.betweenClosed(cx + dx, Y - 1, cz - r, cx + r, Y + 40, cz + r)) if (natLeaf(level.getBlockState(q))) n++;
+            return n;
+        });
     }
 
     /** The chop tick (frame 0) ends with the displays spawned and the visible blocks still in the world, except the anchor cell. */

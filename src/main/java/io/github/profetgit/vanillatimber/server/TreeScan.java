@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.BitSet;
 import java.util.List;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -284,7 +285,10 @@ public final class TreeScan {
             for (int i = 0; i < n; i++) if (label[i] == tree) own.add(nodes.get(i));
             take.connected(ours, own, take.neighbours(ours, own, cut, placed, origin, radius), origin, radius);
         }
-        else for (BlockPos p : ours) take.leaves(p, 1);
+        else {
+            for (BlockPos p : ours) take.leaves(p, 1);
+            take.measured(ours);
+        }
         for (BlockPos p : logs) {
             take.blocks++;
             take.around(p);
@@ -573,6 +577,8 @@ public final class TreeScan {
         }
     }
 
+    private record Reach(List<BlockPos> cells, Long2IntOpenHashMap steps) {}
+
     /** The crown walk: leaves (in order, decor interleaved where 1.3.6 took it) under the {@code max_blocks} cap. */
     private static final class Take {
         final ServerLevel level;
@@ -712,6 +718,67 @@ public final class TreeScan {
                 if (level.getBlockState(up).is(Blocks.SNOW)) decor(up);
                 leaves(q, dq + 1);
             }
+        }
+
+        /**
+         * The stored distance is only as good as whoever wrote it: a leaf claiming to be nearer a log than it is breaks the
+         * rising chain and stays, with everything behind it. So the leaves the walk missed are measured again from the logs
+         * as they stand, and go if no log that stays is nearer than this tree's. With true distances this adds nothing.
+         */
+        void measured(List<BlockPos> trunk) {
+            Reach mine = reach(trunk, s -> natural(s) && s.hasProperty(LeavesBlock.DISTANCE), LeavesBlock.DECAY_DISTANCE);
+            List<BlockPos> missed = new ArrayList<>();
+            for (BlockPos q : mine.cells.subList(trunk.size(), mine.cells.size())) if (!taken.contains(q.asLong())) missed.add(q);
+            if (missed.isEmpty()) return;
+            LongOpenHashSet felled = new LongOpenHashSet();
+            for (BlockPos p : trunk) felled.add(p.asLong());
+            // every leaf a standing log could reach a missed one through, then those that touch such a log
+            Reach nearby = reach(missed, s -> s.hasProperty(LeavesBlock.DISTANCE), LeavesBlock.DECAY_DISTANCE - 1);
+            List<BlockPos> beside = new ArrayList<>();
+            for (BlockPos q : nearby.cells) {
+                for (Direction dir : FACES) {
+                    BlockPos log = q.relative(dir);
+                    BlockState s = level.getBlockState(log);
+                    if (!felled.contains(log.asLong()) && (s.is(BlockTags.LOGS) || TreeTypes.forTrunk(s) != null)) {
+                        beside.add(q);
+                        break;
+                    }
+                }
+            }
+            // those are 1 from their log already, so one step less
+            Reach theirs = reach(beside, s -> s.hasProperty(LeavesBlock.DISTANCE), LeavesBlock.DECAY_DISTANCE - 1);
+            for (BlockPos q : missed) {
+                int other = theirs.steps.get(q.asLong());
+                if (other >= 0 && other + 1 < mine.steps.get(q.asLong())) continue;
+                if (blocks >= max) return;
+                taken.add(q.asLong());
+                blocks++;
+                leafCount++;
+                lastLeaf = q;
+                crown.add(q);
+                around(q);
+                BlockPos up = q.above();
+                if (level.getBlockState(up).is(Blocks.SNOW)) decor(up);
+            }
+        }
+
+        /** The cells within {@code most} face steps of {@code from} through blocks passing {@code through}, nearest first. */
+        private Reach reach(List<BlockPos> from, Predicate<BlockState> through, int most) {
+            Reach r = new Reach(new ArrayList<>(from), new Long2IntOpenHashMap());
+            r.steps.defaultReturnValue(-1);
+            for (BlockPos p : from) r.steps.put(p.asLong(), 0);
+            for (int i = 0; i < r.cells.size(); i++) {
+                BlockPos p = r.cells.get(i);
+                int next = r.steps.get(p.asLong()) + 1;
+                if (next > most) continue;
+                for (Direction dir : FACES) {
+                    BlockPos q = p.relative(dir);
+                    if (r.steps.containsKey(q.asLong()) || !through.test(level.getBlockState(q))) continue;
+                    r.steps.put(q.asLong(), next);
+                    r.cells.add(q);
+                }
+            }
+            return r;
         }
 
         /** Decor on the six faces of a taken block. */

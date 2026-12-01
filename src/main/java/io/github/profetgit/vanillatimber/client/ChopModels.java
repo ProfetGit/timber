@@ -325,6 +325,18 @@ public final class ChopModels {
     }
 
     /**
+     * The hollow's light at a point in a cut cell, or right above or below one (a chip born at the cut's edge flies into
+     * the log there and still shows), else -1.
+     */
+    public static int hollowLight(BlockAndTintGetter level, double x, double y, double z) {
+        if (!ChoppedCells.any()) return -1;
+        BlockPos pos = BlockPos.containing(x, y, z);
+        for (BlockPos cell : new BlockPos[] {pos, pos.below(), pos.above()})
+            if (ChoppedCells.box(cell) != Cut.WHOLE) return cavityLight(level, cell);
+        return -1;
+    }
+
+    /**
      * A cut cell's quads. Per face: the neighbour's face toward the cell where the box leaves the boundary open (unless the
      * neighbour is cut too: it draws its own box), then the box's own face, culled like a full face when it lies on the
      * boundary, left out where it meets the neighbour's box face to face (inside one layer), always drawn otherwise.
@@ -467,6 +479,20 @@ public final class ChopModels {
         public @Nullable Object createGeometryKey(BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random) {
             return ChoppedCells.box(pos) == Cut.WHOLE ? super.createGeometryKey(level, pos, state, random) : null;
         }
+
+        // the chips of a cut cell are the stripped wood it shows (Fabric asks this for every block particle)
+        @Override
+//? if >=26.1 {
+        public net.minecraft.client.resources.model.sprite.Material.Baked particleMaterial(BlockAndTintGetter level, BlockPos pos, BlockState state) {
+            BlockState strip = ChoppedCells.box(pos) == Cut.WHOLE ? null : stripped(state);
+            return strip == null ? super.particleMaterial(level, pos, state) : model(strip).particleMaterial();
+        }
+//?} else {
+/*        public TextureAtlasSprite particleSprite(BlockAndTintGetter level, BlockPos pos, BlockState state) {
+            BlockState strip = ChoppedCells.box(pos) == Cut.WHOLE ? null : stripped(state);
+            return strip == null ? super.particleSprite(level, pos, state) : model(strip).particleIcon();
+        }
+*///?}
     }
 }
 //?} else {

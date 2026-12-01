@@ -7,6 +7,7 @@ import io.github.profetgit.vanillatimber.core.Layout;
 import io.github.profetgit.vanillatimber.core.Rig;
 import io.github.profetgit.vanillatimber.core.Timeline;
 import io.github.profetgit.vanillatimber.net.TreeFall;
+import io.github.profetgit.vanillatimber.platform.Platform;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -33,6 +34,13 @@ import org.joml.Vector3f;
  */
 final class MeshFall {
     static final Direction[] DIRS = Direction.values();
+    /**
+     * Leaves whose model sticks out of its block (bushy-leaf resource packs) fell at two thirds of their standing
+     * brightness (rainbow's foliage), so their colour is raised to match. Sodium lights such quads brighter than the
+     * vanilla lighter {@link RestLight} asks; a shader pack also lights chunk leaves as foliage (light passes through),
+     * which the entity pass it draws this mesh in does not. Measured on 26.3 with Sodium, and Complementary.
+     */
+    private static final float LOOSE_LIFT_PACK = 1.7f, LOOSE_LIFT_SODIUM = 1.45f;
 
     final TreeFall msg;
     final Timeline tl;
@@ -645,6 +653,8 @@ final class MeshFall {
         final Matrix4f inv = new Matrix4f();
         /** Quads vanilla culls at rest: no rest colour or light to keep, so they always take the path light. */
         boolean[] culled = new boolean[4];
+        /** Leaf quads reaching outside their block, see {@link MeshFall#LOOSE_LEAF_LIFT}. */
+        boolean[] loose = new boolean[4];
         int quads;
         float ex, ey;
         /** This frame's share of the rest colour and light, see {@link MeshFall#restWeight}. */
@@ -678,7 +688,11 @@ final class MeshFall {
                 dir = java.util.Arrays.copyOf(dir, n);
                 emission = java.util.Arrays.copyOf(emission, n);
                 culled = java.util.Arrays.copyOf(culled, n);
+                loose = java.util.Arrays.copyOf(loose, n);
             }
+            boolean out = false;
+            for (float p : quad.pos) out |= p < -0.01f || p > 1.01f;
+            loose[quads] = leaf && out;
             for (int v = 0; v < 4; v++) {
                 right.transform(quad.pos[v * 3], quad.pos[v * 3 + 1], quad.pos[v * 3 + 2], q);
                 int i = (quads * 4 + v) * 3;
@@ -716,6 +730,7 @@ final class MeshFall {
             float[] ls = fall.lieShade;
             Object2IntMap<BlockState> ids = IrisCompat.applies(vc) ? IrisCompat.ids() : null;
             int open = -1;
+            float looseLift = IrisCompat.active() ? LOOSE_LIFT_PACK : Platform.get().isModLoaded("sodium") ? LOOSE_LIFT_SODIUM : 1;
             for (int qi = 0; qi < quads; qi++) {
                 if (ids != null && block[qi] != open) {
                     if (open >= 0) IrisCompat.end(vc);
@@ -729,6 +744,7 @@ final class MeshFall {
                 float nx = nr[d * 3], ny = nr[d * 3 + 1], nz = nr[d * 3 + 2];
                 // the bake-time light of a culled face is its emptied cell's (0 until the client's light engine catches up)
                 float qw = culled[qi] ? 0 : rw;
+                float lift = loose[qi] ? looseLift : 1;
                 for (int v = 0; v < 4; v++) {
                     int i = (qi * 4 + v) * 3, u = (qi * 4 + v) * 2, rv = qi * 4 + v;
                     int col, li;
@@ -762,10 +778,10 @@ final class MeshFall {
                     }
 //? if >=1.21 {
                     vc.addVertex(m, px, py, pz)
-                        .setColor(Packed.scaleRGB(col, shd)).setUv(tu, tw).setOverlay(OverlayTexture.NO_OVERLAY).setLight(li)
+                        .setColor(Packed.scaleRGB(col, shd * lift)).setUv(tu, tw).setOverlay(OverlayTexture.NO_OVERLAY).setLight(li)
                         .setNormal(nx, ny, nz);
 //?} else {
-/*                    int argb = Packed.scaleRGB(col, shd);
+/*                    int argb = Packed.scaleRGB(col, shd * lift);
                     vc.vertex(m, px, py, pz)
                         .color(argb >> 16 & 0xFF, argb >> 8 & 0xFF, argb & 0xFF, argb >>> 24).uv(tu, tw).overlayCoords(OverlayTexture.NO_OVERLAY)
                         .uv2(li).normal(nx, ny, nz).endVertex();

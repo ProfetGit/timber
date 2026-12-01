@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.3.11 — 2026-12-01
+
+### Fixed
+- **Chop mode's wood chips are no longer black** inside a log that has started to shrink, and they now show the stripped wood you are cutting into instead of bark (Fabric and Quilt, 1.21.11 and newer).
+- **Bushy leaf resource packs no longer turn dark while a tree falls**, with shaders or without them. Leaves that stick out of their block are brightened to match the standing tree.
+- **Trees no longer leave leaves hanging when the leaves hold wrong "distance to a log" values.** Timber now measures the distances itself for any leaf the usual walk misses, and takes it unless a log that stays standing is nearer. ([#21](https://github.com/ProfetGit/timber/issues/21))
+
 ## 2.3.8 — 2026-11-30
 
 ### Fixed
