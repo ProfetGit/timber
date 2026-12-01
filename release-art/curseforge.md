@@ -1,26 +1,26 @@
-![Timber](https://raw.githubusercontent.com/ProfetGit/timber/main/docs/banner.webp)
+<p style="text-align: center"><img src="https://raw.githubusercontent.com/ProfetGit/timber/main/docs/banner.webp" alt="Timber"></p>
 
-![Fabric, Quilt, Forge and NeoForge. Minecraft 1.20.1, 1.21.1, 1.21.11, 26.1.2, 26.2 and 26.3.](https://raw.githubusercontent.com/ProfetGit/timber/main/docs/page/tags.webp)
+<p style="text-align: center"><img src="https://raw.githubusercontent.com/ProfetGit/timber/main/docs/page/tags.webp" alt="Fabric, Quilt, Forge and NeoForge. Minecraft 1.20.1, 1.21.1, 1.21.11, 26.1.2, 26.2 and 26.3."></p>
 
-![Chop a log with an axe and the whole tree falls. Sneak to break just one.](https://raw.githubusercontent.com/ProfetGit/timber/main/docs/page/hero.webp)
+<p style="text-align: center"><img src="https://raw.githubusercontent.com/ProfetGit/timber/main/docs/page/hero.webp" alt="Chop a log with an axe and the whole tree falls. Sneak to break just one."></p>
 
-![Features](https://raw.githubusercontent.com/ProfetGit/timber/main/docs/desc/title-features.webp)
+<p style="text-align: center"><img src="https://raw.githubusercontent.com/ProfetGit/timber/main/docs/desc/title-features.webp" alt="Features"></p>
 
-![Giants too: bigger trees fall slower.](https://raw.githubusercontent.com/ProfetGit/timber/main/docs/page/giant.webp)
+<p style="text-align: center"><img src="https://raw.githubusercontent.com/ProfetGit/timber/main/docs/page/giant.webp" alt="Giants too: bigger trees fall slower."></p>
 
-![Chop mode, optional: several chops per tree.](https://raw.githubusercontent.com/ProfetGit/timber/main/docs/page/chop.webp)
+<p style="text-align: center"><img src="https://raw.githubusercontent.com/ProfetGit/timber/main/docs/page/chop.webp" alt="Chop mode, optional: several chops per tree."></p>
 
-![Builds are safe: placed logs stay put.](https://raw.githubusercontent.com/ProfetGit/timber/main/docs/page/house.webp)
+<p style="text-align: center"><img src="https://raw.githubusercontent.com/ProfetGit/timber/main/docs/page/house.webp" alt="Builds are safe: placed logs stay put."></p>
 
-![Any tree, modded ones too. Bonks mobs, never players.](https://raw.githubusercontent.com/ProfetGit/timber/main/docs/page/also.webp)
+<p style="text-align: center"><img src="https://raw.githubusercontent.com/ProfetGit/timber/main/docs/page/also.webp" alt="Any tree, modded ones too. Bonks mobs, never players."></p>
 
-![Server friendly](https://raw.githubusercontent.com/ProfetGit/timber/main/docs/desc/title-server-friendly.webp)
+<p style="text-align: center"><img src="https://raw.githubusercontent.com/ProfetGit/timber/main/docs/desc/title-server-friendly.webp" alt="Server friendly"></p>
 
-![No client mod needed, everyone sees it. Respects land claims. Crash safe: loot is not lost.](https://raw.githubusercontent.com/ProfetGit/timber/main/docs/page/facts.webp)
+<p style="text-align: center"><img src="https://raw.githubusercontent.com/ProfetGit/timber/main/docs/page/facts.webp" alt="No client mod needed, everyone sees it. Respects land claims. Crash safe: loot is not lost."></p>
 
-![Settings](https://raw.githubusercontent.com/ProfetGit/timber/main/docs/desc/title-settings.webp)
+<p style="text-align: center"><img src="https://raw.githubusercontent.com/ProfetGit/timber/main/docs/desc/title-settings.webp" alt="Settings"></p>
 
-![The settings screen, with more to switch on: poof fall, fallen trunks, replanting. Each with a preview.](https://raw.githubusercontent.com/ProfetGit/timber/main/docs/page/settings.webp)
+<p style="text-align: center"><img src="https://raw.githubusercontent.com/ProfetGit/timber/main/docs/page/settings.webp" alt="The settings screen, with more to switch on: poof fall, fallen trunks, replanting. Each with a preview."></p>
 
 **Install:** put the jar in the **mods** folder. Fabric and Quilt also need [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api).
 
@@ -28,32 +28,32 @@ Don't run it with FallingTree or HT's TreeChop.
 
 [Full guide](https://github.com/ProfetGit/timber/blob/main/docs/guide.md) · [Enchanted Timber add-on](https://www.curseforge.com/minecraft/mc-mods/enchanted-timber)
 
-![More from Profet](https://raw.githubusercontent.com/ProfetGit/timber/main/docs/desc/title-more-from-profet.webp)
+<p style="text-align: center"><img src="https://raw.githubusercontent.com/ProfetGit/timber/main/docs/desc/title-more-from-profet.webp" alt="More from Profet"></p>
 
 <!-- promo:start -->
-<p align="center">
-<a href="https://www.curseforge.com/minecraft/mc-mods/profets-veinminer"><img src="https://raw.githubusercontent.com/ProfetGit/assets/main/promo/veinminer-still.webp" alt="Veinminer: One swing. Whole vein. Server side." width="270"></a>
-<a href="https://www.curseforge.com/minecraft/mc-mods/tidy-pockets"><img src="https://raw.githubusercontent.com/ProfetGit/assets/main/promo/tidy-pockets-still.webp" alt="Tidy Pockets: One click. All sorted. Client side." width="270"></a>
+<p style="text-align: center">
+<a href="https://www.curseforge.com/minecraft/mc-mods/profets-veinminer"><img src="https://raw.githubusercontent.com/ProfetGit/assets/main/promo/veinminer.webp" alt="Veinminer: One swing. Whole vein. Server side." width="270"></a>
+<a href="https://www.curseforge.com/minecraft/mc-mods/tidy-pockets"><img src="https://raw.githubusercontent.com/ProfetGit/assets/main/promo/tidy-pockets.webp" alt="Tidy Pockets: One click. All sorted. Client side." width="270"></a>
 <br>
-<a href="https://www.curseforge.com/minecraft/mc-mods/having-a-blast"><img src="https://raw.githubusercontent.com/ProfetGit/assets/main/promo/having-a-blast-still.webp" alt="Having a Blast: One boom. Bouncy blocks. Client or server." width="270"></a>
-<a href="https://www.curseforge.com/minecraft/mc-mods/far-out-zoom"><img src="https://raw.githubusercontent.com/ProfetGit/assets/main/promo/far-out-zoom-still.webp" alt="Far Out Zoom: The horizon, up close. Client side." width="270"></a>
+<a href="https://www.curseforge.com/minecraft/mc-mods/having-a-blast"><img src="https://raw.githubusercontent.com/ProfetGit/assets/main/promo/having-a-blast.webp" alt="Having a Blast: One boom. Bouncy blocks. Client or server." width="270"></a>
+<a href="https://www.curseforge.com/minecraft/mc-mods/far-out-zoom"><img src="https://raw.githubusercontent.com/ProfetGit/assets/main/promo/far-out-zoom.webp" alt="Far Out Zoom: The horizon, up close. Client side." width="270"></a>
 </p>
 <!-- promo:end -->
 
-![License](https://raw.githubusercontent.com/ProfetGit/timber/main/docs/desc/title-license.webp)
+<p style="text-align: center"><img src="https://raw.githubusercontent.com/ProfetGit/timber/main/docs/desc/title-license.webp" alt="License"></p>
 
 Free on any server. Modpacks: credit Profet and link here. No re-uploading or selling. [Full license](https://github.com/ProfetGit/timber/blob/main/LICENSE)
 
-![Support](https://raw.githubusercontent.com/ProfetGit/timber/main/docs/desc/title-support.webp)
+<p style="text-align: center"><img src="https://raw.githubusercontent.com/ProfetGit/timber/main/docs/desc/title-support.webp" alt="Support"></p>
 
-<p align="center">
-<a href="https://ko-fi.com/profetgit"><img src="https://raw.githubusercontent.com/ProfetGit/assets/main/kofi-banner-still.webp" alt="Support me on Ko-fi: every coffee fuels the next update" width="540"></a>
+<p style="text-align: center">
+<a href="https://ko-fi.com/profetgit"><img src="https://raw.githubusercontent.com/ProfetGit/assets/main/kofi-banner.webp" alt="Support me on Ko-fi: every coffee fuels the next update" width="540"></a>
 <br>
-<a href="https://url-shortener.curseforge.com/Pp2BN"><img src="https://raw.githubusercontent.com/ProfetGit/assets/main/bisecthosting-banner-still.webp" alt="Get 25% off your first month at BisectHosting" width="540"></a>
+<a href="https://url-shortener.curseforge.com/Pp2BN"><img src="https://raw.githubusercontent.com/ProfetGit/assets/main/bisecthosting-banner.webp" alt="Get 25% off your first month at BisectHosting" width="540"></a>
 </p>
 
-The BisectHosting link is an affiliate link: 25% off your first month, and I get a small commission.
+<p style="text-align: center">The BisectHosting link is an affiliate link: 25% off your first month, and I get a small commission.</p>
 
 **More from Profet:** [GitHub](https://github.com/ProfetGit/timber) (source and issues) · [Ko-fi](https://ko-fi.com/profetgit)
 
-![](https://raw.githubusercontent.com/ProfetGit/timber/main/docs/desc/divider.webp)
+<p style="text-align: center"><img src="https://raw.githubusercontent.com/ProfetGit/timber/main/docs/desc/divider.webp" alt=""></p>
