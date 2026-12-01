@@ -49,7 +49,9 @@ Don't run it with FallingTree or HT's TreeChop.
 
 <p align="center">
 <a href="https://ko-fi.com/profetgit"><img src="https://raw.githubusercontent.com/ProfetGit/assets/main/kofi-banner.webp" alt="Support me on Ko-fi: every coffee fuels the next update" width="836"></a>
-<br>
+</p>
+
+<p align="center">
 <a href="https://url-shortener.curseforge.com/Pp2BN"><img src="https://raw.githubusercontent.com/ProfetGit/assets/main/bisecthosting-banner.webp" alt="Get 25% off your first month at BisectHosting" width="836"></a>
 </p>
 
