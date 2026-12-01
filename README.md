@@ -37,20 +37,20 @@ Don't run it with FallingTree or HT's TreeChop.
 
 <!-- promo:start -->
 <p align="center">
-<a href="https://www.curseforge.com/minecraft/mc-mods/profets-veinminer"><img src="https://raw.githubusercontent.com/ProfetGit/assets/main/promo/veinminer.webp" alt="Veinminer: One swing. Whole vein. Server side." width="270"></a>
-<a href="https://www.curseforge.com/minecraft/mc-mods/tidy-pockets"><img src="https://raw.githubusercontent.com/ProfetGit/assets/main/promo/tidy-pockets.webp" alt="Tidy Pockets: One click. All sorted. Client side." width="270"></a>
+<a href="https://www.curseforge.com/minecraft/mc-mods/profets-veinminer"><img src="https://raw.githubusercontent.com/ProfetGit/assets/main/promo/veinminer.webp" alt="Veinminer: One swing. Whole vein. Server side." width="414"></a>
+<a href="https://www.curseforge.com/minecraft/mc-mods/tidy-pockets"><img src="https://raw.githubusercontent.com/ProfetGit/assets/main/promo/tidy-pockets.webp" alt="Tidy Pockets: One click. All sorted. Client side." width="414"></a>
 <br>
-<a href="https://www.curseforge.com/minecraft/mc-mods/having-a-blast"><img src="https://raw.githubusercontent.com/ProfetGit/assets/main/promo/having-a-blast.webp" alt="Having a Blast: One boom. Bouncy blocks. Client or server." width="270"></a>
-<a href="https://www.curseforge.com/minecraft/mc-mods/far-out-zoom"><img src="https://raw.githubusercontent.com/ProfetGit/assets/main/promo/far-out-zoom.webp" alt="Far Out Zoom: The horizon, up close. Client side." width="270"></a>
+<a href="https://www.curseforge.com/minecraft/mc-mods/having-a-blast"><img src="https://raw.githubusercontent.com/ProfetGit/assets/main/promo/having-a-blast.webp" alt="Having a Blast: One boom. Bouncy blocks. Client or server." width="414"></a>
+<a href="https://www.curseforge.com/minecraft/mc-mods/far-out-zoom"><img src="https://raw.githubusercontent.com/ProfetGit/assets/main/promo/far-out-zoom.webp" alt="Far Out Zoom: The horizon, up close. Client side." width="414"></a>
 </p>
 <!-- promo:end -->
 
 ![Support](https://raw.githubusercontent.com/ProfetGit/timber/main/docs/desc/title-support.webp)
 
 <p align="center">
-<a href="https://ko-fi.com/profetgit"><img src="https://raw.githubusercontent.com/ProfetGit/assets/main/kofi-banner.webp" alt="Support me on Ko-fi: every coffee fuels the next update" width="540"></a>
+<a href="https://ko-fi.com/profetgit"><img src="https://raw.githubusercontent.com/ProfetGit/assets/main/kofi-banner.webp" alt="Support me on Ko-fi: every coffee fuels the next update" width="836"></a>
 <br>
-<a href="https://url-shortener.curseforge.com/Pp2BN"><img src="https://raw.githubusercontent.com/ProfetGit/assets/main/bisecthosting-banner.webp" alt="Get 25% off your first month at BisectHosting" width="540"></a>
+<a href="https://url-shortener.curseforge.com/Pp2BN"><img src="https://raw.githubusercontent.com/ProfetGit/assets/main/bisecthosting-banner.webp" alt="Get 25% off your first month at BisectHosting" width="836"></a>
 </p>
 
 The BisectHosting link is an affiliate link: 25% off your first month, and I get a small commission.
