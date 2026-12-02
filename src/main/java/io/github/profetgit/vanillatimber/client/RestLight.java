@@ -206,7 +206,7 @@ final class RestLight implements BlockQuadOutput {
         }
     }
 *///?} else if <26.1 {
-/*    void run(BlockPos cell, BlockState state) {
+    /*void run(BlockPos cell, BlockState state) {
         quads.clear();
         BlockPos at = cell.immutable();
         getter.skipLeaves = getter.treeOnly && !getter.leaves.contains(at.asLong());
@@ -220,8 +220,8 @@ final class RestLight implements BlockQuadOutput {
     }
 *///?}
 //? if <26.1 {
-/*
-    // vanilla hands each quad over whole: its brightness (AO, shade left out by the getter) and light per vertex, and the tint
+
+    /*// vanilla hands each quad over whole: its brightness (AO, shade left out by the getter) and light per vertex, and the tint
     private final class Sink implements VertexConsumer {
 *///?}
 //? if >=1.21.11 <26.1 {
@@ -251,7 +251,7 @@ final class RestLight implements BlockQuadOutput {
             colors(quad.vertices(), brightness, r, g, b, lights, quad);
         }
 *///?} else if >=1.21 <26.1 {
-/*        @Override
+        /*@Override
         public void putBulkData(PoseStack.Pose pose, BakedQuad quad, float[] brightness, float r, float g, float b, float a, int[] lights, int overlay,
                                 boolean readAlpha) {
             colors(quad.getVertices(), brightness, r, g, b, lights, quad);
@@ -264,8 +264,8 @@ final class RestLight implements BlockQuadOutput {
         }
 *///?}
 //? if <1.21.11 {
-/*
-        private void colors(int[] vertices, float[] brightness, float r, float g, float b, int[] lights, BakedQuad quad) {
+
+        /*private void colors(int[] vertices, float[] brightness, float r, float g, float b, int[] lights, BakedQuad quad) {
             int[] v = new int[8];
             for (int i = 0; i < 4; i++) {
                 int c = vertices[i * 8 + 3];
@@ -277,8 +277,8 @@ final class RestLight implements BlockQuadOutput {
         }
 *///?}
 //? if >=1.21 <26.1 {
-/*
-        @Override
+
+        /*@Override
         public VertexConsumer addVertex(float x, float y, float z) {
             return this;
         }
@@ -355,9 +355,9 @@ final class RestLight implements BlockQuadOutput {
     }
 *///?}
 //? if <26.1 {
-/*
 
-    private static final class Getter implements BlockAndTintGetter {
+
+    /*private static final class Getter implements BlockAndTintGetter {
         ClientLevel level;
         boolean treeOnly, skipLeaves;
         final Long2ObjectOpenHashMap<BlockState> tree = new Long2ObjectOpenHashMap<>();

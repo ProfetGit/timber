@@ -21,6 +21,8 @@ final class ForgeClientEntry implements Platform.Client {
 
     static void register() {
         TimberClient.init(new ForgeClientEntry());
+//? if >=1.21.11
+        io.github.profetgit.vanillatimber.client.ChopModels.register();
         if (ConfigHook.AVAILABLE) ModLoadingContext.get().registerExtensionPoint(ConfigScreenHandler.ConfigScreenFactory.class, () -> new ConfigScreenHandler.ConfigScreenFactory(screen -> ConfigHook.create(screen)));
         ClientPlayerNetworkEvent.LoggingIn.BUS.addListener(e -> TimberClient.joined());
         ClientPlayerNetworkEvent.LoggingOut.BUS.addListener(e -> TimberClient.left());

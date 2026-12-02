@@ -48,7 +48,7 @@ public final class Conflicts {
 //? if >=1.21.11 {
         if (present.isEmpty() || !player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER) || !TOLD.add(player.getUUID())) return false;
 //?} else {
-/*        if (present.isEmpty() || !player.hasPermissions(2) || !TOLD.add(player.getUUID())) return false;
+        /*if (present.isEmpty() || !player.hasPermissions(2) || !TOLD.add(player.getUUID())) return false;
 *///?}
         for (String id : present) {
             String name = KNOWN.get(id);

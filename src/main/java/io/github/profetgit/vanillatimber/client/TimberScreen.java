@@ -151,7 +151,7 @@ public final class TimberScreen extends OptionsSubScreen {
 //? if >=1.21.11 {
         list.addHeader(head);
 //?} else if >=1.21 {
-/*        list.addSmall(new StringWidget(310, 20, head, font).alignLeft(), null);
+        /*list.addSmall(new StringWidget(310, 20, head, font).alignLeft(), null);
 *///?}
     }
 

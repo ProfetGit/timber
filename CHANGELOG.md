@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.4.0 — 2026-12-02
+
+### Fixed
+- **Chop mode's logs now shrink on NeoForge and Forge, and on Fabric 1.21.1 and 1.20.1**, not only on Fabric 1.21.11 and 26.x. Each chop thins the log to a stripped-wood core, with its chips showing stripped wood. Reported on NeoForge 1.21.1, where the log stayed a full cube.
+
+### Known
+- On Forge the grass and leaves next to the cut are not biome-tinted, and at night the thinned log and the hollow around it can look a little bright.
+
 ## 2.3.11 — 2026-12-01
 
 ### Fixed

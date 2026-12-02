@@ -77,7 +77,7 @@ public final class ChopData extends SavedData {
     private static final SavedDataType<ChopData> TYPE = new SavedDataType<>(Identifier.fromNamespaceAndPath(Timber.ID, "chops"),
         () -> new ChopData(List.of()), CODEC, DataFixTypes.SAVED_DATA_COMMAND_STORAGE);
 //?} else {
-/*    private static final SavedData.Factory<ChopData> TYPE = new SavedData.Factory<>(() -> new ChopData(List.of()),
+    /*private static final SavedData.Factory<ChopData> TYPE = new SavedData.Factory<>(() -> new ChopData(List.of()),
         (tag, lookup) -> SavedCodec.load(CODEC, tag, lookup, () -> new ChopData(List.of())), DataFixTypes.SAVED_DATA_COMMAND_STORAGE);
 
     @Override
@@ -116,7 +116,7 @@ public final class ChopData extends SavedData {
 //? if >=1.21.5 {
         return level.getDataStorage().computeIfAbsent(TYPE);
 //?} else {
-/*        return level.getDataStorage().computeIfAbsent(TYPE, "vanilla_timber_chops");
+        /*return level.getDataStorage().computeIfAbsent(TYPE, "vanilla_timber_chops");
 *///?}
     }
 

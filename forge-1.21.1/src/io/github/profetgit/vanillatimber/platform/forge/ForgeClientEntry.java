@@ -21,6 +21,7 @@ final class ForgeClientEntry implements Platform.Client {
 
     static void register() {
         TimberClient.init(new ForgeClientEntry());
+        io.github.profetgit.vanillatimber.client.ChopModels.register(net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext.get().getModEventBus());
         net.minecraftforge.fml.ModLoadingContext.get().registerExtensionPoint(net.minecraftforge.client.ConfigScreenHandler.ConfigScreenFactory.class,
             () -> new net.minecraftforge.client.ConfigScreenHandler.ConfigScreenFactory((mc, parent) -> io.github.profetgit.vanillatimber.client.ConfigHook.create(parent)));
         MinecraftForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingIn e) -> TimberClient.joined());

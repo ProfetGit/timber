@@ -50,7 +50,7 @@ abstract class LevelRendererMixin {
         ClientFalls.submit(new RenderPass(ps, buffers, camera.getPosition()));
     }
 *///?} else if >=1.21 {
-/*    // after the entities, before their buffers are flushed: the falls share vanilla's entity batches
+    /*// after the entities, before their buffers are flushed: the falls share vanilla's entity batches
     @Inject(method = "renderLevel", at = @At(value = "INVOKE", ordinal = 0,
         target = "Lnet/minecraft/client/renderer/MultiBufferSource$BufferSource;endLastBatch()V"))
     private void vanilla_timber$submitFalls(DeltaTracker delta, boolean outline, Camera camera, GameRenderer renderer, LightTexture light,

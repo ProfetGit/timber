@@ -48,7 +48,7 @@ public final class TimberCommand {
 //? if >=1.21.6 {
         d.register(Commands.literal("timber").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 //?} else {
-/*        d.register(Commands.literal("timber").requires(s -> s.hasPermission(2))
+        /*d.register(Commands.literal("timber").requires(s -> s.hasPermission(2))
 *///?}
             .then(Commands.literal("config").executes(c -> list(c.getSource()))
                 .then(Commands.literal(Config.TOOLS).executes(c -> {

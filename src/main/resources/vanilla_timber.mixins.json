@@ -11,6 +11,8 @@
     "MinecraftMixin",
     "MultiPlayerGameModeMixin",
     "ParticleLightMixin",
+    "SingleQuadParticleAccess",
+    "TerrainChipMixin",
     "compat.IrisShadowMixin"
   ],
   "injectors": {

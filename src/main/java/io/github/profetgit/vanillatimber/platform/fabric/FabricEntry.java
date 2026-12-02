@@ -52,7 +52,7 @@ public final class FabricEntry implements ModInitializer, Platform {
         PayloadTypeRegistry.clientboundPlay().register(Settings.TYPE, Settings.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(ChopCells.TYPE, ChopCells.CODEC);
 //?} else if >=1.20.5 {
-/*        PayloadTypeRegistry.playC2S().register(Hello.TYPE, Hello.CODEC);
+        /*PayloadTypeRegistry.playC2S().register(Hello.TYPE, Hello.CODEC);
         PayloadTypeRegistry.playS2C().register(TreeFall.TYPE, TreeFall.CODEC);
         PayloadTypeRegistry.playS2C().register(Settings.TYPE, Settings.CODEC);
         PayloadTypeRegistry.playS2C().register(ChopCells.TYPE, ChopCells.CODEC);
@@ -82,7 +82,7 @@ public final class FabricEntry implements ModInitializer, Platform {
             }
         });
 *///?} else {
-/*        PreparableReloadListener types = TreeTypes.listener();
+        /*PreparableReloadListener types = TreeTypes.listener();
         ResourceManagerHelper.get(PackType.SERVER_DATA).registerReloadListener(new IdentifiableResourceReloadListener() {
             @Override
             public ResourceLocation getFabricId() {
@@ -104,7 +104,7 @@ public final class FabricEntry implements ModInitializer, Platform {
 //? if >=26.1 {
         ServerTickEvents.START_LEVEL_TICK.register(Hooks::levelTickStart);
 //?} else {
-/*        ServerTickEvents.START_WORLD_TICK.register(Hooks::levelTickStart);
+        /*ServerTickEvents.START_WORLD_TICK.register(Hooks::levelTickStart);
 *///?}
         ServerTickEvents.END_SERVER_TICK.register(Hooks::serverTickEnd);
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> Hooks.join(server, handler.getPlayer()));

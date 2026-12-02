@@ -42,7 +42,7 @@ public final class Fall {
     static final int STRICT = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS
         | Block.UPDATE_SKIP_BLOCK_ENTITY_SIDEEFFECTS | Block.UPDATE_SKIP_ON_PLACE;
 //?} else {
-/*    static final int STRICT = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS;
+    /*static final int STRICT = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS;
 *///?}
     static final int[][] POP = {{1, -125, 150, 1250, 700, 3}, {4, 100, -225, 800, 1450, 1}, {5, 500, 500, 0, 0, 2}};
 

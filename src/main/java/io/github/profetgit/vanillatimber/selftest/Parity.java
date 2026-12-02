@@ -2890,7 +2890,7 @@ final class Parity {
 //?} else if >=1.21.2 {
 /*        client(m -> m.disconnect(new net.minecraft.client.gui.screens.GenericMessageScreen(Component.literal("self-test reopen")), false));
 *///?} else if >=1.21 {
-/*        client(m -> m.disconnect(new net.minecraft.client.gui.screens.GenericMessageScreen(Component.literal("self-test reopen"))));
+        /*client(m -> m.disconnect(new net.minecraft.client.gui.screens.GenericMessageScreen(Component.literal("self-test reopen"))));
 *///?} else {
 /*        client(m -> {
             m.level.disconnect();
@@ -3223,7 +3223,7 @@ final class Parity {
                     var data = e.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
                     held[0] = data == null ? List.of() : Migrate.loot(server, data.copyTag());
 //?} else {
-/*                    held[0] = Migrate.loot(server, e.saveWithoutId(new net.minecraft.nbt.CompoundTag()).getCompound("data"));
+                    /*held[0] = Migrate.loot(server, e.saveWithoutId(new net.minecraft.nbt.CompoundTag()).getCompound("data"));
 *///?}
                     at[0] = e.position();
                     cmd("tick freeze");
@@ -3843,6 +3843,42 @@ final class Parity {
     // ---- chop mode (PRD 5.13) ----
 
     /** Stills of an oak log at 0, 1, 2 and 3 chops from the front and from three quarters (chop mode's shrinking log). */
+//? if <1.21.2 {
+    /*/^* 1.21.1 and 1.20.1: a cut cell's core quads are narrower than a block (n = 0: the cell is whole). ^/
+    static void coreSpan(int n) {
+        CompletableFuture<Float> got = new CompletableFuture<>();
+        BlockPos cell = p(0, 1, 0);
+        client(mc -> got.complete(io.github.profetgit.vanillatimber.client.ChopModels.coreSpan(mc.level, cell)));
+        await(got);
+        float span = got.join();
+        CompletableFuture<String> chips = new CompletableFuture<>();
+        client(mc -> chips.complete(io.github.profetgit.vanillatimber.client.ChopModels.chipSprite(mc.level, cell)));
+        await(chips);
+        check("chopsheet " + n + ": chips of the cell " + (n == 0 ? "are the log's own" : "are stripped wood"), n == 0 ? !chips.join().contains("stripped") : chips.join().contains("stripped"), chips.join());
+        check("chopsheet " + n + ": core quads of the cut cell " + (n == 0 ? "absent (whole)" : "narrower than a block"), n == 0 ? span < 0 : span > 0 && span < 0.999f, "span " + span);
+    }
+*///?}
+//? if !fabric && >=1.21.11 {
+    /*/^* NeoForge and Forge 1.21.11+: a cut cell's core quads are narrower than a block, the model hands out the cell's quads, the chips are stripped wood (n = 0: the cell is whole). ^/
+    static void coreSpanNeo(int n) {
+        CompletableFuture<Float> got = new CompletableFuture<>();
+        CompletableFuture<int[]> counts = new CompletableFuture<>();
+        CompletableFuture<String> chips = new CompletableFuture<>();
+        BlockPos cell = p(0, 1, 0);
+        client(mc -> {
+            got.complete(io.github.profetgit.vanillatimber.client.ChopModels.coreSpan(mc.level, cell));
+            counts.complete(io.github.profetgit.vanillatimber.client.ChopModels.quadCounts(mc.level, cell));
+            chips.complete(io.github.profetgit.vanillatimber.client.ChopModels.chipSprite(mc.level, cell));
+        });
+        await(got);
+        float span = got.join();
+        int[] q = counts.join();
+        check("chopsheet " + n + ": chips of the cell " + (n == 0 ? "are the log's own" : "are stripped wood"), n == 0 ? !chips.join().contains("stripped") : chips.join().contains("stripped"), chips.join());
+        check("chopsheet " + n + ": core quads of the cut cell " + (n == 0 ? "absent (whole)" : "narrower than a block"), n == 0 ? span < 0 : span > 0 && span < 0.999f, "span " + span);
+        check("chopsheet " + n + ": the model hands out " + (n == 0 ? "no cut quads (whole)" : "the cut cell's quads"), n == 0 ? q[0] < 0 : q[0] > 0 && q[0] == q[1], "model " + q[0] + " cell " + q[1]);
+    }
+*///?}
+
     static void chopsheet() {
         cfg("chops", 1);
         cfg("chop_curve", 10);
@@ -3864,6 +3900,10 @@ final class Parity {
             for (int n = 0; n <= 3; n++) {
                 if (n > 0) mine(0, 1, 0);
                 tick(10);
+//? if <1.21.2
+                //coreSpan(n);
+//? if !fabric && >=1.21.11
+                //coreSpanNeo(n);
                 for (String view : new String[] {"front", "angle"}) {
                     double ox = view.equals("front") ? 0 : 2.4, oz = view.equals("front") ? -3.4 : -2.4;
                     String where = String.format(java.util.Locale.ROOT, "%.3f %.3f %.3f facing %.3f %.3f %.3f", cx + 0.5 + ox, Y + 2.0, cz + 0.5 + oz, cx + 0.5, Y + 1.6, cz + 0.5);
@@ -4914,7 +4954,7 @@ final class Parity {
         }
     }
 //?} else {
-/*    static void screen() {
+    /*static void screen() {
         check("screen: no settings screen on this version", true, "");
     }
 *///?}

@@ -52,7 +52,7 @@ public final class TestBlocks {
         block("test_fruit", k -> new Fruit(BlockBehaviour.Properties.of().strength(0.2f).noOcclusion().setId(k), false));
         block("test_cast", k -> new Fruit(BlockBehaviour.Properties.of().strength(0.2f).noOcclusion().setId(k), true));
 *///?} else {
-/*        block("test_log", k -> new RotatedPillarBlock(BlockBehaviour.Properties.of().strength(2f)));
+        /*block("test_log", k -> new RotatedPillarBlock(BlockBehaviour.Properties.of().strength(2f)));
         block("test_branch", k -> new RotatedPillarBlock(BlockBehaviour.Properties.of().strength(2f)));
         block("test_leaves", k -> new LeavesBlock(BlockBehaviour.Properties.of().strength(0.2f).randomTicks().noOcclusion()));
         block("test_vine", k -> new VineBlock(BlockBehaviour.Properties.of().strength(0.2f)));

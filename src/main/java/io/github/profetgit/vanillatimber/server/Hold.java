@@ -21,7 +21,7 @@ public final class Hold {
 //? if >=1.21.5 {
     private static TicketType type;
 //?} else {
-/*    private static TicketType<ChunkPos> type;
+    /*private static TicketType<ChunkPos> type;
 *///?}
     private static final Map<ServerLevel, Map<Key, Integer>> HELD = new IdentityHashMap<>();
 
@@ -36,7 +36,7 @@ public final class Hold {
 /*        type = Registry.register(BuiltInRegistries.TICKET_TYPE, Identifier.fromNamespaceAndPath(Timber.ID, "fall"),
             new TicketType(TicketType.NO_TIMEOUT, false, TicketType.TicketUse.LOADING_AND_SIMULATION));
 *///?} else {
-/*        type = TicketType.create(Timber.ID + ":fall", java.util.Comparator.comparingLong(ChunkPos::toLong));
+        /*type = TicketType.create(Timber.ID + ":fall", java.util.Comparator.comparingLong(ChunkPos::toLong));
 *///?}
     }
 
@@ -50,7 +50,7 @@ public final class Hold {
 //? if >=1.21.5 {
             level.getChunkSource().addTicketWithRadius(type, chunk, radius);
 //?} else {
-/*            level.getChunkSource().addRegionTicket(type, chunk, radius, chunk);
+            /*level.getChunkSource().addRegionTicket(type, chunk, radius, chunk);
 *///?}
         }
     }
@@ -69,7 +69,7 @@ public final class Hold {
 //? if >=1.21.5 {
         level.getChunkSource().removeTicketWithRadius(type, chunk, radius);
 //?} else {
-/*        level.getChunkSource().removeRegionTicket(type, chunk, radius, chunk);
+        /*level.getChunkSource().removeRegionTicket(type, chunk, radius, chunk);
 *///?}
     }
 

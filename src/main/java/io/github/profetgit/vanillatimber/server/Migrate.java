@@ -71,7 +71,7 @@ public final class Migrate extends SavedData {
     private static final SavedDataType<Migrate> TYPE = new SavedDataType<>(Identifier.fromNamespaceAndPath(Timber.ID, "migrate"),
         () -> new Migrate(""), CODEC, DataFixTypes.SAVED_DATA_COMMAND_STORAGE);
 //?} else {
-/*    private static final SavedData.Factory<Migrate> TYPE = new SavedData.Factory<>(() -> new Migrate(""),
+    /*private static final SavedData.Factory<Migrate> TYPE = new SavedData.Factory<>(() -> new Migrate(""),
         (tag, lookup) -> SavedCodec.load(CODEC, tag, lookup, () -> new Migrate("")), DataFixTypes.SAVED_DATA_COMMAND_STORAGE);
 
     @Override
@@ -96,7 +96,7 @@ public final class Migrate extends SavedData {
 //? if >=1.21.5 {
         return server.overworld().getDataStorage().computeIfAbsent(TYPE);
 //?} else {
-/*        return server.overworld().getDataStorage().computeIfAbsent(TYPE, "vanilla_timber_migrate");
+        /*return server.overworld().getDataStorage().computeIfAbsent(TYPE, "vanilla_timber_migrate");
 *///?}
     }
 
@@ -133,7 +133,7 @@ public final class Migrate extends SavedData {
 //? if >=1.21.5 {
         int versionId = server.getCommandStorage().get(Api.META).getIntOr("version_id", -1);
 //?} else {
-/*        CompoundTag metaNow = server.getCommandStorage().get(Api.META);
+        /*CompoundTag metaNow = server.getCommandStorage().get(Api.META);
         int versionId = metaNow.contains("version_id", 99) ? metaNow.getInt("version_id") : -1;
 *///?}
         String pack = oldPack(server);
@@ -249,7 +249,7 @@ public final class Migrate extends SavedData {
         Optional<NameAndId> cached = server.services().nameToIdCache().get(name);
         return cached.map(NameAndId::id).orElse(null);
 //?} else {
-/*        return server.getProfileCache().get(name).map(com.mojang.authlib.GameProfile::getId).orElse(null);
+        /*return server.getProfileCache().get(name).map(com.mojang.authlib.GameProfile::getId).orElse(null);
 *///?}
     }
 
@@ -277,7 +277,7 @@ public final class Migrate extends SavedData {
 //? if >=1.21.9 {
         if (state.notice.isEmpty() || !server.getPlayerList().isOp(player.nameAndId())) return;
 //?} else {
-/*        if (state.notice.isEmpty() || !server.getPlayerList().isOp(player.getGameProfile())) return;
+        /*if (state.notice.isEmpty() || !server.getPlayerList().isOp(player.getGameProfile())) return;
 *///?}
         Say.chat(player, Component.literal("🪓 Timber 2.0 replaced the Timber 1.3 data pack ").withStyle(ChatFormatting.GOLD)
             .append(Component.literal("(" + state.notice + "): its settings, placed-log record and unfinished falls were carried over and the pack was disabled. "
@@ -297,7 +297,7 @@ public final class Migrate extends SavedData {
                 CustomData data = e.get(DataComponents.CUSTOM_DATA);
                 List<ItemStack> loot = data == null ? List.of() : loot(server, data.copyTag());
 //?} else {
-/*                List<ItemStack> loot = loot(server, e.saveWithoutId(new CompoundTag()).getCompound("data"));
+                /*List<ItemStack> loot = loot(server, e.saveWithoutId(new CompoundTag()).getCompound("data"));
 *///?}
                 for (ItemStack s : loot) {
                     ItemEntity item = new ItemEntity(level, e.getX(), e.getY() + 0.5, e.getZ(), s, 0, 0.25, 0);
@@ -320,14 +320,14 @@ public final class Migrate extends SavedData {
 //? if >=1.21.5 {
         for (Tag t : data.getListOrEmpty("drops")) {
 //?} else {
-/*        for (Tag t : data.getList("drops", 10)) {
+        /*for (Tag t : data.getList("drops", 10)) {
 *///?}
             if (t instanceof CompoundTag c && c.get("Item") instanceof CompoundTag item) ItemStack.CODEC.parse(ops, item).result().ifPresent(out::add);
         }
 //? if >=1.21.5 {
         for (Tag t : data.getListOrEmpty("ldrops")) ItemStack.CODEC.parse(ops, t).result().ifPresent(out::add);
 //?} else {
-/*        for (Tag t : data.getList("ldrops", 10)) ItemStack.CODEC.parse(ops, t).result().ifPresent(out::add);
+        /*for (Tag t : data.getList("ldrops", 10)) ItemStack.CODEC.parse(ops, t).result().ifPresent(out::add);
 *///?}
         out.removeIf(ItemStack::isEmpty);
         return out;

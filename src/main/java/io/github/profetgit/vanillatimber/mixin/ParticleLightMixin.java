@@ -1,7 +1,7 @@
 package io.github.profetgit.vanillatimber.mixin;
 
 import org.spongepowered.asm.mixin.Mixin;
-//? if fabric && >=1.21.11 {
+//? if >=1.21.11 || <1.21.2 {
 import io.github.profetgit.vanillatimber.client.ChopModels;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;

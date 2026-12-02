@@ -21,7 +21,7 @@ final class Packed {
         return ARGB.scaleRGB(color, scale);
     }
 //?} else {
-/*    static int scaleRGB(int color, float scale) {
+    /*static int scaleRGB(int color, float scale) {
         return FastColor.ARGB32.color(FastColor.ARGB32.alpha(color),
             Mth.clamp((int) (FastColor.ARGB32.red(color) * scale), 0, 255),
             Mth.clamp((int) (FastColor.ARGB32.green(color) * scale), 0, 255),
@@ -39,7 +39,7 @@ final class Packed {
         return ARGB.lerp(t, a, b);
     }
 *///?} else {
-/*    static int srgbLerp(float t, int a, int b) {
+    /*static int srgbLerp(float t, int a, int b) {
         return FastColor.ARGB32.color(Mth.lerpInt(t, FastColor.ARGB32.alpha(a), FastColor.ARGB32.alpha(b)),
             Mth.lerpInt(t, FastColor.ARGB32.red(a), FastColor.ARGB32.red(b)),
             Mth.lerpInt(t, FastColor.ARGB32.green(a), FastColor.ARGB32.green(b)),
@@ -60,7 +60,7 @@ final class Packed {
         return LightCoordsUtil.sky(packed);
     }
 //?} else {
-/*    static int light(int block, int sky) {
+    /*static int light(int block, int sky) {
         return LightTexture.pack(block, sky);
     }
 

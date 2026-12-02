@@ -22,7 +22,7 @@ public final class MixinPlugin implements IMixinConfigPlugin {
 //? if >=26.1 {
         "IrisShadowMixin", "renderEntities:8:I"
 //?} else {
-/*        "IrisShadowMixin", "renderEntities:9:I"
+        /*"IrisShadowMixin", "renderEntities:9:I"
 *///?}
     );
     private static final Map<String, String> TAILS = Map.of("IrisShadowMixin", "DDD)");

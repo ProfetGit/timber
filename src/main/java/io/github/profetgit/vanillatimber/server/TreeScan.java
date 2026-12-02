@@ -391,7 +391,7 @@ public final class TreeScan {
 //? if >=1.21.4 {
         return s.is(Blocks.CREAKING_HEART);
 //?} else {
-/*        return false;
+        /*return false;
 *///?}
     }
 

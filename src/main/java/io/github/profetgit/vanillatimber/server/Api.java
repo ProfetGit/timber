@@ -67,7 +67,7 @@ public final class Api {
 //? if >=1.21.11 {
             .withPermission(LevelBasedPermissionSet.GAMEMASTER)
 //?} else if >=1.20.3 {
-/*            .withPermission(2)
+            /*.withPermission(2)
 *///?}
 //? if >=1.20.3 {
             .withSuppressedOutput().withCallback((ok, result) -> {

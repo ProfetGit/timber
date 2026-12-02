@@ -55,13 +55,35 @@ def generated = file('../versions/1.20.1-fabric/build/generated/legacy/main/java
 def prep = tasks.register('prepSources', Sync) {
     inputs.file(buildFile)
     from generated
-    exclude 'io/github/profetgit/vanillatimber/platform/fabric/**', 'io/github/profetgit/vanillatimber/platform/neoforge/**', 'io/github/profetgit/vanillatimber/platform/forge/**'
+    exclude 'io/github/profetgit/vanillatimber/platform/fabric/**', 'io/github/profetgit/vanillatimber/platform/neoforge/**', 'io/github/profetgit/vanillatimber/platform/forge/**', 'io/github/profetgit/vanillatimber/mixin/TerrainChipMixin.java', 'io/github/profetgit/vanillatimber/mixin/BlockCrackMixin.java'
     // the parity scene's claim stand-in is Fabric API in the Fabric target's sources: Forge's break event here
     filesMatching('**/selftest/Parity.java') {
         filter { String line ->
             line.contains('PlayerBlockBreakEvents.BEFORE.register((w, pl, pos, st, be) -> {')
                 ? '            net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.level.BlockEvent.BreakEvent e) -> { var pos = e.getPos();'
                 : (line.contains('return b == null || !b.isInside(pos);') ? '                if (b != null && b.isInside(pos)) e.setCanceled(true);' : line)
+        }
+    }
+    // chop mode's shrinking log: the NeoForge 1.21.1 branch of ChopModels (a commented block in the Fabric target's sources) with Forge's
+    // package names (Forge 47 has the same BakedQuad and model data API; its baking result is keyed by plain ResourceLocations); the
+    // Fabric-only mixins (TerrainChipMixin, BlockCrackMixin) have empty copies in src/
+    filesMatching('**/client/ChopModels.java') {
+        def state = [0]
+        filter { String line ->
+            if (state[0] == 0) {
+                if (line.startsWith('package ')) return line
+                if (line == '//?} else if neoforge && <1.21.2 {') state[0] = 1
+                return null
+            }
+            if (state[0] == 2) return null
+            if (line == '*///?} else {') { state[0] = 2; return null }
+            if (line.startsWith('/*import ')) line = line.substring(2)
+            line.replace('/^*', '/**').replace('^/', '*/')
+                .replace('net.neoforged.bus.api.IEventBus', 'net.minecraftforge.eventbus.api.IEventBus')
+                .replace('net.neoforged.neoforge.client.event.ModelEvent', 'net.minecraftforge.client.event.ModelEvent')
+                .replace('net.neoforged.neoforge.client.', 'net.minecraftforge.client.')
+                .replace('Map<ModelResourceLocation, BakedModel> models = e.getModels();', 'Map<net.minecraft.resources.ResourceLocation, BakedModel> models = e.getModels();')
+                .replace('NeoForge 1.21.1', 'Forge 1.20.1')
         }
     }
     into layout.buildDirectory.dir('src')

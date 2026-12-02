@@ -117,7 +117,7 @@ public final class Falls {
 //? if >=1.21.11 {
         Fall fall = new Fall(nextId++ & 0x7FFFFFFF, level, tree, player, tool, level.getGameRules().get(GameRules.BLOCK_DROPS), land);
 //?} else {
-/*        Fall fall = new Fall(nextId++ & 0x7FFFFFFF, level, tree, player, tool, level.getGameRules().getBoolean(GameRules.RULE_DOBLOCKDROPS), land);
+        /*Fall fall = new Fall(nextId++ & 0x7FFFFFFF, level, tree, player, tool, level.getGameRules().getBoolean(GameRules.RULE_DOBLOCKDROPS), land);
 *///?}
         lastFall = fall;
         if (!Config.on(Config.Key.ANIMATION)) {
@@ -199,7 +199,7 @@ public final class Falls {
 //? if >=26.3 {
             player.onEquippedItemBroken(broken, EquipmentSlot.MAINHAND);
 //?} else if >=1.20.5 {
-/*            player.onEquippedItemBroken(broken.getItem(), EquipmentSlot.MAINHAND);
+            /*player.onEquippedItemBroken(broken.getItem(), EquipmentSlot.MAINHAND);
 *///?} else {
 /*            player.broadcastBreakEvent(EquipmentSlot.MAINHAND);
             player.awardStat(net.minecraft.stats.Stats.ITEM_BROKEN.get(broken.getItem()));

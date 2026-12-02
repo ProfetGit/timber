@@ -93,7 +93,7 @@ final class MpHost {
         }
     }
 //?} else {
-/*    static void hideHud(Minecraft mc) {
+    /*static void hideHud(Minecraft mc) {
         mc.options.hideGui = true;
     }
 *///?}

@@ -18,7 +18,6 @@ public final class FabricClientEntry implements ClientModInitializer, Platform.C
     @Override
     public void onInitializeClient() {
         TimberClient.init(this);
-//? if >=1.21.11
         ChopModels.register();
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> TimberClient.joined());
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> TimberClient.left());
@@ -52,7 +51,7 @@ public final class FabricClientEntry implements ClientModInitializer, Platform.C
 //? if >=26.1 {
         ClientTickEvents.END_LEVEL_TICK.register(TimberClient::levelTick);
 //?} else {
-/*        ClientTickEvents.END_WORLD_TICK.register(TimberClient::levelTick);
+        /*ClientTickEvents.END_WORLD_TICK.register(TimberClient::levelTick);
 *///?}
     }
 

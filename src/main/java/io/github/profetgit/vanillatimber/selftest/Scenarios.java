@@ -44,7 +44,7 @@ final class Scenarios {
                     new LevelSettings.DifficultySettings(Difficulty.PEACEFUL, false, false), true, WorldDataConfiguration.DEFAULT),
                 new WorldOptions(42L, false, false), WorldPresets::createTestWorldDimensions, mc.gui.screen()))
 //?} else if >=1.21 {
-/*        s.run(mc -> mc.createWorldOpenFlows().createFreshLevel("vanilla_timbertest-" + System.currentTimeMillis(),
+        /*s.run(mc -> mc.createWorldOpenFlows().createFreshLevel("vanilla_timbertest-" + System.currentTimeMillis(),
                 new LevelSettings("vanilla_timbertest", GameType.SURVIVAL, false, Difficulty.PEACEFUL, true, freshRules(),
                     WorldDataConfiguration.DEFAULT),
                 new WorldOptions(42L, false, false),
@@ -93,7 +93,7 @@ final class Scenarios {
     }
 
 *///?} else if <1.21.2 {
-/*    private static net.minecraft.world.level.gamerules.GameRules freshRules() {
+    /*private static net.minecraft.world.level.gamerules.GameRules freshRules() {
         return new net.minecraft.world.level.gamerules.GameRules();
     }
 
@@ -128,8 +128,8 @@ final class Scenarios {
     static String fixtureLine(String line) {
         String s = line.trim();
 //? if <1.21.5 {
-        /*if (s.endsWith(" strict")) s = s.substring(0, s.length() - 7) + " replace";*/
-//?}
+        /*if (s.endsWith(" strict")) s = s.substring(0, s.length() - 7) + " replace";
+*///?}
         return s;
     }
 
@@ -493,7 +493,7 @@ final class Scenarios {
 //? if >=1.21.4 {
         float yr = d.getYRot(pt), xr = d.getXRot(pt);
 //?} else {
-/*        float yr = net.minecraft.util.Mth.rotLerp(pt, d.yRotO, d.getYRot()), xr = net.minecraft.util.Mth.lerp(pt, d.xRotO, d.getXRot());
+        /*float yr = net.minecraft.util.Mth.rotLerp(pt, d.yRotO, d.getYRot()), xr = net.minecraft.util.Mth.lerp(pt, d.xRotO, d.getXRot());
 *///?}
         org.joml.Quaternionfc l = tr.leftRotation();
         pitch[0] = xr + Math.toDegrees(2 * Math.atan2(l.x(), l.w()));

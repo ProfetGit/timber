@@ -57,7 +57,7 @@ public final class TreeTypes {
         }
     }
 //?} else {
-/*    private static final class Listener extends SimpleJsonResourceReloadListener {
+    /*private static final class Listener extends SimpleJsonResourceReloadListener {
         Listener() {
             super(new Gson(), "timber/tree_type");
         }

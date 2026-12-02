@@ -88,7 +88,7 @@ final class Fx {
 //?} else if >=1.21.2 {
 /*        return new DustParticleOptions(net.minecraft.util.ARGB.colorFromFloat(1f, r, g, b), 1f);
 *///?} else {
-/*        return new DustParticleOptions(new org.joml.Vector3f(r, g, b), 1f);
+        /*return new DustParticleOptions(new org.joml.Vector3f(r, g, b), 1f);
 *///?}
     }
 
@@ -220,7 +220,7 @@ final class Fx {
 //? if >=1.21.11 {
             level.sendParticles(pl, p, false, false, at.x, at.y, at.z, count, dx, dy, dz, speed);
 //?} else {
-/*            level.sendParticles(pl, p, false, at.x, at.y, at.z, count, dx, dy, dz, speed);
+            /*level.sendParticles(pl, p, false, at.x, at.y, at.z, count, dx, dy, dz, speed);
 *///?}
         }
     }

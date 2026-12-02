@@ -99,7 +99,7 @@ public final class SelfTest {
             }
         }));
 //?} else {
-/*        NativeImage img = Screenshot.takeScreenshot(mc.gameRenderer.mainRenderTarget());
+        /*NativeImage img = Screenshot.takeScreenshot(mc.gameRenderer.mainRenderTarget());
         WRITER.execute(() -> {
             try (img) {
                 Files.createDirectories(out.getParent());

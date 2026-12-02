@@ -24,8 +24,8 @@ final class SavedCodec {
     }
 *///?}
 //? if >=1.20.5 <26.1 {
-/*
-    private static DynamicOps<Tag> ops(HolderLookup.Provider lookup) {
+
+    /*private static DynamicOps<Tag> ops(HolderLookup.Provider lookup) {
         return lookup.createSerializationContext(NbtOps.INSTANCE);
     }
 *///?}

@@ -47,7 +47,7 @@ public final class Displays {
 //? if >=1.21.2 {
         if (!level.getBlockState(cell).isSolidRender()) return LightCoordsUtil.getLightCoords(level, cell);
 //?} else {
-/*        if (!level.getBlockState(cell).isSolidRender(level, cell)) return LightCoordsUtil.getLightCoords(level, cell);
+        /*if (!level.getBlockState(cell).isSolidRender(level, cell)) return LightCoordsUtil.getLightCoords(level, cell);
 *///?}
         BlockPos.MutableBlockPos n = new BlockPos.MutableBlockPos();
         int b = 0, s = 0;

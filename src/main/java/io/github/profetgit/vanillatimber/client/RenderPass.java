@@ -63,7 +63,7 @@ public final class RenderPass {
     void flush() {
     }
 //?} else {
-/*    private final MultiBufferSource.BufferSource buffers;
+    /*private final MultiBufferSource.BufferSource buffers;
     private final Set<RenderType> used = new LinkedHashSet<>();
 
     public RenderPass(PoseStack ps, MultiBufferSource.BufferSource buffers, Vec3 cam) {
@@ -120,7 +120,7 @@ public final class RenderPass {
         };
     }
 *///?} else {
-/*    float[] shades(ClientLevel level) {
+    /*float[] shades(ClientLevel level) {
         float[] s = new float[6];
         for (Direction d : Direction.values()) s[d.ordinal()] = level.getShade(d, true);
         return s;

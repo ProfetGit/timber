@@ -90,7 +90,7 @@ public final class Chops {
 //? if >=1.21.5 {
         return tool.canDestroyBlock(state, level, pos, player);
 //?} else {
-/*        return tool.getItem().canAttackBlock(state, level, pos, player);
+        /*return tool.getItem().canAttackBlock(state, level, pos, player);
 *///?}
     }
 
@@ -98,7 +98,7 @@ public final class Chops {
 //? if >=1.21.11 {
         return player.isWithinBlockInteractionRange(pos, 1.0);
 //?} else if >=1.20.5 {
-/*        return player.canInteractWithBlock(pos, 1.0);
+        /*return player.canInteractWithBlock(pos, 1.0);
 *///?} else {
 /*        return player.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) < 36.0;
 *///?}
