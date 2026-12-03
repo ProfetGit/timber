@@ -17,9 +17,9 @@ import org.spongepowered.asm.service.MixinService;
  * (intermediary, SRG, Mojang), so the full descriptor can't be listed.
  */
 public final class MixinPlugin implements IMixinConfigPlugin {
-    /** Iris's {@code ShadowRenderer.renderEntities(accessor, dispatcher, [buffers,] poseStack, tickDelta, frustum, x, y, z)}: the buffers are the version before 26.1. */
+    /** Iris's {@code ShadowRenderer.renderEntities(accessor, dispatcher, [buffers,] poseStack, tickDelta, frustum, x, y, z)}: the buffers are there up to 26.1.2. */
     private static final Map<String, String> METHODS = Map.of(
-//? if >=26.1 {
+//? if >=26.2 {
         "IrisShadowMixin", "renderEntities:8:I"
 //?} else {
         /*"IrisShadowMixin", "renderEntities:9:I"

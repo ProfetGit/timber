@@ -29,7 +29,7 @@ public final class IrisCompat {
     public static void frame() {
         if (!tried) {
             tried = true;
-            if (Platform.get().isModLoaded("iris")) {
+            if (Platform.get().isModLoaded("iris") || Platform.get().isModLoaded("oculus")) {
                 try {
                     MethodHandles.Lookup l = MethodHandles.publicLookup();
                     sensitive = Class.forName("net.irisshaders.iris.vertices.BlockSensitiveBufferBuilder");

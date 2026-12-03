@@ -9,7 +9,8 @@
     "vanilla_timber.selftest.timing": "{timing}",
     "modtest.tickrate": "{tickrate}",
     "vanilla_timber.selftest.frames": "{frames}",
-    "vanilla_timber.selftest.pv": "{pv}"
+    "vanilla_timber.selftest.pv": "{pv}",
+    "vanilla_timber.blocklook": "{look}"
   },
   "defaults": {
     "mode": "full",
@@ -18,16 +19,17 @@
     "timing": "1",
     "tickrate": "",
     "frames": "1",
-    "pv": ""
+    "pv": "",
+    "look": "true"
   },
   "fabric_api": true,
   "width": 1280,
   "height": 720,
   "timeout": 900,
   "options": {
-    "fps": 60,
     "volume": 0.0,
-    "render_distance": 6
+    "render_distance": 6,
+    "fps": 60
   },
   "tiers": {
     "quick": {

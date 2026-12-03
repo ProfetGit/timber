@@ -42,7 +42,9 @@ final class Scenarios {
         s.run(mc -> mc.createWorldOpenFlows().createFreshLevel("vanilla_timbertest-" + System.currentTimeMillis(),
                 new LevelSettings("vanilla_timbertest", GameType.SURVIVAL,
                     new LevelSettings.DifficultySettings(Difficulty.PEACEFUL, false, false), true, WorldDataConfiguration.DEFAULT),
-                new WorldOptions(42L, false, false), WorldPresets::createTestWorldDimensions, mc.gui.screen()))
+                new WorldOptions(42L, false, false), "compare".equals(System.getProperty("vanilla_timber.selftest.scene"))
+                    ? access -> access.lookupOrThrow(net.minecraft.core.registries.Registries.WORLD_PRESET).getOrThrow(WorldPresets.FLAT).value().createWorldDimensions()
+                    : WorldPresets::createTestWorldDimensions, mc.gui.screen()))
 //?} else if >=1.21 {
         /*s.run(mc -> mc.createWorldOpenFlows().createFreshLevel("vanilla_timbertest-" + System.currentTimeMillis(),
                 new LevelSettings("vanilla_timbertest", GameType.SURVIVAL, false, Difficulty.PEACEFUL, true, freshRules(),
@@ -61,6 +63,7 @@ final class Scenarios {
             .waitTicks(40)
             .check("world loaded", mc -> mc.player.isAlive() ? null : "player not alive");
         String only = System.getProperty("vanilla_timber.selftest.scene", "all");
+        if (only.equals("compare")) compare(s);
         if (only.contains("capture")) capture(s);
         if (only.equals("all") || only.contains("smoke")) smoke(s);
         if (only.equals("all") || only.contains("scan")) scan(s);
@@ -166,6 +169,44 @@ final class Scenarios {
             if (level.getBlockState(new BlockPos(8, y, 8)).is(BlockTags.LOGS)) return new BlockPos(8, y, 8);
         }
         return null;
+    }
+
+    /**
+     * One fixture tree (the {@code groups} property) on open flat ground, from one camera, chopped a second into an 8 s
+     * capture, each frame stamped with the game time: the same take on every version, for side-by-side recordings
+     * (dev/compare/rec.py). Only runs when named.
+     */
+    private static void compare(Script s) {
+        int x = 8;
+        StringBuilder times = new StringBuilder();
+        s.run(MpHost::hideHud)
+            .server(server -> {
+                CommandSourceStack root = server.createCommandSourceStack().withSuppressedOutput();
+                server.getCommands().performPrefixedCommand(root, "forceload add -64 -64 64 64");
+                server.getCommands().performPrefixedCommand(root, "time set 11000");
+                server.getCommands().performPrefixedCommand(root, "weather clear");
+                plant(server, System.getProperty("vanilla_timber.selftest.groups"), x);
+                server.getCommands().performPrefixedCommand(root, "tp @p 8.5 -60 22.5 facing 13.5 -55.8 7");
+            })
+            .waitTicks(300)
+            .server(server -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "kill @e[type=!minecraft:player]"))
+            .waitTicks(20)
+            .run(mc -> SelfTest.frameHook = m -> {
+                if (SelfTest.captureIndex() < 0) return;
+                times.append(SelfTest.captureIndex()).append(' ').append(io.github.profetgit.vanillatimber.client.ClientFalls.now()).append('\n');
+            })
+            .capture("compare", 480)
+            .waitTicks(20)
+            .server(server -> chop(server, x))
+            .until("compare capture", 2400, mc -> !SelfTest.capturing())
+            .check("compare times", mc -> {
+                try {
+                    java.nio.file.Files.writeString(java.nio.file.Path.of(System.getProperty("vanilla_timber.selftest"), "times.txt"), times.toString());
+                    return null;
+                } catch (java.io.IOException e) {
+                    return e.toString();
+                }
+            });
     }
 
     /**
@@ -410,12 +451,13 @@ final class Scenarios {
             }
         });
         List<Double> bake = Collections.synchronizedList(new ArrayList<>()), frameMean = new ArrayList<>(), frameP50 = new ArrayList<>(), frameP95 = new ArrayList<>(),
-            frameMax = new ArrayList<>();
+            frameMax = new ArrayList<>(), wholeP50 = new ArrayList<>(), wholeP95 = new ArrayList<>();
         int[] quads = {0}, blocks = {0};
         for (int k0 = 0; k0 < 4; k0++) {
             final int k = k0;
             int x = 8;
-            List<Double> ms = Collections.synchronizedList(new ArrayList<>());
+            List<Double> ms = Collections.synchronizedList(new ArrayList<>()), whole = Collections.synchronizedList(new ArrayList<>());
+            long[] lastNs = {0};
             int[] end = {-1};
             s.server(server -> {
                 Falls.lastFall = null;
@@ -437,7 +479,13 @@ final class Scenarios {
                         double p = io.github.profetgit.vanillatimber.client.ClientFalls.drawnPitch();
                         long ns = io.github.profetgit.vanillatimber.client.ClientFalls.spent;
                         io.github.profetgit.vanillatimber.client.ClientFalls.spent = 0;
-                        if (!Double.isNaN(p)) ms.add(ns / 1e6);
+                        long now = System.nanoTime();
+                        if (!Double.isNaN(p)) {
+                            ms.add(ns / 1e6);
+                            // the whole frame, start to start: the game's own work for the fall included (BlockLook meshes later in the frame)
+                            if (lastNs[0] > 0) whole.add((now - lastNs[0]) / 1e6);
+                        }
+                        lastNs[0] = now;
                     };
                 })
                 .capture("perfmesh_" + k, k == 3 ? 300 : 1)
@@ -461,7 +509,13 @@ final class Scenarios {
                         frameP50.add(percentile(ms, 0.5));
                         frameP95.add(percentile(ms, 0.95));
                         frameMax.add(percentile(ms, 1.0));
+                        if (k != 3) {
+                            wholeP50.add(percentile(whole, 0.5));
+                            wholeP95.add(percentile(whole, 0.95));
+                        }
                     }
+                    SelfTest.record("perfmesh " + k + " whole frame", true, String.format(java.util.Locale.ROOT, "p50 %.2f p95 %.2f max %.2f ms over %d frames",
+                        percentile(whole, 0.5), percentile(whole, 0.95), percentile(whole, 1.0), whole.size()));
                 })
                 .server(server -> Fall.probe = null);
         }
@@ -478,7 +532,9 @@ final class Scenarios {
             })
             .run(mc -> SelfTest.record("perfmesh summary", true, String.format(java.util.Locale.ROOT,
                 "%d blocks, %d quads: bake median %.2f ms (all %s), frame mean %.3f p50 %.3f p95 %.3f max %.3f ms", blocks[0], quads[0], percentile(bake, 0.5), bake,
-                percentile(frameMean, 0.5), percentile(frameP50, 0.5), percentile(frameP95, 0.5), percentile(frameMax, 0.5))));
+                percentile(frameMean, 0.5), percentile(frameP50, 0.5), percentile(frameP95, 0.5), percentile(frameMax, 0.5))))
+            .run(mc -> SelfTest.record("perfmesh whole frame (warm runs 1-2, no capture)", true, String.format(java.util.Locale.ROOT,
+                "p50 %.2f ms, p95 %.2f ms (runs %s / %s)", percentile(wholeP50, 0.5), percentile(wholeP95, 0.5), wholeP50, wholeP95)));
     }
 
     /**

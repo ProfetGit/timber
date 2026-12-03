@@ -1,6 +1,5 @@
 package io.github.profetgit.vanillatimber.selftest;
 
-import io.github.profetgit.profetsettings.CrashPrompt;
 import io.github.profetgit.profetsettings.MenuButton;
 import io.github.profetgit.profetsettings.ModDef;
 import io.github.profetgit.profetsettings.Preview;
@@ -522,7 +521,7 @@ final class UiScenes {
         return null;
     }
 
-    // ---- the title screen's crash prompt ----
+    // ---- the crash report attached to a hand-written bug report ----
 
     private static final String FRAME = "\tat net.minecraft.client.Minecraft.tick(Minecraft.java:1) ~[client.jar%23!/:?] "
         + "{re:mixin,pl:mixin:APP:vanilla_timber.mixins.json:MinecraftMixin from mod vanilla_timber,pl:mi\n";
@@ -536,7 +535,6 @@ final class UiScenes {
                     + "Transformer Audit:\n  net.minecraft.client.Minecraft\n    REASON: mixin\n"
                     + "    PLUGIN: mixin:APP:vanilla_timber.mixins.json:MinecraftMixin\n    PLUGIN: mixin:AFTER\n\n\n");
             })
-            .check("crash: another mod's crash that lists our mixins is not offered", mc -> CrashPrompt.pending() ? "offered" : null)
             .run(mc -> {
                 gui(mc, 2);
                 mc.gui.setScreen(ConfigHook.create(null));
@@ -551,13 +549,6 @@ final class UiScenes {
             .run(mc -> {
                 UiInput.escape(hub(mc));
                 mc.gui.setScreen(null);
-                ProfetSettings.debugResetBugState();
-                crash(mc, file, "java.lang.NullPointerException: ours\n"
-                    + "\tat io.github.profetgit.vanillatimber.client.MeshFall.draw(MeshFall.java:1)\n\n");
-                CrashPrompt.rescanForTest();
-            })
-            .check("crash: a crash in Timber's own code is offered", mc -> CrashPrompt.pending() ? null : "not offered")
-            .run(mc -> {
                 try {
                     Files.deleteIfExists(file[0]);
                 } catch (IOException ignored) {}
@@ -571,7 +562,7 @@ final class UiScenes {
             java.nio.file.Path dir = mc.gameDirectory.toPath().resolve("crash-reports");
             Files.createDirectories(dir);
             if (file[0] != null) Files.deleteIfExists(file[0]);
-            file[0] = dir.resolve("crash-2000-01-01_00.00.0" + (trace.contains("ours") ? 2 : 1) + "-client.txt");
+            file[0] = dir.resolve("crash-2000-01-01_00.00.01-client.txt");
             Files.writeString(file[0], "---- Minecraft Crash Report ----\n// Test fixture\n\nTime: 2000-01-01\nDescription: Unexpected error\n\n" + trace
                 + "A detailed walkthrough of the error, its code path and all known details is as follows:\n-- System Details --\n");
             long start = java.lang.management.ManagementFactory.getRuntimeMXBean().getStartTime();

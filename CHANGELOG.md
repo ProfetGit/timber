@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.4.29 — 2026-12-03
+
+### Fixed
+- **Falling trees look like the standing tree on Minecraft 1.20.1, 1.21.1 and 26.1.2**, on every loader: no colour or light change when the fall starts, no flash, and landed logs are no longer too dark. (On 1.20.1 this applies without a shader pack, on 26.1.2 with one; the other cases already looked right.)
+- **The falling tree casts its ground shadow again with shaders on 26.1.2.**
+
+### Changed
+- **The crash-report popup on the title screen is gone.** The Report bug button in the settings screen stays.
+
 ## 2.4.0 — 2026-12-02
 
 ### Fixed

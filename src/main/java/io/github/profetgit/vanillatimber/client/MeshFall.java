@@ -91,6 +91,26 @@ final class MeshFall {
     /** Whether the lying tree's light has been baked ({@link #bakeLie}), and this frame's share of it. */
     private boolean lieBaked;
     float lieW;
+    /** BlockLook draws the blocks ({@link Looks}): each block's cell, the real state held at the payload (null: not held). */
+    final boolean look;
+    private final BlockPos[] home;
+    private final BlockState[] held;
+    private final boolean[] released;
+    /** Client time of this drawing, and per block the drawing that released it. */
+    private double drawnAt;
+    private final double[] releasedAt;
+    /** This frame: drawn by BlockLook (or resting as the real block), so the mesh leaves its quads out. */
+    final boolean[] looked;
+    /** The whole tree for BlockLook (one piece), captured with the holds. */
+    private Object lookGroup;
+    /** Per block: it has left the BlockLook piece; and the drawing time the crown went (NaN while it stands). */
+    private boolean[] gone;
+    private double crownGone = Double.NaN;
+    /** Ticks the bare tree takes to fade from the crown's shade into the daylight (as the old mesh's self-shade fade). */
+    private static final double DAYLIGHT_FADE = 4;
+    /** The tree-frame block turn (Ry by the bin) and the turned unit cube's centre, for each block's own pose. */
+    private final Quaternionf turn = new Quaternionf();
+    private final Vector3f turnedCentre = new Vector3f();
     /** The pitch of the last drawn frame and its drawing time (tests). */
     volatile double drawnPitch = Double.NaN, drawnTau = Double.NaN;
 
@@ -113,6 +133,12 @@ final class MeshFall {
         light = new int[blocks];
         leaf = new boolean[blocks];
         states = new BlockState[blocks];
+        look = Looks.on();
+        home = look ? new BlockPos[blocks] : null;
+        held = look ? new BlockState[blocks] : null;
+        released = look ? new boolean[blocks] : null;
+        releasedAt = look ? new double[blocks] : null;
+        looked = new boolean[blocks];
         int lo = 0, hi = 0;
         for (int i = 0; i < blocks; i++) {
             int wy = (msg.origin().getY() + msg.cells()[i * 4 + 1]) * 1000 - msg.py();
@@ -137,6 +163,7 @@ final class MeshFall {
             }
         }
         bake(level);
+        if (look) holdCells(level);
         float far = 0;
         for (int i = 0; i < blocks; i++) far = Math.max(far, cx[i] * cx[i] + cy[i] * cy[i] + cz[i] * cz[i]);
         reach = (float) Math.sqrt(far) + 1;
@@ -175,7 +202,7 @@ final class MeshFall {
     void frame(ClientLevel level, double t, double dt) {
         double arrived = t - Math.max(0, Math.min(1, dt)) / 2;
         if (Double.isNaN(start)) start = arrived + LAG - msg.e();
-        if (probe != null && level.getBlockState(probe) != probeState) {
+        if (probe != null && (level.getBlockState(probe) != probeState || look && Looks.waiting(probe))) {
             double s = arrived + LAG - 1;
             shift = s - start;
             start = s;
@@ -187,6 +214,8 @@ final class MeshFall {
         int bin = msg.bin();
         Quaternionf right = new Quaternionf(0, (float) Layout.qs(bin), 0, (float) Layout.qc(bin));
         Vector3f q = new Vector3f(), c = right.transform(new Vector3f(0.5f, 0.5f, 0.5f));
+        turn.set(right);
+        turnedCentre.set(c);
         Map<Long, Group> byKey = new HashMap<>();
         BlockPos.MutableBlockPos cell = new BlockPos.MutableBlockPos();
         BlockPos o = msg.origin();
@@ -533,6 +562,104 @@ final class MeshFall {
         }
     }
 
+    /**
+     * BlockLook: the client keeps every tree block it still shows (the server's air waits), so a resting block is the real
+     * block; each is released the first frame its copy leaves the cell. The kept parts of {@code land_blocks} stay on the mesh.
+     */
+    private void holdCells(ClientLevel level) {
+        int[] cells = msg.cells();
+        BlockPos o = msg.origin();
+        for (int i = 0; i < blocks; i++) {
+            home[i] = o.offset(cells[i * 4], cells[i * 4 + 1], cells[i * 4 + 2]);
+        }
+        lookGroup = Looks.group(java.util.Arrays.asList(home));
+        gone = new boolean[blocks];
+        for (int i = 0; i < blocks; i++) {
+            if (landRing[i] >= 0) continue;
+            BlockState real = level.getBlockState(home[i]);
+            if (real != states[i]) continue;
+            held[i] = real;
+            Looks.hold(home[i]);
+        }
+    }
+
+    private void leave(int i) {
+        if (gone[i]) return;
+        gone[i] = true;
+        Looks.leave(lookGroup, home[i]);
+    }
+
+    /** Lets go of every cell still held (the fall ended or was dropped). */
+    void releaseAll() {
+        if (!look) return;
+        for (int i = 0; i < blocks; i++) {
+            if (held[i] == null || released[i]) continue;
+            released[i] = true;
+            Looks.release(home[i]);
+        }
+    }
+
+    /**
+     * Each block through BlockLook at this frame's pose: ring matrix x T(centre) S(pop) T(-centre) Ry(bin), the unit cube's
+     * lower corner in camera-relative space. Draws nothing while it rests on its real block; releases the hold the first frame
+     * it moves (largest corner distance from home, as Veinminer's Stand). Marks {@link #looked} for the mesh.
+     */
+    private void lookBlocks(RenderPass pass, DrawnPose s, double tau, Vec3 cam, float inflate) {
+        ClientLevel level = net.minecraft.client.Minecraft.getInstance().level;
+        int rings = kt - kn + 1;
+        Matrix4f[] mats = new Matrix4f[rings * 2];
+        float turned = (float) Math.abs(drawnPitch);
+        Matrix4f bm = new Matrix4f();
+        Vector3f v = new Vector3f();
+        float[] pp = new float[2];
+        if (!s.leaves && Double.isNaN(crownGone)) crownGone = tau;
+        Looks.follow(lookGroup, Double.isNaN(crownGone) ? 0f : (float) Math.min(1, Math.max(0, (tau - crownGone) / DAYLIGHT_FADE)));
+        for (int i = 0; i < blocks; i++) {
+            looked[i] = false;
+            if (landRing[i] >= 0 || level == null) continue;
+            looked[i] = true;
+            if (leaf[i] && !s.leaves) {
+                leave(i);
+                continue;
+            }
+            float ex = inflate, ey = inflate;
+            if (!leaf[i]) {
+                float[] p = s.pop(ring[i], pp);
+                if (p != null) {
+                    if (p[0] == 0 && p[1] == 0) {
+                        leave(i);
+                        continue;
+                    }
+                    ex = p[0] * (1 + inflate) - 1;
+                    ey = p[1] * (1 + inflate) - 1;
+                }
+            }
+            int gi = (ring[i] - kn) * 2 + (leaf[i] ? 1 : 0);
+            if (mats[gi] == null) mats[gi] = pose(new Matrix4f(), ring[i], leaf[i], s, cam.x, cam.y, cam.z);
+            bm.set(mats[gi]).translate(cx[i], cy[i], cz[i]).scale(1 + ex, 1 + ey, 1 + ex)
+                .translate(-turnedCentre.x, -turnedCentre.y, -turnedCentre.z).rotate(turn);
+            BlockPos h = home[i];
+            float moved = 0;
+            for (int k = 0; k < 8; k++) {
+                int ox = k & 1, oy = k >> 1 & 1, oz = k >> 2 & 1;
+                bm.transformPosition(ox, oy, oz, v);
+                double dx = v.x - (h.getX() + ox - cam.x), dy = v.y - (h.getY() + oy - cam.y), dz = v.z - (h.getZ() + oz - cam.z);
+                moved = Math.max(moved, (float) Math.sqrt(dx * dx + dy * dy + dz * dz));
+            }
+            if (held[i] != null && !released[i]) {
+                boolean standing = level.getBlockState(h) == held[i];
+                if (moved < 1e-3f && standing) continue;
+                released[i] = true;
+                releasedAt[i] = standing ? drawnAt : Double.NEGATIVE_INFINITY;
+                Looks.release(h);
+            }
+            // the terrain of the drawing that released the block was built with it still standing: a copy on top of it showed
+            // the tree twice (a bright flash as the fall began)
+            if (held[i] != null && drawnAt <= releasedAt[i]) continue;
+            if (!Looks.draw(pass, states[i], h, bm, moved, turned, lookGroup)) looked[i] = false;
+        }
+    }
+
     /** Light every second client tick: each block's current centre, eased toward it (HavingABlast debris light). */
     void tick(ClientLevel level, long ticks) {
         // the frame-1 cell was changed some other way: keep the payload's clock
@@ -540,6 +667,7 @@ final class MeshFall {
         double t = tau(ticks);
         if (t >= tl.end - 1) {
             poofOnce(level);
+            releaseAll();
             dead = true;
             return;
         }
@@ -567,6 +695,7 @@ final class MeshFall {
         double tau = tau(t);
         if (tau >= tl.end - 1) {
             poofOnce(net.minecraft.client.Minecraft.getInstance().level);
+            releaseAll();
             dead = true;
             return;
         }
@@ -575,6 +704,7 @@ final class MeshFall {
         if (lieW > 0 && !lieBaked) bakeLie(net.minecraft.client.Minecraft.getInstance().level);
         drawnPitch = s.rot + s.res;
         drawnTau = tau;
+        drawnAt = t;
         Matrix3f r = new Matrix3f().rotationY((float) Math.toRadians(-yaw)).rotateX((float) Math.toRadians(s.rot + s.res))
             .rotateY((float) Math.toRadians(yaw));
         Vector3f n = new Vector3f();
@@ -593,11 +723,13 @@ final class MeshFall {
                 lieShade[d.ordinal()] = Shading.factor(to.getStepX(), to.getStepY(), to.getStepZ(), shades);
             }
         }
+        if (look) lookBlocks(pass, s, tau, cam, inflate);
         // a ring that turns in place (the stump end) keeps none of its rest AO and light once it has turned 30 degrees
         float turned = (float) Math.max(0, 1 - Math.abs(drawnPitch) / 30);
         Matrix4f m = new Matrix4f();
         Vector3f tmp = new Vector3f();
         for (Group g : groups) {
+            if (look && g.allLooked()) continue;
             float ex = inflate, ey = inflate;
             if (g.landRing >= 0) {
                 if (tau >= tl.landTau(g.landRing)) continue;
@@ -656,6 +788,8 @@ final class MeshFall {
         /** Leaf quads reaching outside their block, see {@link MeshFall#LOOSE_LEAF_LIFT}. */
         boolean[] loose = new boolean[4];
         int quads;
+        /** The blocks this group holds quads of (each once: a block's quads come in one run). */
+        final it.unimi.dsi.fastutil.ints.IntArrayList members = new it.unimi.dsi.fastutil.ints.IntArrayList();
         float ex, ey;
         /** This frame's share of the rest colour and light, see {@link MeshFall#restWeight}. */
         float w = 1;
@@ -710,11 +844,18 @@ final class MeshFall {
             }
             tint[quads] = col;
             block[quads] = bi;
+            if (members.isEmpty() || members.getInt(members.size() - 1) != bi) members.add(bi);
             // the shade and normal follow the face's model direction, turned by Ry(yaw) like the block
             dir[quads] = (byte) quad.shade;
             emission[quads] = (byte) quad.emission;
             culled[quads] = lv == null;
             quads++;
+        }
+
+        boolean allLooked() {
+            boolean[] lk = fall.looked;
+            for (int i = 0; i < members.size(); i++) if (!lk[members.getInt(i)]) return false;
+            return true;
         }
 
         @Override
@@ -731,7 +872,9 @@ final class MeshFall {
             Object2IntMap<BlockState> ids = IrisCompat.applies(vc) ? IrisCompat.ids() : null;
             int open = -1;
             float looseLift = IrisCompat.active() ? LOOSE_LIFT_PACK : Platform.get().isModLoaded("sodium") ? LOOSE_LIFT_SODIUM : 1;
+            boolean[] lk = fall.look ? fall.looked : null;
             for (int qi = 0; qi < quads; qi++) {
+                if (lk != null && lk[block[qi]]) continue;
                 if (ids != null && block[qi] != open) {
                     if (open >= 0) IrisCompat.end(vc);
                     open = block[qi];

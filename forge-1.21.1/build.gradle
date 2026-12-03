@@ -125,3 +125,7 @@ tasks.register('publishForTests', Copy) {
 // The shared Profet settings screen, nested in the jar (tools/ProfetSettings/STATUS.md)
 ext.profetMc = '1.21.1'
 apply from: '../../../tools/ProfetSettings/mod/consumer-fg6.gradle'
+
+// The shared BlockLook library draws the falling blocks (client/Looks)
+ext.blockLookMc = '1.21.1'
+apply from: '../../../tools/BlockLook/mod/consumer-fg6.gradle'

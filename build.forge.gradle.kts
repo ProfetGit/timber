@@ -79,3 +79,6 @@ if (mc == "26.1.2") {
 
 // The shared Profet settings screen, nested in the jar (tools/ProfetSettings/STATUS.md)
 apply(from = rootProject.file("../../tools/ProfetSettings/mod/consumer.gradle.kts"))
+
+// The shared BlockLook library draws the falling blocks where the baked mesh failed the director's look (client/Looks)
+if (mc == "26.1.2") apply(from = rootProject.file("../../tools/BlockLook/mod/consumer.gradle.kts"))

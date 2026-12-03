@@ -82,7 +82,7 @@ final class MpHost {
         return n;
     }
 
-//? if >=26.1 {
+//? if >=26.2 {
     static void hideHud(Minecraft mc) {
         try {
             java.lang.reflect.Field f = mc.gui.hud.getClass().getDeclaredField("isHidden");

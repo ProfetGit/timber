@@ -37,6 +37,10 @@ public final class RenderPass {
 
     final PoseStack ps;
     final Vec3 cam;
+    /** The pass a shader pack's shadow map is drawn in (Iris's own entity submit). */
+    public boolean shadow;
+    /** BlockLook's view of this pass ({@link Looks}), or null. */
+    Object look;
 //? if >=1.21.9 {
     private final SubmitNodeCollector out;
 
@@ -61,6 +65,11 @@ public final class RenderPass {
     }
 
     void flush() {
+        Looks.flush(this);
+    }
+
+    SubmitNodeCollector target() {
+        return out;
     }
 //?} else {
     /*private final MultiBufferSource.BufferSource buffers;
@@ -82,8 +91,13 @@ public final class RenderPass {
     }
 
     void flush() {
+        Looks.flush(this);
         for (RenderType t : used) buffers.endBatch(t);
         used.clear();
+    }
+
+    MultiBufferSource.BufferSource target() {
+        return buffers;
     }
 *///?}
 

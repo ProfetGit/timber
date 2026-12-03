@@ -35,14 +35,18 @@ abstract class IrisShadowMixin {
     @Inject(method = "renderEntities", at = @At("RETURN"), require = 0)
     private void vanilla_timber$shadowFalls(CallbackInfoReturnable<Integer> cir, @Local(argsOnly = true) PoseStack ps,
         @Local(argsOnly = true, ordinal = 0) double cx, @Local(argsOnly = true, ordinal = 1) double cy, @Local(argsOnly = true, ordinal = 2) double cz) {
-        ClientFalls.submit(new RenderPass(ps, new Vec3(cx, cy, cz), submitNodeStorage));
+        RenderPass pass = new RenderPass(ps, new Vec3(cx, cy, cz), submitNodeStorage);
+        pass.shadow = true;
+        ClientFalls.submit(pass);
     }
 //?} else {
     /*@Inject(method = "renderEntities", at = @At("RETURN"), require = 0)
     private void vanilla_timber$shadowFalls(CallbackInfoReturnable<Integer> cir, @Local(argsOnly = true) PoseStack ps,
         @Local(argsOnly = true) MultiBufferSource.BufferSource buffers, @Local(argsOnly = true, ordinal = 0) double cx,
         @Local(argsOnly = true, ordinal = 1) double cy, @Local(argsOnly = true, ordinal = 2) double cz) {
-        ClientFalls.submit(new RenderPass(ps, buffers, new Vec3(cx, cy, cz)));
+        RenderPass pass = new RenderPass(ps, buffers, new Vec3(cx, cy, cz));
+        pass.shadow = true;
+        ClientFalls.submit(pass);
     }
 *///?}
 }

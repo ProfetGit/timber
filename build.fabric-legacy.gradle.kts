@@ -94,3 +94,6 @@ apply(from = rootProject.file("../../tools/Backport/renames.gradle.kts"))
 
 // The shared Profet settings screen, nested in the jar (tools/ProfetSettings/STATUS.md)
 apply(from = rootProject.file("../../tools/ProfetSettings/mod/consumer.gradle.kts"))
+
+// The shared BlockLook library draws the falling blocks where the baked mesh failed the director's look (client/Looks)
+if (mc == "1.21.1" || mc == "1.20.1") apply(from = rootProject.file("../../tools/BlockLook/mod/consumer.gradle.kts"))
