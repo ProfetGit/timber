@@ -2351,6 +2351,40 @@ final class Parity {
         finish(160);
         check("guita: oak branches fall with the oak, a birch branch does not", placed == 4 && logs == 0 && own == 0 && birch == 1,
             "placed " + placed + "/4, oak logs left " + logs + ", oak branches left " + own + ", birch branch " + birch + "/1");
+        structureTree(false);
+        structureTree(true);
+    }
+
+    /** Issue #26: the same tree saved with a structure block and put back with /place template, as a data pack's structure would. */
+    private static void structureTree(boolean persistent) {
+        plot();
+        String leaf = "minecraft:oak_leaves[persistent=" + persistent + ",distance=";
+        cmd("fill " + at(-2, 4, -1) + " " + at(2, 5, 1) + " " + leaf + "1]");
+        cmd("fill " + at(-1, 6, -1) + " " + at(1, 6, 1) + " " + leaf + "2]");
+        cmd("fill " + at(0, 0, 0) + " " + at(0, 5, 0) + " minecraft:oak_log");
+        cmd("setblock " + at(1, 2, 0) + " branches:oak_branch[west=true,east=true]");
+        cmd("setblock " + at(2, 2, 0) + " branches:oak_branch[west=true,up=true]");
+        cmd("setblock " + at(2, 3, 0) + " branches:stripped_oak_branch[down=true,up=true]");
+        cmd("setblock " + at(2, 4, 0) + " " + leaf + "3]");
+        tick(5);
+        String name = "minecraft:timber_guita_" + persistent;
+        cmd("setblock " + at(-3, -2, -3) + " minecraft:structure_block[mode=save]{mode:\"SAVE\",name:\"" + name + "\",posX:0,posY:2,posZ:0,sizeX:7,sizeY:8,sizeZ:7,ignoreEntities:1b}");
+        cmd("setblock " + at(-4, -2, -3) + " minecraft:redstone_block");
+        tick(5);
+        cmd("fill " + at(-3, 0, -3) + " " + at(3, 7, 3) + " minecraft:air");
+        tick(5);
+        List<String> said = cmd("place template " + name + " " + at(-3, 0, -3));
+        tick(40);
+        int before = blocks("minecraft:oak_log", 8), branches = blocks("branches:oak_branch", 8) + blocks("branches:stripped_oak_branch", 8);
+        hold("minecraft:netherite_axe");
+        destroy(p(0, 0, 0));
+        tick(2);
+        int logs = blocks("minecraft:oak_log", 8), own = blocks("branches:oak_branch", 8) + blocks("branches:stripped_oak_branch", 8);
+        finish(160);
+        if (!persistent) check("guita: a tree placed as a structure falls with its branches", before == 6 && branches == 3 && logs == 0 && own == 0,
+            "placed logs " + before + "/6, branches " + branches + "/3, left logs " + logs + ", branches " + own + ", place: " + said);
+        else check("guita: a structure tree saved with player-placed (persistent) leaves stays", before == 6 && logs == 5,
+            "placed logs " + before + "/6, left logs " + logs + "/5, branches " + own + ", place: " + said);
     }
 
     /** Only when named, with the mods installed ({@code --addon naturalist} / {@code wwoo}): their own trees, chopped at the foot. */
