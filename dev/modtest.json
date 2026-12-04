@@ -428,6 +428,12 @@
       ],
       "packs": [],
       "shaders": true
+    },
+    "guita": {
+      "jars": [
+        "dev/addons/guita-branches-1.21.1.jar",
+        "dev/addons/guita-macu_lib-1.21.1.jar"
+      ]
     }
   },
   "mp": {

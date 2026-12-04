@@ -16,12 +16,13 @@ import net.minecraft.world.level.block.state.BlockState;
  * ({@code stripped_spruce_log} + {@code stripped_spruce_wood}), or logs with their own branch blocks
  * ({@code maple_log} + {@code maple_branch}, in no log tag), or a plain lower trunk under a stripped upper one (a
  * Scots pine). A trunk is the chopped block, the log or bark block of the same wood, and that wood's branches: the block
- * named {@code <wood>_branch}, or one in {@code #timber:branches} from the same mod. Between stripped and plain wood the
+ * named {@code <wood>_branch} (guita's Branches counts as vanilla wood), or one in {@code #timber:branches} from the same mod. Between stripped and plain wood the
  * trunk only crosses straight up, so a stripped build beside a tree stays.
  */
 public final class Wood {
     public static final TagKey<Block> BRANCHES = TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("timber", "branches"));
     private static final Pattern LOG = Pattern.compile("(stripped_)?(.+?)_(log|wood|stem|hyphae)");
+    private static final Pattern GUITA = Pattern.compile("(?:stripped_)?(.+?)_(?:branch|stipe)");
     private static final Map<Block, Name> NAMES = new ConcurrentHashMap<>();
 
     /** {@code kind}: "log" for logs and bark blocks, "stem" for the nether's, "branch", or "" for anything else. */
@@ -58,6 +59,11 @@ public final class Wood {
         return NAMES.computeIfAbsent(block, b -> {
             Identifier id = BuiltInRegistries.BLOCK.getKey(b);
             String path = id.getPath();
+            // guita's Branches adds branches for vanilla wood under its own id
+            if (id.getNamespace().equals("branches")) {
+                Matcher g = GUITA.matcher(path);
+                if (g.matches()) return new Name("minecraft", g.group(1), false, "branch");
+            }
             if (path.endsWith("_branch")) return new Name(id.getNamespace(), path.substring(0, path.length() - 7), false, "branch");
             Matcher m = LOG.matcher(path);
             if (!m.matches()) return new Name(id.getNamespace(), path, false, "");

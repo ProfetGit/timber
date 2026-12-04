@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.4.32 — 2026-12-04
+
+### Fixed
+- **Branches from guita's Branches fall with the matching vanilla tree.**
+- **No black log right after the chop** for players without the mod on a server that has it.
+
 ## 2.4.31 — 2026-12-04
 
 ### Fixed

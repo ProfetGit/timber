@@ -611,8 +611,8 @@ final class Parity {
 
     static void run(String groups) {
         setup();
-        for (String g : java.util.stream.Stream.concat(java.util.Arrays.stream(ALL), java.util.stream.Stream.of("giants_xl", "m8sheet", "chopsheet", "layersheet", "widesheet", "ghosttrace", "looks", "looksdense", "looksdensebefore", "looksbefore", "looksprobe", "looksprobebefore", "looksplants", "looksplantsbefore", "realmods")).toList()) {
-            if (!((groups.equals("all") && !g.startsWith("looks") && !g.equals("m8sheet") && !g.equals("chopsheet") && !g.equals("layersheet") && !g.equals("widesheet") && !g.equals("ghosttrace") && !g.equals("realmods")) || ("," + groups + ",").contains("," + g + ","))) continue;
+        for (String g : java.util.stream.Stream.concat(java.util.Arrays.stream(ALL), java.util.stream.Stream.of("giants_xl", "m8sheet", "chopsheet", "layersheet", "widesheet", "ghosttrace", "looks", "looksdense", "looksdensebefore", "looksbefore", "looksprobe", "looksprobebefore", "looksplants", "looksplantsbefore", "realmods", "guita")).toList()) {
+            if (!((groups.equals("all") && !g.startsWith("looks") && !g.equals("m8sheet") && !g.equals("chopsheet") && !g.equals("layersheet") && !g.equals("widesheet") && !g.equals("ghosttrace") && !g.equals("realmods") && !g.equals("guita")) || ("," + groups + ",").contains("," + g + ","))) continue;
             long t0 = System.currentTimeMillis();
             SelfTest.group = g;
             try {
@@ -651,6 +651,7 @@ final class Parity {
                     case "modded_fallback" -> moddedFallback();
                     case "families" -> families();
                     case "realmods" -> realMods();
+                    case "guita" -> guita();
                     case "azaleas" -> azaleas();
                     case "swamps" -> leafWalk("swamp_oak", 12);
                     case "jungles" -> leafWalk("jungle_tree", 16);
@@ -2317,6 +2318,39 @@ final class Parity {
         // leaves out of the log's reach, touching the branch: no log tag, so their distance stays 7
         for (String leaf : List.of(at(3, 5, 0), at(4, 4, 0), at(3, 4, 1), at(3, 4, -1))) cmd("setblock " + leaf + " vanilla_timber:test_leaves keep");
         tick(40);
+    }
+
+    /** Only when named, with guita's Branches installed ({@code --addon guita}). */
+    static void guita() {
+        plot();
+        cmd("fill " + at(-2, 4, -1) + " " + at(2, 5, 1) + " minecraft:oak_leaves[persistent=false,distance=1]");
+        cmd("fill " + at(-1, 6, -1) + " " + at(1, 6, 1) + " minecraft:oak_leaves[persistent=false,distance=2]");
+        cmd("fill " + at(0, 0, 0) + " " + at(0, 5, 0) + " minecraft:oak_log");
+        cmd("setblock " + at(1, 2, 0) + " branches:oak_branch[west=true,east=true]");
+        cmd("setblock " + at(2, 2, 0) + " branches:oak_branch[west=true,up=true]");
+        cmd("setblock " + at(2, 3, 0) + " branches:stripped_oak_branch[down=true,up=true]");
+        cmd("setblock " + at(-1, 3, 0) + " branches:birch_branch[east=true]");
+        cmd("setblock " + at(2, 4, 0) + " minecraft:oak_leaves[persistent=false,distance=3]");
+        cmd("tp " + who() + " " + at(3, 1, -9) + " facing " + at(2, 3, 0));
+        client(MpHost::hideHud);
+        tick(40);
+        int placed = blocks("branches:oak_branch", 8) + blocks("branches:stripped_oak_branch", 8) + blocks("branches:birch_branch", 8);
+        hold("minecraft:netherite_axe");
+        client(mc -> SelfTest.startCapture("guita", 220));
+        tick(20);
+        on(() -> {
+            float yaw = player.getYRot();
+            player.setYRot(-90);
+            destroy(p(0, 0, 0));
+            player.setYRot(yaw);
+            return null;
+        });
+        tick(2);
+        int logs = blocks("minecraft:oak_log", 8), own = blocks("branches:oak_branch", 8) + blocks("branches:stripped_oak_branch", 8), birch = blocks("branches:birch_branch", 8);
+        tick(100);
+        finish(160);
+        check("guita: oak branches fall with the oak, a birch branch does not", placed == 4 && logs == 0 && own == 0 && birch == 1,
+            "placed " + placed + "/4, oak logs left " + logs + ", oak branches left " + own + ", birch branch " + birch + "/1");
     }
 
     /** Only when named, with the mods installed ({@code --addon naturalist} / {@code wwoo}): their own trees, chopped at the foot. */
