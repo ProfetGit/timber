@@ -582,7 +582,7 @@ final class Parity {
 
     // ---- groups ----
 
-    static final String[] ALL = {"oak", "swap", "gates", "protection", "neighbours", "direction", "stump", "landing", "modes", "durability", "anim", "pose", "robustness", "settings", "trees", "decor", "mangroves", "paleoaks", "giants", "perf_spruce", "fungi", "mushrooms", "custom_type", "modded_fallback", "families", "azaleas", "swamps", "jungles", "m3sheet", "azshapes", "multibreak", "claims", "config_reload", "conflict", "crash", "migrate", "hooks", "replant", "knock", "chops", "layer", "screen", "land", "fall_time", "tools", "leftover"};
+    static final String[] ALL = {"oak", "swap", "gates", "protection", "neighbours", "direction", "stump", "landing", "modes", "durability", "anim", "pose", "robustness", "settings", "trees", "decor", "floaters", "mangroves", "paleoaks", "giants", "perf_spruce", "fungi", "mushrooms", "custom_type", "modded_fallback", "families", "azaleas", "swamps", "jungles", "m3sheet", "azshapes", "multibreak", "claims", "config_reload", "conflict", "crash", "migrate", "hooks", "replant", "knock", "chops", "layer", "screen", "land", "fall_time", "tools", "leftover"};
 
     /** World rules and defaults every group assumes; run again after the world is reopened. */
     static void setup() {
@@ -636,6 +636,7 @@ final class Parity {
                     case "robustness" -> robustness();
                     case "trees" -> everyTree();
                     case "decor" -> decor();
+                    case "floaters" -> floaters();
                     case "mangroves" -> mangroves();
                     case "paleoaks" -> {
                         for (int k = 0; k < 16; k++) everyTreeList(List.of("pale_oak_creaking"));
@@ -1918,6 +1919,21 @@ final class Parity {
             finish(140);
         }
         check("mangroves: every random mangrove fully felled", ok == total && total >= 8, ok + "/" + total + " " + bad);
+    }
+
+    static void floaters() {
+        plot();
+        customTree(0, 0, 7, 2, "oak_log", "oak_leaves");
+        cmd("setblock " + at(1, 2, 0) + " vanilla_timber:test_cling");
+        cmd("setblock " + at(0, 3, 1) + " vanilla_timber:test_cling");
+        tick(30);
+        hold("minecraft:iron_axe");
+        stand(0, -3, 0);
+        chop(0, 0, 0);
+        finish(120);
+        tick(5);
+        int left = blocks("vanilla_timber:test_cling", 6);
+        check("floaters: a full block that needed a log beside it drops when the tree falls", left == 0, left + " test_cling blocks left");
     }
 
     static void decor() {

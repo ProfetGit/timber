@@ -43,6 +43,7 @@ public final class TestBlocks {
         block("test_hanging", k -> new Block(BlockBehaviour.Properties.of().strength(0.2f).noCollision().setId(k)));
         block("test_fruit", k -> new Fruit(BlockBehaviour.Properties.of().strength(0.2f).noOcclusion().setId(k), false));
         block("test_cast", k -> new Fruit(BlockBehaviour.Properties.of().strength(0.2f).noOcclusion().setId(k), true));
+        block("test_cling", k -> new Cling(BlockBehaviour.Properties.of().strength(0.2f).setId(k)));
 //?} else if >=1.21.2 {
 /*        block("test_log", k -> new RotatedPillarBlock(BlockBehaviour.Properties.of().strength(2f).setId(k)));
         block("test_branch", k -> new RotatedPillarBlock(BlockBehaviour.Properties.of().strength(2f).setId(k)));
@@ -51,6 +52,7 @@ public final class TestBlocks {
         block("test_hanging", k -> new Block(BlockBehaviour.Properties.of().strength(0.2f).noCollission().setId(k)));
         block("test_fruit", k -> new Fruit(BlockBehaviour.Properties.of().strength(0.2f).noOcclusion().setId(k), false));
         block("test_cast", k -> new Fruit(BlockBehaviour.Properties.of().strength(0.2f).noOcclusion().setId(k), true));
+        block("test_cling", k -> new Cling(BlockBehaviour.Properties.of().strength(0.2f).setId(k)));
 *///?} else {
         /*block("test_log", k -> new RotatedPillarBlock(BlockBehaviour.Properties.of().strength(2f)));
         block("test_branch", k -> new RotatedPillarBlock(BlockBehaviour.Properties.of().strength(2f)));
@@ -59,6 +61,7 @@ public final class TestBlocks {
         block("test_hanging", k -> new Block(BlockBehaviour.Properties.of().strength(0.2f).noCollission()));
         block("test_fruit", k -> new Fruit(BlockBehaviour.Properties.of().strength(0.2f).noOcclusion(), false));
         block("test_cast", k -> new Fruit(BlockBehaviour.Properties.of().strength(0.2f).noOcclusion(), true));
+        block("test_cling", k -> new Cling(BlockBehaviour.Properties.of().strength(0.2f)));
 *///?}
     }
 
@@ -81,6 +84,21 @@ public final class TestBlocks {
         public boolean canSurvive(net.minecraft.world.level.block.state.BlockState s, net.minecraft.world.level.LevelReader l, net.minecraft.core.BlockPos p) {
             net.minecraft.world.level.BlockGetter g = cast ? (net.minecraft.world.level.Level) l : l;
             return g.getBlockState(p.above()).getBlock() instanceof LeavesBlock;
+        }
+    }
+
+    /** Stands in for a mod's branch or mushroom: a full cube (the tree scan skips it) that needs a log beside it. */
+    private static final class Cling extends Block {
+        Cling(BlockBehaviour.Properties props) {
+            super(props);
+        }
+
+        @Override
+        public boolean canSurvive(net.minecraft.world.level.block.state.BlockState s, net.minecraft.world.level.LevelReader l, net.minecraft.core.BlockPos p) {
+            for (net.minecraft.core.Direction d : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+                if (l.getBlockState(p.relative(d)).is(net.minecraft.tags.BlockTags.LOGS)) return true;
+            }
+            return false;
         }
     }
 

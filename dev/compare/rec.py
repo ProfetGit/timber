@@ -12,7 +12,7 @@ MOD = WS / "mods/Timber"
 PROFILES = Path.home() / ".local/share/ModrinthApp/profiles"
 PACK = PROFILES / "Fabric 26.3/shaderpacks/ComplementaryReimagined_r5.9.3.zip"
 VIDEOS = Path.home() / "Videos/Timber versions"
-TREE = "f_fancy_oak"
+TREE = __import__("os").environ.get("TREE", "f_fancy_oak")
 
 
 def pack_options():

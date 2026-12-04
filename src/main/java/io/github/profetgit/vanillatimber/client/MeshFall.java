@@ -623,13 +623,14 @@ final class MeshFall {
                 continue;
             }
             float ex = inflate, ey = inflate;
+            boolean popping = false;
             if (!leaf[i]) {
                 float[] p = s.pop(ring[i], pp);
                 if (p != null) {
-                    if (p[0] == 0 && p[1] == 0) {
-                        leave(i);
-                        continue;
-                    }
+                    // a popping log is no longer part of the piece: its neighbours draw the faces it covered, and it draws all of its own
+                    leave(i);
+                    if (p[0] == 0 && p[1] == 0) continue;
+                    popping = true;
                     ex = p[0] * (1 + inflate) - 1;
                     ey = p[1] * (1 + inflate) - 1;
                 }
@@ -656,7 +657,7 @@ final class MeshFall {
             // the terrain of the drawing that released the block was built with it still standing: a copy on top of it showed
             // the tree twice (a bright flash as the fall began)
             if (held[i] != null && drawnAt <= releasedAt[i]) continue;
-            if (!Looks.draw(pass, states[i], h, bm, moved, turned, lookGroup)) looked[i] = false;
+            if (!Looks.draw(pass, states[i], h, bm, moved, turned, popping ? null : lookGroup)) looked[i] = false;
         }
     }
 

@@ -337,6 +337,39 @@ public final class Fall {
             BlockState s = level.getBlockState(q);
             if (!s.isAir() && !s.canSurvive(level, q)) level.destroyBlock(q, true);
         }
+        sweep();
+    }
+
+    /**
+     * Cleared cells get no neighbour updates, so blocks other mods hang on the tree (branches, fruit, mushrooms) that the scan
+     * left would float: a shape update on each cleared cell, then whatever next to it cannot survive pops, a few rounds for chains.
+     */
+    private void sweep() {
+        java.util.Set<Long> own = new java.util.HashSet<>();
+        java.util.List<BlockPos> open = new java.util.ArrayList<>();
+        for (Tree.Part p : tree.parts()) {
+            own.add(p.pos().asLong());
+            BlockState s = level.getBlockState(p.pos());
+            if (s.isAir() || !s.getFluidState().isEmpty()) open.add(p.pos());
+        }
+        java.util.Set<Long> done = new java.util.HashSet<>();
+        for (int round = 0; round < 4 && !open.isEmpty(); round++) {
+            java.util.List<BlockPos> next = new java.util.ArrayList<>();
+            for (BlockPos c : open) {
+                level.getBlockState(c).updateNeighbourShapes(level, c, Block.UPDATE_ALL);
+                for (net.minecraft.core.Direction d : net.minecraft.core.Direction.values()) {
+                    BlockPos q = c.relative(d);
+                    if (own.contains(q.asLong()) || !done.add(q.asLong())) continue;
+                    BlockState s = level.getBlockState(q);
+                    if (s.isAir() || !s.getFluidState().isEmpty() && s.getBlock() instanceof net.minecraft.world.level.block.LiquidBlock) continue;
+                    if (!s.canSurvive(level, q)) {
+                        level.destroyBlock(q, true);
+                        next.add(q);
+                    }
+                }
+            }
+            open = next;
+        }
     }
 
     /**

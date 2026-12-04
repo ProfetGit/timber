@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.4.31 — 2026-12-04
+
+### Fixed
+- **Popping logs are drawn whole** on 1.20.1, 1.21.1 and 26.1.2: the face that touched the next log no longer goes missing.
+- **Blocks other mods stick to a tree drop when it falls instead of floating**, including solid ones such as branches, fruit and mushrooms on the trunk.
+- Settings screen library 1.0.34.
+
 ## 2.4.29 — 2026-12-03
 
 ### Fixed
