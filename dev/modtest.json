@@ -843,5 +843,11 @@
   "groups_retry_vars": {
     "scene": "parity",
     "frames": "24"
+  },
+  "select": {
+    "code": [
+      "src/main/java/*/server/Wood.java",
+      "src/main/java/*/server/Displays.java"
+    ]
   }
 }
