@@ -231,6 +231,15 @@ public final class TreeScan {
             }
         }
         if (!crown) return no("build: no crown over or around the top");
+        // a tree with a fence post, plank, barrel or the like against its wood is part of a build (a village house's garden
+        // tree, a hut with a trunk through it): a natural tree has none, and a lantern or ladder on it is the tree's decor
+        for (int j = 0; !OLD_LEAVES && j < ours.size(); j++) {
+            if (oursHeart.get(j)) continue;
+            BlockPos p = ours.get(j);
+            for (Direction d : Direction.values()) {
+                if (built(level.getBlockState(p.relative(d)))) return no("build: " + level.getBlockState(p.relative(d)).getBlock().getDescriptionId() + " against the trunk");
+            }
+        }
         BlockPos base = null, lowest = null;
         int total = 1;
         for (int j = 0; j < ours.size(); j++) {
@@ -288,6 +297,7 @@ public final class TreeScan {
         else {
             for (BlockPos p : ours) take.leaves(p, 1);
             take.measured(ours);
+            take.decaying();
         }
         for (BlockPos p : logs) {
             take.blocks++;
@@ -369,6 +379,20 @@ public final class TreeScan {
         BlockState leaf = take.lastLeaf == null ? null : level.getBlockState(take.lastLeaf);
         return new Tree(origin, parts, px, py, pz, bin, spec, logRings, anchor, gap, hang, logs.size(), take.leafCount, hw,
             Math.min(cw, 4000), chopped, leaf, roots, base.immutable(), total, take.watch);
+    }
+
+    /**
+     * Test switch for before/after runs: "true" = the scan as released in 2.4.32 (no {@link Take#decaying}, no {@link #built});
+     * "pre238" = also without 2.3.8+'s work on leftover leaves ({@link Take#measured}, {@code Fall.wake}, {@code Fall.sweep}).
+     */
+    static final String OLD = System.getProperty("vanilla_timber.test.oldleaves", "false");
+    private static final boolean OLD_LEAVES = OLD.equals("true") || OLD.equals("pre238");
+
+    /** Blocks people build with: against a trunk they make it part of a build, not a tree. */
+    private static boolean built(BlockState s) {
+        return s.is(BlockTags.PLANKS) || s.is(BlockTags.FENCES) || s.is(BlockTags.FENCE_GATES) || s.is(BlockTags.WALLS) || s.is(BlockTags.STAIRS)
+            || s.is(BlockTags.SLABS) || s.is(BlockTags.DOORS) || s.is(BlockTags.TRAPDOORS) || s.is(Blocks.BARREL) || s.is(Blocks.CHEST)
+            || s.is(Blocks.TRAPPED_CHEST) || s.is(Blocks.CRAFTING_TABLE) || s.is(Blocks.FURNACE);
     }
 
     private static boolean lower(BlockPos a, BlockPos b) {
@@ -726,6 +750,7 @@ public final class TreeScan {
          * as they stand, and go if no log that stays is nearer than this tree's. With true distances this adds nothing.
          */
         void measured(List<BlockPos> trunk) {
+            if (OLD.equals("pre238")) return;
             Reach mine = reach(trunk, s -> natural(s) && s.hasProperty(LeavesBlock.DISTANCE), LeavesBlock.DECAY_DISTANCE);
             List<BlockPos> missed = new ArrayList<>();
             for (BlockPos q : mine.cells.subList(trunk.size(), mine.cells.size())) if (!taken.contains(q.asLong())) missed.add(q);
@@ -759,6 +784,37 @@ public final class TreeScan {
                 around(q);
                 BlockPos up = q.above();
                 if (level.getBlockState(up).is(Blocks.SNOW)) decor(up);
+            }
+        }
+
+        /**
+         * Leaves of this crown that were already decaying (distance 7, no log within reach) and touch a taken leaf, corners included: the walk
+         * above never reaches them, vanilla would drop them in about a minute, so they go with the fall instead of hanging.
+         * Only natural distance-7 leaves, only through each other, and never a persistent one, so a standing neighbour's crown (distance under 7) stays.
+         */
+        void decaying() {
+            if (OLD_LEAVES) return;
+            java.util.ArrayDeque<BlockPos> queue = new java.util.ArrayDeque<>();
+            for (int i = 0; i < crown.size(); i++) if (!decor.get(i)) queue.add(crown.get(i));
+            while (!queue.isEmpty() && blocks < max) {
+                BlockPos p = queue.poll();
+                // corners too: worldgen leaves one-leaf tips that only touch the crown by an edge
+                for (BlockPos near : BlockPos.betweenClosed(p.offset(-1, -1, -1), p.offset(1, 1, 1))) {
+                    BlockPos q = near.immutable();
+                    if (taken.contains(q.asLong())) continue;
+                    BlockState s = level.getBlockState(q);
+                    if (!natural(s) || !s.hasProperty(LeavesBlock.DISTANCE) || s.getValue(LeavesBlock.DISTANCE) < LeavesBlock.DECAY_DISTANCE) continue;
+                    if (blocks >= max) return;
+                    taken.add(q.asLong());
+                    blocks++;
+                    leafCount++;
+                    lastLeaf = q;
+                    crown.add(q);
+                    around(q);
+                    BlockPos up = q.above();
+                    if (level.getBlockState(up).is(Blocks.SNOW)) decor(up);
+                    queue.add(q);
+                }
             }
         }
 

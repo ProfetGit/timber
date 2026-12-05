@@ -92,7 +92,12 @@ public final class Hooks {
 
     /** A modded client's {@link io.github.profetgit.vanillatimber.net.Hello}, on the server thread. */
     public static void hello(ServerPlayer player, int version) {
-        if (version != io.github.profetgit.vanillatimber.net.Hello.VERSION) return;
+        if (version != io.github.profetgit.vanillatimber.net.Hello.VERSION) {
+            io.github.profetgit.vanillatimber.Timber.LOG.warn("Timber: {} has a Timber client of protocol {} but this server speaks {}; falls and the chop look are drawn the vanilla way for them. Use the same Timber version on both sides.", player.getName().getString(), version, io.github.profetgit.vanillatimber.net.Hello.VERSION);
+            Say.chat(player, net.minecraft.network.chat.Component.translatableWithFallback("vanilla_timber.msg.version",
+                "Timber: your Timber version differs from the server's, so the chop look cannot show. Install the same version on both.").withStyle(net.minecraft.ChatFormatting.YELLOW));
+            return;
+        }
         Viewers.hello(player);
         Chops.sendSettings(player);
         Chops.sendCells(player);

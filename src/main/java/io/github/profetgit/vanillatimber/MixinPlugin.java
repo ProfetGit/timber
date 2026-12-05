@@ -47,6 +47,7 @@ public final class MixinPlugin implements IMixinConfigPlugin {
             return false;
         }
         String name = mixinClassName.substring(mixinClassName.lastIndexOf('.') + 1);
+        if (name.startsWith("Sodium05")) return sodium05(node);
         String wanted = METHODS.get(name);
         if (wanted == null) return true;
         String[] shape = wanted.split(":");
@@ -61,6 +62,39 @@ public final class MixinPlugin implements IMixinConfigPlugin {
         }
         org.slf4j.LoggerFactory.getLogger("Timber").warn("Timber: {} skipped, {} has no {}", name, targetClassName, wanted);
         return false;
+    }
+
+    private static Boolean sodium05;
+
+    /**
+     * Sodium 0.5's block renderer on Fabric with no Indium: {@code renderModel(context, buffers)} and the 7-argument
+     * {@code writeGeometry}. Embeddium (Forge) shares the class name but asks the model with a position already; Indium
+     * draws the model's own way.
+     */
+    private static boolean sodium05(ClassNode node) {
+        if (sodium05 != null) return sodium05;
+        boolean ok = false;
+        // test switch: -Dvanilla_timber.sodium05=false films the bug this fixes
+        if ("false".equals(System.getProperty("vanilla_timber.sodium05"))) return sodium05 = false;
+        try {
+            Class<?> loader = Class.forName("net.fabricmc.loader.api.FabricLoader");
+            Object fabric = loader.getMethod("getInstance").invoke(null);
+            java.lang.reflect.Method loaded = loader.getMethod("isModLoaded", String.class);
+            if (!(Boolean) loaded.invoke(fabric, "indium") && !(Boolean) loaded.invoke(fabric, "embeddium")) {
+                boolean render = false, write = false;
+                for (MethodNode m : node.methods) {
+                    int args = org.objectweb.asm.Type.getArgumentTypes(m.desc).length;
+                    if (m.name.equals("renderModel") && args == 2 && m.desc.endsWith(")V")) render = true;
+                    if (m.name.equals("writeGeometry") && args == 7 && m.desc.endsWith(")V")) write = true;
+                }
+                ok = render && write;
+            }
+        } catch (Throwable notFabric) {
+            ok = false;
+        }
+        sodium05 = ok;
+        org.slf4j.LoggerFactory.getLogger("Timber").info("Timber: Sodium 0.5 chop-mode drawing {}", ok ? "applies" : "skipped");
+        return ok;
     }
 
     @Override

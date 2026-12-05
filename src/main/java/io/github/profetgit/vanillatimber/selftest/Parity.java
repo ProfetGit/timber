@@ -611,8 +611,8 @@ final class Parity {
 
     static void run(String groups) {
         setup();
-        for (String g : java.util.stream.Stream.concat(java.util.Arrays.stream(ALL), java.util.stream.Stream.of("giants_xl", "m8sheet", "chopsheet", "layersheet", "widesheet", "ghosttrace", "looks", "looksdense", "looksdensebefore", "looksbefore", "looksprobe", "looksprobebefore", "looksplants", "looksplantsbefore", "realmods", "guita")).toList()) {
-            if (!((groups.equals("all") && !g.startsWith("looks") && !g.equals("m8sheet") && !g.equals("chopsheet") && !g.equals("layersheet") && !g.equals("widesheet") && !g.equals("ghosttrace") && !g.equals("realmods") && !g.equals("guita")) || ("," + groups + ",").contains("," + g + ","))) continue;
+        for (String g : java.util.stream.Stream.concat(java.util.Arrays.stream(ALL), java.util.stream.Stream.of("giants_xl", "m8sheet", "chopsheet", "layersheet", "widesheet", "ghosttrace", "looks", "looksdense", "looksdensebefore", "looksbefore", "looksprobe", "looksprobebefore", "looksplants", "looksplantsbefore", "realmods", "guita", "terralith", "terralithsheet", "worldleaves")).toList()) {
+            if (!((groups.equals("all") && !g.startsWith("looks") && !g.equals("m8sheet") && !g.equals("chopsheet") && !g.equals("layersheet") && !g.equals("widesheet") && !g.equals("ghosttrace") && !g.equals("realmods") && !g.equals("guita") && !g.equals("terralith") && !g.equals("terralithsheet") && !g.equals("worldleaves")) || ("," + groups + ",").contains("," + g + ","))) continue;
             long t0 = System.currentTimeMillis();
             SelfTest.group = g;
             try {
@@ -652,6 +652,9 @@ final class Parity {
                     case "families" -> families();
                     case "realmods" -> realMods();
                     case "guita" -> guita();
+                    case "terralith" -> terralith();
+                    case "worldleaves" -> worldLeaves();
+                    case "terralithsheet" -> terralithSheet();
                     case "azaleas" -> azaleas();
                     case "swamps" -> leafWalk("swamp_oak", 12);
                     case "jungles" -> leafWalk("jungle_tree", 16);
@@ -2402,6 +2405,494 @@ final class Parity {
         check("realmods: at least one mod's trees were placed", ran > 0, ran + " trees");
     }
 
+    static final List<String> TERRALITH = List.of("highlands/temperate/dark_oak", "flower/white/cloud_tree_bending", "jungle/vanilla/fancy_oak_bend", "coastal/bending_acacia",
+        "jungle/amethyst/acacia_azalea", "canyon/red_sandstone/palm_1", "cave/jungle/cherry_tree", "dark/dark_oak", "jungle/amethyst/tree_2x2_azalea", "sakura/tree_roof_cherry",
+        "sakura/tree_huge_cherry", "forest/vanilla/fancy_oak", "savanna/shattered/med/oak_med", "forest/flower/mid/oak_mid_m", "cave/jungle/tree_very_large", "highlands/arid/tree",
+        "dark/twilight_tree", "enchanted/enchanted_oak", "flower/lavender/flower", "flower/lavender/main_tree", "forest/flower/cloud_tree", "birch/cloud_tree_tall", "enchanted/jungle_tree",
+        "enchanted/big_tree", "flower/white/twilight_tree", "coastal/big_hawaii", "taiga/birch/cloud_tree", "swamp/ice/small/swamp_special_small", "swamp/orchid/small/swamp_special_small",
+        "skylands/mega_tree", "skylands/winter/mega_spruce", "jungle/amethyst/tree_2x2", "shrubland/hot/small_tree", "forest/vanilla/oak", "flower/blue/main_tree", "flower/blue/blue_tree",
+        "highlands/alpine/pine", "highlands/forest/tree_maple_cold", "birch/trees_forest", "mountains/emerald/trees/mid/spruce_mid", "cave/jungle/tree_lollipop", "cave/jungle/tree_pompom",
+        "yosemite/oak_mega", "yellowstone/spruce_big", "snowy/mega_spruce", "swamp/vanilla/tree", "savanna/shattered/oak_mutated", "pale/tree_small", "pale/tree_large");
+
+    /** Only when named, with Terralith (and Silken Depths) installed ({@code --addon terralith}): its worldgen trees felled, then a minute of leaf decay. */
+    static void terralith() {
+        int ran = 0;
+        String only = System.getProperty("vanilla_timber.selftest.pv", "");
+        for (boolean stale : new boolean[] {false, true}) {
+            for (String f : TERRALITH) if (only.isEmpty() || ("+" + only + "+").contains("+" + f.replace('/', '.') + "+")) ran += terraTree(f, stale);
+        }
+        check("terralith: at least one tree was placed", ran > 0, ran + " trees");
+        if (System.getProperty("vanilla_timber.selftest.pv", "").isEmpty() || System.getProperty("vanilla_timber.selftest.pv").contains("houses")) terralithHouses();
+    }
+
+    /** Terralith's villages hold trees growing through houses: natural leaves around the trunk, persistent ones beside them. */
+    static void terralithHouses() {
+        for (String t : List.of("village/desert/houses/farm1", "village/desert/houses/fisherman1")) terraHouse(t);
+    }
+
+    private static void terraHouse(String template) {
+        plot();
+        List<String> said = cmd("place template terralith:" + template + " " + at(-17, 0, -7));
+        tick(40);
+        Predicate<BlockState> wood = s -> path(s).matches(".+_(log|wood)");
+        int[] l0 = leafCount();
+        BlockPos trunk = on(() -> {
+            BlockPos best = null;
+            int bestN = 0;
+            for (BlockPos q : BlockPos.betweenClosed(cx - 20, Y, cz - 10, cx + 20, Y + 12, cz + 10)) {
+                BlockState st = level.getBlockState(q);
+                if (!path(st).matches("(jungle|oak|spruce|birch|acacia|dark_oak)_log") || level.getBlockState(q.below()).is(BlockTags.LOGS)) continue;
+                int n = 0;
+                for (BlockPos r : BlockPos.betweenClosed(q.offset(-2, 0, -2), q.offset(2, 4, 2))) if (natLeaf(level.getBlockState(r))) n++;
+                if (n > bestN || n == bestN && best != null && q.getY() < best.getY()) {
+                    best = q.immutable();
+                    bestN = n;
+                }
+            }
+            return bestN >= 8 ? best : null;
+        });
+        if (trunk == null) {
+            info("  terralith: " + template + " has no tree trunk (" + l0[0] + " leaves, " + l0[1] + " persistent): " + said);
+            return;
+        }
+        int woodBefore = count(wood, 28);
+        int floatBefore = floating(0);
+        hold("minecraft:netherite_axe");
+        destroy(trunk);
+        tick(2);
+        finish(300);
+        tick(5);
+        int woodAfter = count(wood, 28);
+        int[] l1 = leafCount();
+        check("terralith " + template + ": the house keeps its blocks", woodBefore - woodAfter <= 1 && l1[0] == l0[0], "wood " + woodBefore + " -> " + woodAfter + ", leaves " + l0[0] + " -> " + l1[0]);
+        cmd("gamerule random_tick_speed 3000");
+        int[] l2 = l1;
+        for (int i = 0; i < 40; i++) {
+            tick(10);
+            int[] now = leafCount();
+            if (now[2] == l2[2] && i > 5) break;
+            l2 = now;
+        }
+        cmd("gamerule random_tick_speed 0");
+        BlockPos foot = trunk;
+        String dump = on(() -> {
+            StringBuilder b = new StringBuilder();
+            int shown = 0;
+            for (BlockPos q : BlockPos.betweenClosed(cx - 28, Y - 1, cz - 28, cx + 28, Y + 60, cz + 28)) {
+                BlockState st = level.getBlockState(q);
+                if (!isLeaf(st) || shown >= 400) continue;
+                boolean near = false;
+                for (BlockPos r : BlockPos.betweenClosed(q.offset(-3, -3, -3), q.offset(3, 3, 3))) if (level.getBlockState(r).is(BlockTags.LOGS)) near = true;
+                if (!near) {
+                    shown++;
+                    b.append(' ').append(q.getX() - foot.getX()).append(',').append(q.getY() - foot.getY()).append(',').append(q.getZ() - foot.getZ()).append(" d").append(st.getValue(LeavesBlock.DISTANCE)).append(st.getValue(LeavesBlock.PERSISTENT) ? " P " : " n ").append(path(st)).append(';');
+                }
+            }
+            return shown + ":" + b.substring(0, Math.min(b.length(), 600));
+        });
+        info("  terralith: " + template + " trunk " + trunk.toShortString() + ", wood " + woodBefore + " -> " + woodAfter + ", leaves " + l0[0] + " (persistent " + l0[1] + ") -> " + l1[0] + " (persistent " + l1[1] + ") -> after decay " + l2[0]
+            + " (persistent " + l2[1] + ", natural " + l2[2] + "), leaves with no log within 3 (count:list) " + dump);
+        check("terralith " + template + ": leaves of the felled tree don't float", l2[1] <= l0[1] && floating(0) <= floatBefore, "persistent " + l0[1] + " -> " + l2[1] + ", with no log within 3: " + floatBefore + " -> " + dump.substring(0, dump.indexOf(':')));
+    }
+
+    private static int floating(int unused) {
+        return on(() -> {
+            int n = 0;
+            for (BlockPos q : BlockPos.betweenClosed(cx - 28, Y - 1, cz - 28, cx + 28, Y + 60, cz + 28)) {
+                if (!isLeaf(level.getBlockState(q))) continue;
+                boolean near = false;
+                for (BlockPos r : BlockPos.betweenClosed(q.offset(-3, -3, -3), q.offset(3, 3, 3))) if (level.getBlockState(r).is(BlockTags.LOGS)) near = true;
+                if (!near) n++;
+            }
+            return n;
+        });
+    }
+
+    /** Only when named, with Terralith ({@code --addon terralith}): stills of one worldgen tree before the chop, right after it and after a minute of leaf decay. */
+    static void terralithSheet() {
+        for (String tree : List.of("enchanted/enchanted_oak", "coastal/bending_acacia")) {
+            plot();
+            cmd("place feature terralith:" + tree + " " + at(0, 0, 0));
+            tick(40);
+            Predicate<BlockState> wood = st -> path(st).matches(".+_(log|wood|branch|stem)");
+            BlockPos base = on(() -> {
+                for (int y = 0; y < 6; y++) {
+                    BlockPos best = null;
+                    for (BlockPos q : BlockPos.betweenClosed(cx - 9, Y + y, cz - 9, cx + 9, Y + y, cz + 9)) {
+                        if (wood.test(level.getBlockState(q)) && (best == null || q.distSqr(p(0, y, 0)) < best.distSqr(p(0, y, 0)))) best = q.immutable();
+                    }
+                    if (best != null) return best;
+                }
+                return null;
+            });
+            if (base == null) continue;
+            String name = tree.substring(tree.indexOf('/') + 1);
+            cmd("time set 6000");
+            client(MpHost::hideHud);
+            String where = String.format(java.util.Locale.ROOT, "%.3f %.3f %.3f facing %.3f %.3f %.3f", cx + 0.5, Y + 8.0, cz + 0.5 - 16.0, base.getX() + 0.5, Y + 5.0, base.getZ() + 0.5);
+            cmd("tp " + who() + " " + where);
+            tick(20);
+            client(mc -> SelfTest.startCapture("terralith_" + name + "_1_before", 1));
+            tick(6);
+            hold("minecraft:netherite_axe");
+            destroy(base);
+            tick(2);
+            finish(300);
+            tick(30);
+            client(mc -> SelfTest.startCapture("terralith_" + name + "_2_after_fall", 1));
+            tick(6);
+            cmd("gamerule random_tick_speed 3000");
+            tick(300);
+            cmd("gamerule random_tick_speed 0");
+            tick(10);
+            client(mc -> SelfTest.startCapture("terralith_" + name + "_3_after_decay", 1));
+            tick(6);
+        }
+    }
+
+    /**
+     * Only when named, on a dedicated server with default world generation: natural trees in real terrain are chopped at the foot;
+     * afterwards every leaf near each one that no log reaches any more is counted as decaying (distance 7: vanilla drops it),
+     * stale (natural, distance under 7: it never decays) or persistent. {@code --var pv=} biome ids, '+' separated.
+     */
+    static void worldLeaves() {
+        String pv = System.getProperty("vanilla_timber.selftest.pv", "");
+        String[] biomes = pv.isEmpty() ? new String[] {"minecraft:forest", "minecraft:jungle", "minecraft:dark_forest", "minecraft:taiga"} : pv.split("\\+");
+        cmd("gamerule random_tick_speed 0");
+        cmd("gamerule doMobSpawning false");
+        cmd("gamerule spawn_mobs false");
+        int[] sum = new int[10];
+        for (String biome : biomes) {
+            List<String> said = cmd("execute positioned 0 64 0 run locate biome " + biome);
+            var m = java.util.regex.Pattern.compile("\\[(-?\\d+), ~?-?\\d*,? ?(-?\\d+)\\]").matcher(String.join(" ", said));
+            if (!m.find()) {
+                info("worldleaves: " + biome + " not found: " + said);
+                continue;
+            }
+            int bx = Integer.parseInt(m.group(1)), bz = Integer.parseInt(m.group(2));
+            cmd("forceload add " + (bx - 64) + " " + (bz - 64) + " " + (bx + 63) + " " + (bz + 63));
+            cmd("tp " + who() + " " + bx + " 200 " + bz);
+            tick(100);
+            List<BlockPos> bases = on(() -> trunkBases(bx, bz, 40));
+            info("worldleaves: " + biome + " at " + bx + "," + bz + ": " + bases.size() + " trunk bases");
+            int done = 0;
+            for (BlockPos base : bases) {
+                if (done >= 12) break;
+                if (!on(() -> level.getBlockState(base).is(BlockTags.LOGS))) continue;
+                done++;
+                cmd("tp " + who() + " " + (base.getX() + 2.5) + " " + base.getY() + " " + (base.getZ() + 0.5));
+                tick(5);
+                Map<Long, String> before = on(() -> looseLeaves(base));
+                Set<Long> leaves0 = on(() -> leafCells(base));
+                Set<Long> air0 = on(() -> midAir(base).keySet());
+                Map<Long, String> logs0at = on(() -> logCells(base));
+                int had0 = on(() -> leavesAround(base)), logs0 = on(() -> logsAround(base));
+                hold("minecraft:netherite_axe");
+                Fall was = Falls.lastFall;
+                destroy(base);
+                tick(2);
+                boolean fell = Falls.lastFall != was;
+                if (!fell) {
+                    sum[1]++;
+                    info("worldleaves: " + base.toShortString() + " not felled: " + io.github.profetgit.vanillatimber.server.TreeScan.why);
+                    continue;
+                }
+                finish(500);
+                tick(100);
+                Map<Long, String> after = on(() -> looseLeaves(base));
+                sum[0]++;
+                int d7 = 0, stale = 0, pers = 0, oldStale = 0;
+                StringBuilder where = new StringBuilder();
+                for (var e : after.entrySet()) {
+                    boolean had = before.containsKey(e.getKey());
+                    String v = e.getValue();
+                    if (had) {
+                        if (v.startsWith("S")) oldStale++;
+                        continue;
+                    }
+                    if (v.startsWith("D")) d7++;
+                    else if (v.startsWith("S")) stale++;
+                    else pers++;
+                    if (where.length() < 500) {
+                        BlockPos q = BlockPos.of(e.getKey()).subtract(base);
+                        where.append(' ').append(q.getX()).append(',').append(q.getY()).append(',').append(q.getZ()).append(' ').append(v).append(';');
+                    }
+                }
+                sum[2] += d7;
+                sum[3] += stale;
+                sum[4] += pers;
+                if (d7 > 0) sum[5]++;
+                if (stale + pers > 0) sum[6]++;
+                sum[7] += oldStale;
+                // leaves that were already decaying and hung on to the felled crown: still in the air after it is gone
+                Set<Long> gone = new HashSet<>(leaves0);
+                gone.removeAll(on(() -> leafCells(base)));
+                int hung = hungOn(gone, before, after);
+                sum[8] += hung;
+                Map<Long, String> air = on(() -> midAir(base));
+                air.keySet().removeAll(air0);
+                if (!air.isEmpty()) {
+                    sum[9] += air.size();
+                    StringBuilder b = new StringBuilder();
+                    for (var e : air.entrySet()) {
+                        BlockPos q = BlockPos.of(e.getKey()).subtract(base);
+                        if (b.length() < 600) b.append(' ').append(q.getX()).append(',').append(q.getY()).append(',').append(q.getZ()).append(' ').append(e.getValue()).append(';');
+                    }
+                    info("worldleaves: " + base.toShortString() + " in mid-air after the fall: " + air.size() + b);
+                    String why = on(() -> {
+                        Map<Long, String> now = logCells(base);
+                        StringBuilder w = new StringBuilder();
+                        for (long k : air.keySet()) {
+                            if (!now.containsKey(k)) continue;
+                            BlockPos q = BlockPos.of(k);
+                            StringBuilder touch = new StringBuilder();
+                            for (BlockPos n : BlockPos.betweenClosed(q.offset(-1, -1, -1), q.offset(1, 1, 1))) {
+                                if (n.equals(q) || !logs0at.containsKey(n.asLong())) continue;
+                                BlockPos rel = n.subtract(q);
+                                touch.append(' ').append(rel.getX()).append(rel.getY()).append(rel.getZ()).append(now.containsKey(n.asLong()) ? " kept" : " taken").append(',');
+                            }
+                            BlockPos rel = q.subtract(base);
+                            if (w.length() < 900) w.append(" log ").append(rel.getX()).append(',').append(rel.getY()).append(',').append(rel.getZ()).append(' ').append(logs0at.get(k)).append(" touched:").append(touch).append(';');
+                        }
+                        return w.toString();
+                    });
+                    info("worldleaves: " + base.toShortString() + " floating logs:" + why);
+                }
+                if (hung > 0) info("worldleaves: " + base.toShortString() + " hanging after the fall (already decaying, touched the felled crown): " + hung);
+                info("worldleaves: " + base.toShortString() + " " + path(on(() -> was == Falls.lastFall ? level.getBlockState(base) : level.getBlockState(base))) + " logs " + logs0 + " -> " + on(() -> logsAround(base)) + ", leaves " + had0 + " -> " + on(() -> leavesAround(base)));
+                if (d7 + stale + pers + oldStale > 0) info("worldleaves: " + base.toShortString() + " newly loose: decaying " + d7 + ", stuck stale " + stale + ", persistent " + pers + ", stuck before the chop " + oldStale + where);
+            }
+            cmd("forceload remove all");
+        }
+        String t = "felled " + sum[0] + ", refused " + sum[1] + "; leaves newly without a log: decaying " + sum[2] + " (on " + sum[5] + " trees), stuck stale " + sum[3] + ", persistent " + sum[4] + " (on " + sum[6] + " trees); already stuck before the chop " + sum[7] + "; already decaying and left hanging by the felled crown " + sum[8] + "; blocks newly in mid-air " + sum[9] + "; old switch " + System.getProperty("vanilla_timber.test.oldleaves");
+        info("worldleaves: " + t);
+        check("worldleaves: trees were felled", sum[0] > 0, t);
+        check("worldleaves: nothing is left hanging after a fall", sum[2] + sum[3] + sum[4] + sum[8] + sum[9] == 0, t);
+    }
+
+    /** Of the decaying leaves loose both before and after, those face-joined (through each other) to a leaf that went with the fall. */
+    private static int hungOn(Set<Long> gone, Map<Long, String> before, Map<Long, String> after) {
+        Set<Long> left = new HashSet<>();
+        for (var e : after.entrySet()) if (before.containsKey(e.getKey()) && e.getValue().startsWith("D")) left.add(e.getKey());
+        java.util.ArrayDeque<Long> queue = new java.util.ArrayDeque<>(gone);
+        int n = 0;
+        while (!queue.isEmpty()) {
+            BlockPos p = BlockPos.of(queue.poll());
+            for (Direction d : Direction.values()) {
+                long q = p.relative(d).asLong();
+                if (left.remove(q)) {
+                    n++;
+                    queue.add(q);
+                }
+            }
+        }
+        return n;
+    }
+
+    private static Set<Long> leafCells(BlockPos base) {
+        Set<Long> out = new HashSet<>();
+        for (BlockPos q : BlockPos.betweenClosed(base.offset(-14, -3, -14), base.offset(14, 45, 14))) if (isLeaf(level.getBlockState(q))) out.add(q.asLong());
+        return out;
+    }
+
+    private static Map<Long, String> logCells(BlockPos base) {
+        Map<Long, String> out = new HashMap<>();
+        for (BlockPos q : BlockPos.betweenClosed(base.offset(-14, -3, -14), base.offset(14, 45, 14))) {
+            BlockState s = level.getBlockState(q);
+            if (s.is(BlockTags.LOGS)) out.put(q.asLong(), path(s) + (s.hasProperty(net.minecraft.world.level.block.RotatedPillarBlock.AXIS) ? " " + s.getValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS) : ""));
+        }
+        return out;
+    }
+
+    /** Blocks within 14 of the trunk joined by no chain of touching (corners count) blocks to the ground or the edge of that box. */
+    private static Map<Long, String> midAir(BlockPos base) {
+        int r = 14, lo = -3, hi = 45;
+        Set<Long> held = new HashSet<>();
+        java.util.ArrayDeque<BlockPos> queue = new java.util.ArrayDeque<>();
+        Map<Long, BlockPos> all = new HashMap<>();
+        for (BlockPos q : BlockPos.betweenClosed(base.offset(-r, lo, -r), base.offset(r, hi, r))) {
+            if (level.getBlockState(q).isAir()) continue;
+            BlockPos at = q.immutable();
+            all.put(at.asLong(), at);
+            if (Math.abs(q.getX() - base.getX()) == r || Math.abs(q.getZ() - base.getZ()) == r || q.getY() == base.getY() + lo || q.getY() == base.getY() + hi) {
+                held.add(at.asLong());
+                queue.add(at);
+            }
+        }
+        while (!queue.isEmpty()) {
+            BlockPos at = queue.poll();
+            // corners count: a diagonal branch is how many trees are built
+            for (BlockPos near : BlockPos.betweenClosed(at.offset(-1, -1, -1), at.offset(1, 1, 1))) {
+                long n = near.asLong();
+                if (all.containsKey(n) && held.add(n)) queue.add(all.get(n));
+            }
+        }
+        Map<Long, String> out = new HashMap<>();
+        for (var e : all.entrySet()) if (!held.contains(e.getKey())) out.put(e.getKey(), path(level.getBlockState(e.getValue())));
+        return out;
+    }
+
+    private static int leavesAround(BlockPos base) {
+        int n = 0;
+        for (BlockPos q : BlockPos.betweenClosed(base.offset(-14, -3, -14), base.offset(14, 45, 14))) if (isLeaf(level.getBlockState(q))) n++;
+        return n;
+    }
+
+    private static int logsAround(BlockPos base) {
+        int n = 0;
+        for (BlockPos q : BlockPos.betweenClosed(base.offset(-14, -3, -14), base.offset(14, 45, 14))) if (level.getBlockState(q).is(BlockTags.LOGS)) n++;
+        return n;
+    }
+
+    /** Lowest logs of trunks standing on soil near x, z that have natural leaves above, at least 6 blocks apart, nearest first. */
+    private static List<BlockPos> trunkBases(int x, int z, int r) {
+        List<BlockPos> out = new ArrayList<>();
+        for (int dx = -r; dx <= r; dx++) {
+            for (int dz = -r; dz <= r; dz++) {
+                int top = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, x + dx, z + dz);
+                for (int y = top; y > top - 45; y--) {
+                    BlockPos q = new BlockPos(x + dx, y, z + dz);
+                    if (!level.getBlockState(q).is(BlockTags.LOGS)) continue;
+                    BlockState under = level.getBlockState(q.below());
+                    if (!under.is(BlockTags.DIRT)) continue;
+                    boolean crown = false;
+                    for (BlockPos c : BlockPos.betweenClosed(q.offset(-2, 2, -2), q.offset(2, 14, 2))) {
+                        if (natLeaf(level.getBlockState(c))) {
+                            crown = true;
+                            break;
+                        }
+                    }
+                    if (crown && out.stream().noneMatch(o -> Math.abs(o.getX() - q.getX()) + Math.abs(o.getZ() - q.getZ()) < 6)) out.add(q);
+                }
+            }
+        }
+        out.sort(java.util.Comparator.comparingInt(o -> Math.abs(o.getX() - x) + Math.abs(o.getZ() - z)));
+        return out;
+    }
+
+    /** Leaves within 14 of the trunk that no log reaches through 6 leaf steps: "D7 .." decaying, "S<d> .." stuck for good, "P .." persistent. */
+    private static Map<Long, String> looseLeaves(BlockPos base) {
+        int r = 14, pad = 8;
+        Set<Long> reached = new HashSet<>();
+        List<BlockPos> front = new ArrayList<>();
+        for (BlockPos q : BlockPos.betweenClosed(base.offset(-r - pad, -pad, -r - pad), base.offset(r + pad, 50, r + pad))) {
+            if (level.getBlockState(q).is(BlockTags.LOGS)) front.add(q.immutable());
+        }
+        for (int step = 0; step < 6; step++) {
+            List<BlockPos> next = new ArrayList<>();
+            for (BlockPos q : front) {
+                for (Direction d : Direction.values()) {
+                    BlockPos n = q.relative(d);
+                    if (isLeaf(level.getBlockState(n)) && reached.add(n.asLong())) next.add(n);
+                }
+            }
+            front = next;
+        }
+        Map<Long, String> out = new HashMap<>();
+        for (BlockPos q : BlockPos.betweenClosed(base.offset(-r, -3, -r), base.offset(r, 45, r))) {
+            BlockState s = level.getBlockState(q);
+            if (!isLeaf(s) || reached.contains(q.asLong())) continue;
+            int d = s.getValue(LeavesBlock.DISTANCE);
+            out.put(q.asLong(), (s.getValue(LeavesBlock.PERSISTENT) ? "P" : d >= 7 ? "D" : "S") + d + " " + path(s));
+        }
+        return out;
+    }
+
+    private static int[] leafCount() {
+        return on(() -> {
+            int[] n = new int[3];
+            for (BlockPos q : BlockPos.betweenClosed(cx - 28, Y - 1, cz - 28, cx + 28, Y + 60, cz + 28)) {
+                BlockState s = level.getBlockState(q);
+                if (!isLeaf(s)) continue;
+                n[0]++;
+                if (s.hasProperty(LeavesBlock.PERSISTENT) && s.getValue(LeavesBlock.PERSISTENT)) n[1]++;
+                else n[2]++;
+            }
+            return n;
+        });
+    }
+
+    private static int terraTree(String label, boolean stale) {
+        String name = label;
+        plot();
+        List<String> said = cmd("place feature terralith:" + name + " " + at(0, 0, 0));
+        tick(40);
+        Predicate<BlockState> wood = s -> path(s).matches(".+_(log|wood|branch|stem)") && !path(s).startsWith("mushroom_");
+        if (stale) staleLeaves(28);
+        int before = count(wood, 28);
+        int[] l0 = leafCount();
+        if (before < 3) {
+            info("  terralith: " + name + " not placed: " + said);
+            return 0;
+        }
+        BlockPos base = on(() -> {
+            for (int y = 0; y < 6; y++) {
+                BlockPos best = null;
+                for (BlockPos q : BlockPos.betweenClosed(cx - 9, Y + y, cz - 9, cx + 9, Y + y, cz + 9)) {
+                    if (wood.test(level.getBlockState(q)) && (best == null || q.distSqr(p(0, y, 0)) < best.distSqr(p(0, y, 0)))) best = q.immutable();
+                }
+                if (best != null) return best;
+            }
+            return null;
+        });
+        if (base == null) {
+            info("  terralith: " + name + " has no foot near the ground (" + before + " wood)");
+            return 0;
+        }
+        java.util.Map<Long, Integer> was = on(() -> {
+            java.util.Map<Long, Integer> m = new java.util.HashMap<>();
+            for (BlockPos q : BlockPos.betweenClosed(cx - 28, Y - 1, cz - 28, cx + 28, Y + 60, cz + 28)) {
+                BlockState st = level.getBlockState(q);
+                if (isLeaf(st)) m.put(q.asLong(), st.getValue(LeavesBlock.DISTANCE));
+            }
+            return m;
+        });
+        hold("minecraft:netherite_axe");
+        destroy(base);
+        tick(2);
+        boolean felled = count(wood, 28) < before / 2;
+        finish(300);
+        tick(5);
+        int[] l1 = leafCount();
+        if (l1[0] > 0) {
+            BlockPos foot = base;
+            String dump = on(() -> {
+                StringBuilder b = new StringBuilder();
+                int shown = 0;
+                for (BlockPos q : BlockPos.betweenClosed(cx - 28, Y - 1, cz - 28, cx + 28, Y + 60, cz + 28)) {
+                    BlockState s = level.getBlockState(q);
+                    if (!isLeaf(s) || shown++ >= 30) continue;
+                    b.append(' ').append(q.getX() - foot.getX()).append(',').append(q.getY() - foot.getY()).append(',').append(q.getZ() - foot.getZ()).append(" d").append(s.getValue(LeavesBlock.DISTANCE)).append(" (was ").append(was.get(q.asLong())).append(") p").append(s.getValue(LeavesBlock.PERSISTENT)).append(' ').append(path(s)).append(';');
+                }
+                return b.toString();
+            });
+            info("  terralith: " + name + " left after the fall (relative to the foot):" + dump);
+        }
+        cmd("gamerule random_tick_speed 3000");
+        int[] l2 = l1;
+        for (int i = 0; i < 40 && l2[0] > 0; i++) {
+            tick(10);
+            l2 = leafCount();
+        }
+        cmd("gamerule random_tick_speed 0");
+        String hist = on(() -> {
+            int[] d = new int[8];
+            int far = 0;
+            for (BlockPos q : BlockPos.betweenClosed(cx - 28, Y - 1, cz - 28, cx + 28, Y + 60, cz + 28)) {
+                BlockState s = level.getBlockState(q);
+                if (isLeaf(s) && s.hasProperty(LeavesBlock.DISTANCE)) d[s.getValue(LeavesBlock.DISTANCE)]++;
+            }
+            return java.util.Arrays.toString(d);
+        });
+        int stump = count(wood, 28);
+        if (stale) name = name + " (stale distances)";
+        info("  terralith: " + name + " wood " + before + " -> " + stump + ", leaves " + l0[0] + " (persistent " + l0[1] + ") -> " + l1[0] + " (persistent " + l1[1] + ") -> after decay " + l2[0]
+            + " (persistent " + l2[1] + ", natural " + l2[2] + "), distance histogram " + hist + ", felled " + felled + (felled ? "" : ", scan: " + io.github.profetgit.vanillatimber.server.TreeScan.why));
+        check("terralith " + name + ": no leaf floats after the tree is felled and the leaves decayed", l2[0] == 0, "leaves " + l0[0] + " (persistent " + l0[1] + ") -> " + l1[0] + " -> " + l2[0]
+            + " (persistent " + l2[1] + ", natural " + l2[2] + "), distances " + hist + ", felled " + felled);
+        return 1;
+    }
+
     private static int realTree(String mod, String command, int off, String name) {
         plot();
         List<String> said = cmd(command + at(off, 0, off));
@@ -3940,6 +4431,10 @@ final class Parity {
         await(chips);
         check("chopsheet " + n + ": chips of the cell " + (n == 0 ? "are the log's own" : "are stripped wood"), n == 0 ? !chips.join().contains("stripped") : chips.join().contains("stripped"), chips.join());
         check("chopsheet " + n + ": core quads of the cut cell " + (n == 0 ? "absent (whole)" : "narrower than a block"), n == 0 ? span < 0 : span > 0 && span < 0.999f, "span " + span);
+        CompletableFuture<java.util.List<String>> dump = new CompletableFuture<>();
+        client(mc -> dump.complete(io.github.profetgit.vanillatimber.client.ChopModels.dumpCell(mc.level, cell)));
+        await(dump);
+        for (String line : dump.join()) check("chopsheet " + n + " quad", true, line);
     }
 *///?}
 //? if !fabric && >=1.21.11 {
@@ -3988,6 +4483,10 @@ final class Parity {
                 //coreSpan(n);
 //? if !fabric && >=1.21.11
                 //coreSpanNeo(n);
+                if (n > 0) client(mc -> {
+                    io.github.profetgit.vanillatimber.client.ChoppedCells.drawn = 0;
+                    io.github.profetgit.vanillatimber.client.ChoppedCells.remesh(p(0, 1, 0));
+                });
                 for (String view : new String[] {"front", "angle"}) {
                     double ox = view.equals("front") ? 0 : 2.4, oz = view.equals("front") ? -3.4 : -2.4;
                     String where = String.format(java.util.Locale.ROOT, "%.3f %.3f %.3f facing %.3f %.3f %.3f", cx + 0.5 + ox, Y + 2.0, cz + 0.5 + oz, cx + 0.5, Y + 1.6, cz + 0.5);
@@ -3997,6 +4496,15 @@ final class Parity {
                     client(mc -> SelfTest.startCapture(shot, 1));
                     tick(6);
                 }
+                // the picture's proof: the world's own renderer (vanilla, Sodium, Embeddium...) asked for the cut cell's
+                // shape when it re-meshed it; Sodium 0.5 without Indium never did, and the log stayed whole (2026-12-05)
+                if (n > 0) {
+                    CompletableFuture<Integer> drawn = new CompletableFuture<>();
+                    client(mc -> drawn.complete(io.github.profetgit.vanillatimber.client.ChoppedCells.drawn));
+                    await(drawn);
+                    check("chopsheet " + n + ": the world renderer drew the cut cell", drawn.join() > 0, "drawn " + drawn.join());
+                }
+                if (n == 3) crackFootprint();
             }
         } finally {
             on(() -> {
@@ -4004,6 +4512,62 @@ final class Parity {
                 return null;
             });
             cfg("chops", 0);
+        }
+    }
+
+    /**
+     * The breaking crack sits on the thin core, not on the whole block around it: the same front view with the crack on
+     * and off; the columns that differ are the crack's footprint, at most the core (a quarter block here) plus a margin.
+     * On Forge 1.x and under Sodium on Fabric 1.20.1/1.21.1 the crack covered the full cube and hung in the air beside the
+     * core (2026-12-05). Frames chop_crack_on / chop_crack_off.
+     */
+    static void crackFootprint() {
+        // the chopsheet's front view: eye 1.62 above Y + 2.0, the cell's centre at Y + 1.5, 3.4 blocks away level
+        double dist = Math.hypot(3.4, 2.0 + 1.62 - 1.5);
+        String where = String.format(java.util.Locale.ROOT, "%.3f %.3f %.3f facing %.3f %.3f %.3f", cx + 0.5, Y + 2.0, cz + 0.5 - 3.4, cx + 0.5, Y + 1.6, cz + 0.5);
+        cmd("tp " + who() + " " + where);
+        Chops.holdResend = true;
+        tick(12);
+        client(mc -> SelfTest.startCapture("chop_crack_on", 1));
+        tick(6);
+        on(() -> {
+            Chops.hideCrack(level, p(0, 1, 0));
+            return null;
+        });
+        tick(6);
+        client(mc -> SelfTest.startCapture("chop_crack_off", 1));
+        tick(6);
+        Chops.holdResend = false;
+        java.nio.file.Path a = SelfTest.framePath("chop_crack_on", 0), b = SelfTest.framePath("chop_crack_off", 0);
+        for (int i = 0; i < 100 && !(java.nio.file.Files.exists(b) && java.nio.file.Files.exists(a)); i++) tick(2);
+        tick(4);
+        CompletableFuture<Integer> fov = new CompletableFuture<>();
+        client(mc -> fov.complete(mc.options.fov().get()));
+        await(fov);
+        try {
+            java.awt.image.BufferedImage on = javax.imageio.ImageIO.read(a.toFile()), off = javax.imageio.ImageIO.read(b.toFile());
+            int w = on.getWidth(), h = on.getHeight(), lo = w, hi = -1;
+            double blockPx = h / 2.0 / Math.tan(Math.toRadians(fov.join() / 2.0)) / (dist - 0.375);
+            // only the cut cell's band (the view looks at its middle) and 1.5 blocks either side: leaves and clouds elsewhere move
+            int y0 = (int) Math.max(0, h / 2.0 - 0.3 * blockPx), y1 = (int) Math.min(h, h / 2.0 + 0.5 * blockPx);
+            int x0 = (int) Math.max(0, w / 2.0 - 1.5 * blockPx), x1 = (int) Math.min(w, w / 2.0 + 1.5 * blockPx);
+            for (int x = x0; x < x1; x++) {
+                int hits = 0;
+                for (int y = y0; y < y1; y++) {
+                    int p = on.getRGB(x, y), q = off.getRGB(x, y);
+                    int d = Math.abs((p >> 16 & 255) - (q >> 16 & 255)) + Math.abs((p >> 8 & 255) - (q >> 8 & 255)) + Math.abs((p & 255) - (q & 255));
+                    if (d > 60) hits++;
+                }
+                if (hits >= Math.max(3, (y1 - y0) / 10)) {
+                    lo = Math.min(lo, x);
+                    hi = Math.max(hi, x);
+                }
+            }
+            double width = hi < lo ? 0 : (hi - lo + 1) / blockPx;
+            check("chopsheet 3: the crack covers only the core", hi >= lo && width <= 0.5,
+                String.format(java.util.Locale.ROOT, "crack %.2f blocks wide (core 0.25), columns %d-%d, %.0f px per block", width, lo, hi, blockPx));
+        } catch (java.io.IOException e) {
+            check("chopsheet 3: the crack covers only the core", false, "frames unreadable: " + e);
         }
     }
 

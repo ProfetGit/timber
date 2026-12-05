@@ -1,0 +1,45 @@
+{
+  "name": "Timber",
+  "repo": "timber",
+  "promo_page": "timber_mod",
+  "bisect": "Pp2BN",
+  "theme": {
+    "ink": "#1B1530", "panel": "#4B98D8", "panel_hi": "#7CBBEA", "panel_lo": "#3B7CBE",
+    "headline": ["#F2FFC0", "#C3EA6C", "#C3EA6C", "#C3EA6C", "#8ED14E", "#8ED14E", "#8ED14E", "#5BB23E", "#5BB23E", "#5BB23E"]
+  },
+  "tags": {
+    "rows": [["FABRIC", "QUILT", "FORGE", "NEOFORGE"], ["1.20.1", "1.21.1", "1.21.11", "26.1.2", "26.2", "26.3"]],
+    "alt": "Fabric, Quilt, Forge and NeoForge. Minecraft 1.20.1, 1.21.1, 1.21.11, 26.1.2, 26.2 and 26.3."
+  },
+  "clips": [
+    {"id": "hero", "take": "media/Showcase/out/tp_hero/tp_hero.mp4", "start": 0.75, "end": 4.15, "crop": [1706, 960, 60, 0],
+     "title": "CHOP A LOG WITH AN AXE", "sub": "SNEAK TO BREAK JUST ONE",
+     "alt": "Chop a log with an axe and the whole tree falls. Sneak to break just one."},
+    {"id": "giant", "take": "media/Showcase/out/tp_giant/tp_giant.mp4", "start": 1.1, "end": 4.2, "crop": [1706, 960, 40, 60],
+     "title": "GIANTS TOO", "sub": "BIGGER TREES FALL SLOWER", "alt": "Giants too: bigger trees fall slower."},
+    {"id": "chop", "take": "media/Showcase/out/tp_chop/tp_chop.mp4", "start": 0.9, "end": 5.8, "crop": [1600, 901, 240, 150],
+     "title": "CHOP MODE", "sub": "OPTIONAL: SEVERAL CHOPS PER TREE", "alt": "Chop mode, optional: several chops per tree."},
+    {"id": "house", "take": "media/Showcase/out/tp_house/tp_house.mp4", "start": 0.45, "end": 5.6, "crop": [1420, 800, 420, 200],
+     "title": "BUILDS ARE SAFE", "sub": "PLACED LOGS STAY PUT", "alt": "Builds are safe: placed logs stay put."}
+  ],
+  "strips": {
+    "also": {"cols": [["ANY TREE, MODDED ONES TOO"], ["BONKS MOBS, NEVER PLAYERS"]],
+             "alt": "Any tree, modded ones too. Bonks mobs, never players."},
+    "facts": {"cols": [["NO CLIENT MOD", "EVERYONE SEES IT"], ["RESPECTS CLAIMS", "LAND STAYS SAFE"], ["CRASH SAFE", "LOOT IS NOT LOST"]],
+              "alt": "No client mod needed, everyone sees it. Respects land claims. Crash safe: loot is not lost."}
+  },
+  "settings": {
+    "shot": "settings-screen.png", "crop": [80, 70, 1840, 1007],
+    "title": "AND MORE TO SWITCH ON", "sub": "POOF FALL, FALLEN TRUNKS, REPLANTING. EACH WITH A PREVIEW.",
+    "alt": "The settings screen, with more to switch on: poof fall, fallen trunks, replanting. Each with a preview."
+  },
+  "install": [
+    "**Install:** put the jar in the **mods** folder. Fabric and Quilt also need [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api).",
+    "Don't run it with FallingTree or HT's TreeChop.",
+    "[Full guide]({github}/docs/guide.md) · [Enchanted Timber add-on](https://www.curseforge.com/minecraft/mc-mods/enchanted-timber)"
+  ],
+  "license": "Free on any server. Modpacks: credit Profet and link here. No re-uploading or selling.",
+  "layout": ["tags", "clip:hero", "title:Features", "clip:giant", "clip:chop", "clip:house", "strip:also",
+             "title:Server friendly", "strip:facts", "title:Settings", "settings", "install", "title:More from Profet", "promo",
+             "title:Support", "support", "title:License", "license", "divider"]
+}

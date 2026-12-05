@@ -345,6 +345,7 @@ public final class Fall {
      * left would float: a shape update on each cleared cell, then whatever next to it cannot survive pops, a few rounds for chains.
      */
     private void sweep() {
+        if (TreeScan.OLD.equals("pre238")) return;
         java.util.Set<Long> own = new java.util.HashSet<>();
         java.util.List<BlockPos> open = new java.util.ArrayList<>();
         for (Tree.Part p : tree.parts()) {
@@ -378,6 +379,7 @@ public final class Fall {
      * work the distance out again.
      */
     private void wake() {
+        if (TreeScan.OLD.equals("pre238")) return;
         BlockPos.MutableBlockPos q = new BlockPos.MutableBlockPos();
         for (Tree.Part p : tree.parts()) {
             for (net.minecraft.core.Direction d : net.minecraft.core.Direction.values()) {

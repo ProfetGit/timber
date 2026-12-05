@@ -522,6 +522,7 @@ public final class ChopModels {
                 super.emitQuads(emitter, level, pos, state, random, cullTest);
                 return;
             }
+            ChoppedCells.drew();
             for (Cell c : cell(level, pos, state, box)) emit(emitter, c);
         }
 
@@ -699,6 +700,7 @@ public final class ChopModels {
                 super.collectParts(level, pos, state, random, parts);
                 return;
             }
+            ChoppedCells.drew();
             parts.addAll(parts(level, pos, state, box));
         }
 
@@ -879,6 +881,7 @@ public final class ChopModels {
             data = wrapped.getModelData(level, pos, state, data);
             int box = ChoppedCells.box(pos);
             if (box == Cut.WHOLE || isEmpty(level)) return data;
+            ChoppedCells.drew();
             BlockState strip = stripped(state);
             ModelData.Builder out = data.derive().with(CELLS, cell(level, pos, state, box));
             if (strip != null) out.with(STRIPPED, strip);
@@ -978,6 +981,7 @@ import net.fabricmc.fabric.api.renderer.v1.render.RenderContext;
 import net.fabricmc.fabric.api.util.TriState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -1342,6 +1346,96 @@ public final class ChopModels {
         return span;
     }
 
+    /^* Self-test: a quad of a cut cell: face, cull side, sprite, position box and where its texture coordinates sit inside that sprite (0..1 = on the tile). ^/
+    private static String describe(BakedQuad q, @Nullable Direction cull, boolean core) {
+        TextureAtlasSprite sp = q.getSprite();
+        float pu0 = 9, pu1 = -9, pv0 = 9, pv1 = -9;
+        float[] lo = {9, 9, 9}, hi = {-9, -9, -9};
+        for (int i = 0; i < 4; i++) {
+            float su = (u(q, i) - sp.getU0()) / (sp.getU1() - sp.getU0()), sv = (v(q, i) - sp.getV0()) / (sp.getV1() - sp.getV0());
+            pu0 = Math.min(pu0, su);
+            pu1 = Math.max(pu1, su);
+            pv0 = Math.min(pv0, sv);
+            pv1 = Math.max(pv1, sv);
+            for (int a = 0; a < 3; a++) {
+                lo[a] = Math.min(lo[a], pos(q, i, a));
+                hi[a] = Math.max(hi[a], pos(q, i, a));
+            }
+        }
+        return String.format(java.util.Locale.ROOT, "%s %s cull=%s %s pos[%.2f-%.2f,%.2f-%.2f,%.2f-%.2f] uv[%.2f-%.2f,%.2f-%.2f]",
+            core ? "core" : "close", q.getDirection(), cull, sp.contents().name().getPath(), lo[0], hi[0], lo[1], hi[1], lo[2], hi[2], pu0, pu1, pv0, pv1);
+    }
+
+    /^* The breaking crack's model at a cut cell: only the core's faces, by cull side; null when the cell is whole. ^/
+    public static @Nullable BakedModel crackModel(BlockAndTintGetter level, BakedModel model, BlockState state, BlockPos pos) {
+        int box = ChoppedCells.box(pos);
+        if (box == Cut.WHOLE || !(model instanceof Chopped)) return null;
+        if ("false".equals(System.getProperty("vanilla_timber.crackfix"))) return null; // test switch: films the old crack
+        Map<Direction, List<BakedQuad>> sides = new java.util.HashMap<>();
+        List<BakedQuad> free = new ArrayList<>();
+        for (Cell c : cell(level, pos, state, box)) {
+            if (!c.core()) continue;
+            if (c.cull() == null) free.add(c.quad());
+            else sides.computeIfAbsent(c.cull(), k -> new ArrayList<>()).add(c.quad());
+        }
+        return new ForwardingBakedModel() {
+            {
+                this.wrapped = model;
+            }
+
+            @Override
+            public boolean isVanillaAdapter() {
+                return true;
+            }
+
+            @Override
+            public List<BakedQuad> getQuads(@Nullable BlockState s, @Nullable Direction side, RandomSource random) {
+                return side == null ? free : sides.getOrDefault(side, List.of());
+            }
+        };
+    }
+
+    /^* Self-test: every quad a cut cell hands out. ^/
+    public static List<String> dumpCell(BlockAndTintGetter level, BlockPos pos) {
+        List<String> out = new ArrayList<>();
+        int box = ChoppedCells.box(pos);
+        if (box == Cut.WHOLE) return out;
+        for (Cell c : cell(level, pos, level.getBlockState(pos), box)) out.add(describe(c.quad(), c.cull(), c.core()));
+        return out;
+    }
+
+    /^* One of a cut cell's quads as Sodium 0.5 writes it: the quad, its cull side (null: never culled), its layer, and per-vertex ABGR colour, shade and light. ^/
+    public interface SodiumSink {
+        void quad(BakedQuad quad, @Nullable Direction cull, RenderType layer, int[] abgr, float[] shade, int[] light);
+    }
+
+    /^*
+     * Sodium 0.5 without Indium reads only {@code getQuads}, which has no position, so {@link Chopped#emitBlockQuads}
+     * never runs and the cut log stays whole (CurseForge report 2026-12-05). Its block renderer asks this instead
+     * ({@code mixin/compat/SodiumChopMixin}): false for a whole cell; else the cell's quads go to {@code sink}, lit as
+     * {@link #emit} lights them (the hollow's light without AO, else the light beyond the face).
+     ^/
+    public static boolean sodiumCell(BakedModel model, BlockAndTintGetter level, BlockPos pos, BlockState state, SodiumSink sink) {
+        if (!(model instanceof Chopped)) return false;
+        int box = ChoppedCells.box(pos);
+        if (box == Cut.WHOLE) return false;
+        ChoppedCells.drew();
+        RenderType own = ItemBlockRenderTypes.getChunkRenderType(state);
+        int[] abgr = new int[4], light = new int[4];
+        float[] shade = new float[4];
+        for (Cell c : cell(level, pos, state, box)) {
+            BakedQuad q = c.quad();
+            RenderType layer = c.blend() == null || c.blend().blockRenderLayer == null ? own : c.blend().blockRenderLayer;
+            int col = c.color() == -1 ? -1 : 0xFF000000 | (c.color() & 0xFF) << 16 | (c.color() & 0xFF00) | (c.color() >> 16 & 0xFF);
+            int lm = c.light() >= 0 ? c.light() : net.minecraft.client.renderer.LevelRenderer.getLightColor(level, pos.relative(c.cull() != null ? c.cull() : q.getDirection()));
+            java.util.Arrays.fill(abgr, col);
+            java.util.Arrays.fill(shade, level.getShade(q.getDirection(), q.isShade()));
+            java.util.Arrays.fill(light, lm);
+            sink.quad(q, c.cull(), layer, abgr, shade, light);
+        }
+        return true;
+    }
+
     /^* The log's model, which at a chopped cell draws the core. ^/
     private static final class Chopped extends ForwardingBakedModel {
         Chopped(BakedModel wrapped) {
@@ -1363,6 +1457,7 @@ public final class ChopModels {
                 return;
             }
             boolean crack = CRACK.get();
+            if (!crack) ChoppedCells.drew();
             QuadEmitter emitter = context.getEmitter();
             for (Cell c : cell(level, pos, state, box)) if (!crack || c.core()) emit(emitter, c);
         }
@@ -1628,6 +1723,38 @@ public final class ChopModels {
     /^* One quad of a cut cell: the direction it is culled by (null: never), the layers it draws in, whether it is the box's own face. ^/
     private record Cell(BakedQuad quad, @Nullable Direction cull, ChunkRenderTypeSet types, boolean core) {}
 
+    /^* Self-test: a quad of a cut cell: face, cull side, sprite, position box and where its texture coordinates sit inside that sprite (0..1 = on the tile). ^/
+    private static String describe(BakedQuad q, @Nullable Direction cull, boolean core) {
+        TextureAtlasSprite sp = q.getSprite();
+        float pu0 = 9, pu1 = -9, pv0 = 9, pv1 = -9;
+        float[] lo = {9, 9, 9}, hi = {-9, -9, -9};
+        for (int i = 0; i < 4; i++) {
+            float su = (u(q, i) - sp.getU0()) / (sp.getU1() - sp.getU0()), sv = (v(q, i) - sp.getV0()) / (sp.getV1() - sp.getV0());
+            pu0 = Math.min(pu0, su);
+            pu1 = Math.max(pu1, su);
+            pv0 = Math.min(pv0, sv);
+            pv1 = Math.max(pv1, sv);
+            for (int a = 0; a < 3; a++) {
+                lo[a] = Math.min(lo[a], pos(q, i, a));
+                hi[a] = Math.max(hi[a], pos(q, i, a));
+            }
+        }
+        return String.format(java.util.Locale.ROOT, "%s %s cull=%s %s pos[%.2f-%.2f,%.2f-%.2f,%.2f-%.2f] uv[%.2f-%.2f,%.2f-%.2f]",
+            core ? "core" : "close", q.getDirection(), cull, sp.contents().name().getPath(), lo[0], hi[0], lo[1], hi[1], lo[2], hi[2], pu0, pu1, pv0, pv1);
+    }
+
+    /^* Self-test: every quad a cut cell hands out. ^/
+    public static List<String> dumpCell(BlockAndTintGetter level, BlockPos pos) {
+        List<String> out = new ArrayList<>();
+        int box = ChoppedCells.box(pos);
+        if (box == Cut.WHOLE) return out;
+        BlockState state = level.getBlockState(pos);
+        BakedModel m = model(state);
+        for (Cell c : cell(level, pos, state, box, m.getRenderTypes(state, RandomSource.create(42L), ModelData.EMPTY)).all())
+            out.add(describe(c.quad(), c.cull(), c.core()) + " layers=" + c.types());
+        return out;
+    }
+
     private record Cells(List<Cell> all, ChunkRenderTypeSet types) {
         List<BakedQuad> quads(@Nullable Direction side, @Nullable RenderType layer) {
             List<BakedQuad> out = new ArrayList<>();
@@ -1766,6 +1893,7 @@ public final class ChopModels {
             data = super.getModelData(level, pos, state, data);
             int box = ChoppedCells.box(pos);
             if (box == Cut.WHOLE) return data;
+            ChoppedCells.drew();
             ChunkRenderTypeSet own = super.getRenderTypes(state, RandomSource.create(42L), data);
             ModelData.Builder out = data.derive().with(CELLS, cell(level, pos, state, box, own));
             BlockState strip = stripped(state);

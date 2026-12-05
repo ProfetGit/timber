@@ -1,0 +1,519 @@
+diff --git a/build.fabric.gradle.kts b/build.fabric.gradle.kts
+index bb6d155..fb72910 100644
+--- a/build.fabric.gradle.kts
++++ b/build.fabric.gradle.kts
+@@ -85,3 +85,6 @@ if (mc == "26.1.2") {
+ 
+ // The shared Profet settings screen, nested in the jar (tools/ProfetSettings/STATUS.md)
+ apply(from = rootProject.file("../../tools/ProfetSettings/mod/consumer.gradle.kts"))
++
++// The shared BlockLook library draws the falling blocks (26.x Fabric only until the jarjar metadata merge; tools/BlockLook/CLAUDE.md)
++apply(from = rootProject.file("../../tools/BlockLook/mod/consumer.gradle.kts"))
+diff --git a/dev/modtest.json b/dev/modtest.json
+index 19da14d..8cb9a84 100644
+--- a/dev/modtest.json
++++ b/dev/modtest.json
+@@ -9,7 +9,8 @@
+     "vanilla_timber.selftest.timing": "{timing}",
+     "modtest.tickrate": "{tickrate}",
+     "vanilla_timber.selftest.frames": "{frames}",
+-    "vanilla_timber.selftest.pv": "{pv}"
++    "vanilla_timber.selftest.pv": "{pv}",
++    "vanilla_timber.blocklook": "{look}"
+   },
+   "defaults": {
+     "mode": "full",
+@@ -18,16 +19,17 @@
+     "timing": "1",
+     "tickrate": "",
+     "frames": "1",
+-    "pv": ""
++    "pv": "",
++    "look": "true"
+   },
+   "fabric_api": true,
+   "width": 1280,
+   "height": 720,
+   "timeout": 900,
+   "options": {
+-    "fps": 60,
+     "volume": 0.0,
+-    "render_distance": 6
++    "render_distance": 6,
++    "fps": 60
+   },
+   "tiers": {
+     "quick": {
+diff --git a/gradle.properties b/gradle.properties
+index a5d3ced..7e1b4c4 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -5,7 +5,7 @@ org.gradle.configuration-cache=false
+ 
+ mod.id=vanilla_timber
+ mod.name=Profet's Timber
+-mod.version=2.4.0
++mod.version=2.4.17
+ mod.group=io.github.profetgit
+ mod.author=Profet
+ mod.description=Chop one log and the whole tree comes down, cartoon style: any tree, any server, every version modpacks use.
+diff --git a/src/main/java/io/github/profetgit/vanillatimber/client/MeshFall.java b/src/main/java/io/github/profetgit/vanillatimber/client/MeshFall.java
+index 206cc88..7d30f9f 100644
+--- a/src/main/java/io/github/profetgit/vanillatimber/client/MeshFall.java
++++ b/src/main/java/io/github/profetgit/vanillatimber/client/MeshFall.java
+@@ -91,6 +91,29 @@ final class MeshFall {
+     /** Whether the lying tree's light has been baked ({@link #bakeLie}), and this frame's share of it. */
+     private boolean lieBaked;
+     float lieW;
++    /** BlockLook draws the blocks ({@link Looks}): each block's cell, the real state held at the payload (null: not held). */
++    final boolean look;
++    /** VertexDump: the mesh draws every block into the recorder this call, BlockLook-drawn ones too. */
++    boolean dumping;
++    private final BlockPos[] home;
++    private final BlockState[] held;
++    private final boolean[] released;
++    /** This frame: drawn by BlockLook (or resting as the real block), so the mesh leaves its quads out. */
++    final boolean[] looked;
++    /** The whole tree for BlockLook (one piece), captured with the holds. */
++    private Object lookGroup;
++    /** Per block: it has left the BlockLook piece; and the drawing time the crown went (NaN while it stands). */
++    private boolean[] gone;
++    private double crownGone = Double.NaN;
++    /** Ticks the bare tree takes to fade from the crown's shade into the daylight (as the old mesh's self-shade fade). */
++    private static final double DAYLIGHT_FADE = 4;
++    /** Test switch: the baked mesh casts the shader pack's shadow, BlockLook draws what the camera sees. */
++    static final boolean MESH_SHADOW = Boolean.getBoolean("vanilla_timber.debug.meshshadow");
++    /** Test switch: the baked mesh is what the camera sees, BlockLook copies cast the shader pack's shadow. */
++    static final boolean MESH_MAIN = Boolean.getBoolean("vanilla_timber.debug.meshmain");
++    /** The tree-frame block turn (Ry by the bin) and the turned unit cube's centre, for each block's own pose. */
++    private final Quaternionf turn = new Quaternionf();
++    private final Vector3f turnedCentre = new Vector3f();
+     /** The pitch of the last drawn frame and its drawing time (tests). */
+     volatile double drawnPitch = Double.NaN, drawnTau = Double.NaN;
+ 
+@@ -113,6 +136,11 @@ final class MeshFall {
+         light = new int[blocks];
+         leaf = new boolean[blocks];
+         states = new BlockState[blocks];
++        look = Looks.on();
++        home = look ? new BlockPos[blocks] : null;
++        held = look ? new BlockState[blocks] : null;
++        released = look ? new boolean[blocks] : null;
++        looked = new boolean[blocks];
+         int lo = 0, hi = 0;
+         for (int i = 0; i < blocks; i++) {
+             int wy = (msg.origin().getY() + msg.cells()[i * 4 + 1]) * 1000 - msg.py();
+@@ -137,6 +165,7 @@ final class MeshFall {
+             }
+         }
+         bake(level);
++        if (look) holdCells(level);
+         float far = 0;
+         for (int i = 0; i < blocks; i++) far = Math.max(far, cx[i] * cx[i] + cy[i] * cy[i] + cz[i] * cz[i]);
+         reach = (float) Math.sqrt(far) + 1;
+@@ -175,7 +204,7 @@ final class MeshFall {
+     void frame(ClientLevel level, double t, double dt) {
+         double arrived = t - Math.max(0, Math.min(1, dt)) / 2;
+         if (Double.isNaN(start)) start = arrived + LAG - msg.e();
+-        if (probe != null && level.getBlockState(probe) != probeState) {
++        if (probe != null && (level.getBlockState(probe) != probeState || look && Looks.waiting(probe))) {
+             double s = arrived + LAG - 1;
+             shift = s - start;
+             start = s;
+@@ -187,6 +216,8 @@ final class MeshFall {
+         int bin = msg.bin();
+         Quaternionf right = new Quaternionf(0, (float) Layout.qs(bin), 0, (float) Layout.qc(bin));
+         Vector3f q = new Vector3f(), c = right.transform(new Vector3f(0.5f, 0.5f, 0.5f));
++        turn.set(right);
++        turnedCentre.set(c);
+         Map<Long, Group> byKey = new HashMap<>();
+         BlockPos.MutableBlockPos cell = new BlockPos.MutableBlockPos();
+         BlockPos o = msg.origin();
+@@ -533,6 +564,112 @@ final class MeshFall {
+         }
+     }
+ 
++    /**
++     * BlockLook: the client keeps every tree block it still shows (the server's air waits), so a resting block is the real
++     * block; each is released the first frame its copy leaves the cell. The kept parts of {@code land_blocks} stay on the mesh.
++     */
++    private void holdCells(ClientLevel level) {
++        int[] cells = msg.cells();
++        BlockPos o = msg.origin();
++        for (int i = 0; i < blocks; i++) {
++            home[i] = o.offset(cells[i * 4], cells[i * 4 + 1], cells[i * 4 + 2]);
++        }
++        lookGroup = Looks.group(java.util.Arrays.asList(home));
++        gone = new boolean[blocks];
++        for (int i = 0; i < blocks; i++) {
++            if (landRing[i] >= 0) continue;
++            BlockState real = level.getBlockState(home[i]);
++            if (real != states[i]) continue;
++            held[i] = real;
++            Looks.hold(home[i]);
++            if (Looks.REST_COPY) Looks.ghost(home[i]);
++        }
++    }
++
++    private void leave(int i) {
++        if (gone[i]) return;
++        gone[i] = true;
++        Looks.leave(lookGroup, home[i]);
++    }
++
++    /** Lets go of every cell still held (the fall ended or was dropped). */
++    void releaseAll() {
++        if (!look) return;
++        for (int i = 0; i < blocks; i++) {
++            if (held[i] == null || released[i]) continue;
++            released[i] = true;
++            Looks.release(home[i]);
++        }
++    }
++
++    /**
++     * Each block through BlockLook at this frame's pose: ring matrix x T(centre) S(pop) T(-centre) Ry(bin), the unit cube's
++     * lower corner in camera-relative space. Draws nothing while it rests on its real block; releases the hold the first frame
++     * it moves (largest corner distance from home, as Veinminer's Stand). Marks {@link #looked} for the mesh.
++     */
++    private void lookBlocks(RenderPass pass, DrawnPose s, double tau, Vec3 cam, float inflate) {
++        if (pass.shadow && MESH_SHADOW) {
++            java.util.Arrays.fill(looked, false);
++            return;
++        }
++        ClientLevel level = net.minecraft.client.Minecraft.getInstance().level;
++        int rings = kt - kn + 1;
++        Matrix4f[] mats = new Matrix4f[rings * 2];
++        float turned = (float) Math.abs(drawnPitch);
++        Matrix4f bm = new Matrix4f();
++        Vector3f v = new Vector3f();
++        float[] pp = new float[2];
++        if (!s.leaves && Double.isNaN(crownGone)) crownGone = tau;
++        Looks.follow(lookGroup, Double.isNaN(crownGone) ? 0f : (float) Math.min(1, Math.max(0, (tau - crownGone) / DAYLIGHT_FADE)));
++        for (int i = 0; i < blocks; i++) {
++            looked[i] = false;
++            if (landRing[i] >= 0 || level == null) continue;
++            looked[i] = true;
++            if (leaf[i] && !s.leaves) {
++                leave(i);
++                continue;
++            }
++            float ex = inflate, ey = inflate;
++            if (!leaf[i]) {
++                float[] p = s.pop(ring[i], pp);
++                if (p != null) {
++                    if (p[0] == 0 && p[1] == 0) {
++                        leave(i);
++                        continue;
++                    }
++                    ex = p[0] * (1 + inflate) - 1;
++                    ey = p[1] * (1 + inflate) - 1;
++                }
++            }
++            int gi = (ring[i] - kn) * 2 + (leaf[i] ? 1 : 0);
++            if (mats[gi] == null) mats[gi] = pose(new Matrix4f(), ring[i], leaf[i], s, cam.x, cam.y, cam.z);
++            bm.set(mats[gi]).translate(cx[i], cy[i], cz[i]).scale(1 + ex, 1 + ey, 1 + ex)
++                .translate(-turnedCentre.x, -turnedCentre.y, -turnedCentre.z).rotate(turn);
++            BlockPos h = home[i];
++            float moved = 0;
++            for (int k = 0; k < 8; k++) {
++                int ox = k & 1, oy = k >> 1 & 1, oz = k >> 2 & 1;
++                bm.transformPosition(ox, oy, oz, v);
++                double dx = v.x - (h.getX() + ox - cam.x), dy = v.y - (h.getY() + oy - cam.y), dz = v.z - (h.getZ() + oz - cam.z);
++                moved = Math.max(moved, (float) Math.sqrt(dx * dx + dy * dy + dz * dz));
++            }
++            if (held[i] != null && !released[i]) {
++                if (moved < 1e-3f && level.getBlockState(h) == held[i]) {
++                    if (Looks.REST_COPY && !Looks.draw(pass, states[i], h, bm, 0f, 0f, lookGroup)) looked[i] = false;
++                    continue;
++                }
++                released[i] = true;
++                Looks.release(h);
++                if (Looks.REST_COPY) Looks.unghost(h);
++            }
++            if (MESH_MAIN && !pass.shadow) {
++                looked[i] = false;
++                continue;
++            }
++            if (!Looks.draw(pass, states[i], h, bm, moved, turned, lookGroup)) looked[i] = false;
++        }
++    }
++
+     /** Light every second client tick: each block's current centre, eased toward it (HavingABlast debris light). */
+     void tick(ClientLevel level, long ticks) {
+         // the frame-1 cell was changed some other way: keep the payload's clock
+@@ -540,6 +677,7 @@ final class MeshFall {
+         double t = tau(ticks);
+         if (t >= tl.end - 1) {
+             poofOnce(level);
++            releaseAll();
+             dead = true;
+             return;
+         }
+@@ -567,6 +705,7 @@ final class MeshFall {
+         double tau = tau(t);
+         if (tau >= tl.end - 1) {
+             poofOnce(net.minecraft.client.Minecraft.getInstance().level);
++            releaseAll();
+             dead = true;
+             return;
+         }
+@@ -593,11 +732,14 @@ final class MeshFall {
+                 lieShade[d.ordinal()] = Shading.factor(to.getStepX(), to.getStepY(), to.getStepZ(), shades);
+             }
+         }
++        if (look) lookBlocks(pass, s, tau, cam, inflate);
++        boolean dump = VertexDump.frame(tau, pass.shadow);
+         // a ring that turns in place (the stump end) keeps none of its rest AO and light once it has turned 30 degrees
+         float turned = (float) Math.max(0, 1 - Math.abs(drawnPitch) / 30);
+         Matrix4f m = new Matrix4f();
+         Vector3f tmp = new Vector3f();
+         for (Group g : groups) {
++            if (look && g.allLooked()) continue;
+             float ex = inflate, ey = inflate;
+             if (g.landRing >= 0) {
+                 if (tau >= tl.landTau(g.landRing)) continue;
+@@ -623,6 +765,39 @@ final class MeshFall {
+             if (g.to != null && lieW > 0) m.invert(g.inv);
+             pass.submit(m, g.layer, g);
+         }
++        if (dump) dumpMesh(pass, s, inflate, turned);
++    }
++
++    /** VertexDump: every group as 2.4.0 drew it (looked blocks included), into the recorder, posed like {@link RenderPass#submit}. */
++    private void dumpMesh(RenderPass pass, DrawnPose s, float inflate, float turned) {
++        Vec3 cam = pass.cam;
++        Matrix4f m = new Matrix4f();
++        Vector3f tmp = new Vector3f();
++        VertexConsumer rec = VertexDump.recorder();
++        dumping = true;
++        try {
++            for (Group g : groups) {
++                float ex = inflate, ey = inflate;
++                if (g.landRing >= 0) continue;
++                if (g.leaf) {
++                    if (!s.leaves) continue;
++                } else {
++                    float[] p = s.pop(g.k, pop);
++                    if (p != null) {
++                        if (p[0] == 0 && p[1] == 0) continue;
++                        ex = p[0] * (1 + inflate) - 1;
++                        ey = p[1] * (1 + inflate) - 1;
++                    }
++                }
++                g.ex = ex;
++                g.ey = ey;
++                pose(m, g.k, g.leaf, s, cam.x, cam.y, cam.z);
++                g.w = Math.min(turned, restWeight(m, g, cam, tmp));
++                g.render(new Matrix4f(pass.ps.last().pose()).mul(m), rec);
++            }
++        } finally {
++            dumping = false;
++        }
+     }
+ 
+     /** The baked quads of one (ring, log|leaf, render type): tree-frame positions, offsets from each block's centre, UVs. */
+@@ -656,6 +831,8 @@ final class MeshFall {
+         /** Leaf quads reaching outside their block, see {@link MeshFall#LOOSE_LEAF_LIFT}. */
+         boolean[] loose = new boolean[4];
+         int quads;
++        /** The blocks this group holds quads of (each once: a block's quads come in one run). */
++        final it.unimi.dsi.fastutil.ints.IntArrayList members = new it.unimi.dsi.fastutil.ints.IntArrayList();
+         float ex, ey;
+         /** This frame's share of the rest colour and light, see {@link MeshFall#restWeight}. */
+         float w = 1;
+@@ -710,6 +887,7 @@ final class MeshFall {
+             }
+             tint[quads] = col;
+             block[quads] = bi;
++            if (members.isEmpty() || members.getInt(members.size() - 1) != bi) members.add(bi);
+             // the shade and normal follow the face's model direction, turned by Ry(yaw) like the block
+             dir[quads] = (byte) quad.shade;
+             emission[quads] = (byte) quad.emission;
+@@ -717,6 +895,12 @@ final class MeshFall {
+             quads++;
+         }
+ 
++        boolean allLooked() {
++            boolean[] lk = fall.looked;
++            for (int i = 0; i < members.size(); i++) if (!lk[members.getInt(i)]) return false;
++            return true;
++        }
++
+         @Override
+         public void render(Matrix4f m, VertexConsumer vc) {
+             long t0 = System.nanoTime();
+@@ -731,7 +915,11 @@ final class MeshFall {
+             Object2IntMap<BlockState> ids = IrisCompat.applies(vc) ? IrisCompat.ids() : null;
+             int open = -1;
+             float looseLift = IrisCompat.active() ? LOOSE_LIFT_PACK : Platform.get().isModLoaded("sodium") ? LOOSE_LIFT_SODIUM : 1;
++            boolean[] lk = fall.look && !fall.dumping ? fall.looked : null;
++            if (!fall.dumping && VertexDump.active != null) VertexDump.meshCrs();
+             for (int qi = 0; qi < quads; qi++) {
++                if (lk != null && lk[block[qi]]) continue;
++                if (fall.dumping) VertexDump.block(vc, fall.home[block[qi]]);
+                 if (ids != null && block[qi] != open) {
+                     if (open >= 0) IrisCompat.end(vc);
+                     open = block[qi];
+diff --git a/src/main/java/io/github/profetgit/vanillatimber/client/RenderPass.java b/src/main/java/io/github/profetgit/vanillatimber/client/RenderPass.java
+index 9d36a01..dc56052 100644
+--- a/src/main/java/io/github/profetgit/vanillatimber/client/RenderPass.java
++++ b/src/main/java/io/github/profetgit/vanillatimber/client/RenderPass.java
+@@ -37,6 +37,8 @@ public final class RenderPass {
+ 
+     final PoseStack ps;
+     final Vec3 cam;
++    /** The pass a shader pack's shadow map is drawn in (Iris's own entity submit). */
++    public boolean shadow;
+ //? if >=1.21.9 {
+     private final SubmitNodeCollector out;
+ 
+@@ -62,6 +64,10 @@ public final class RenderPass {
+ 
+     void flush() {
+     }
++
++    SubmitNodeCollector collector() {
++        return out;
++    }
+ //?} else {
+     /*private final MultiBufferSource.BufferSource buffers;
+     private final Set<RenderType> used = new LinkedHashSet<>();
+diff --git a/src/main/java/io/github/profetgit/vanillatimber/mixin/compat/IrisShadowMixin.java b/src/main/java/io/github/profetgit/vanillatimber/mixin/compat/IrisShadowMixin.java
+index 39b4ee1..d314ab1 100644
+--- a/src/main/java/io/github/profetgit/vanillatimber/mixin/compat/IrisShadowMixin.java
++++ b/src/main/java/io/github/profetgit/vanillatimber/mixin/compat/IrisShadowMixin.java
+@@ -35,7 +35,9 @@ abstract class IrisShadowMixin {
+     @Inject(method = "renderEntities", at = @At("RETURN"), require = 0)
+     private void vanilla_timber$shadowFalls(CallbackInfoReturnable<Integer> cir, @Local(argsOnly = true) PoseStack ps,
+         @Local(argsOnly = true, ordinal = 0) double cx, @Local(argsOnly = true, ordinal = 1) double cy, @Local(argsOnly = true, ordinal = 2) double cz) {
+-        ClientFalls.submit(new RenderPass(ps, new Vec3(cx, cy, cz), submitNodeStorage));
++        RenderPass pass = new RenderPass(ps, new Vec3(cx, cy, cz), submitNodeStorage);
++        pass.shadow = true;
++        ClientFalls.submit(pass);
+     }
+ //?} else {
+     /*@Inject(method = "renderEntities", at = @At("RETURN"), require = 0)
+diff --git a/src/main/java/io/github/profetgit/vanillatimber/selftest/Scenarios.java b/src/main/java/io/github/profetgit/vanillatimber/selftest/Scenarios.java
+index 40da13d..d446849 100644
+--- a/src/main/java/io/github/profetgit/vanillatimber/selftest/Scenarios.java
++++ b/src/main/java/io/github/profetgit/vanillatimber/selftest/Scenarios.java
+@@ -410,12 +410,13 @@ final class Scenarios {
+             }
+         });
+         List<Double> bake = Collections.synchronizedList(new ArrayList<>()), frameMean = new ArrayList<>(), frameP50 = new ArrayList<>(), frameP95 = new ArrayList<>(),
+-            frameMax = new ArrayList<>();
++            frameMax = new ArrayList<>(), wholeP50 = new ArrayList<>(), wholeP95 = new ArrayList<>();
+         int[] quads = {0}, blocks = {0};
+         for (int k0 = 0; k0 < 4; k0++) {
+             final int k = k0;
+             int x = 8;
+-            List<Double> ms = Collections.synchronizedList(new ArrayList<>());
++            List<Double> ms = Collections.synchronizedList(new ArrayList<>()), whole = Collections.synchronizedList(new ArrayList<>());
++            long[] lastNs = {0};
+             int[] end = {-1};
+             s.server(server -> {
+                 Falls.lastFall = null;
+@@ -437,7 +438,13 @@ final class Scenarios {
+                         double p = io.github.profetgit.vanillatimber.client.ClientFalls.drawnPitch();
+                         long ns = io.github.profetgit.vanillatimber.client.ClientFalls.spent;
+                         io.github.profetgit.vanillatimber.client.ClientFalls.spent = 0;
+-                        if (!Double.isNaN(p)) ms.add(ns / 1e6);
++                        long now = System.nanoTime();
++                        if (!Double.isNaN(p)) {
++                            ms.add(ns / 1e6);
++                            // the whole frame, start to start: the game's own work for the fall included (BlockLook meshes later in the frame)
++                            if (lastNs[0] > 0) whole.add((now - lastNs[0]) / 1e6);
++                        }
++                        lastNs[0] = now;
+                     };
+                 })
+                 .capture("perfmesh_" + k, k == 3 ? 300 : 1)
+@@ -461,7 +468,13 @@ final class Scenarios {
+                         frameP50.add(percentile(ms, 0.5));
+                         frameP95.add(percentile(ms, 0.95));
+                         frameMax.add(percentile(ms, 1.0));
++                        if (k != 3) {
++                            wholeP50.add(percentile(whole, 0.5));
++                            wholeP95.add(percentile(whole, 0.95));
++                        }
+                     }
++                    SelfTest.record("perfmesh " + k + " whole frame", true, String.format(java.util.Locale.ROOT, "p50 %.2f p95 %.2f max %.2f ms over %d frames",
++                        percentile(whole, 0.5), percentile(whole, 0.95), percentile(whole, 1.0), whole.size()));
+                 })
+                 .server(server -> Fall.probe = null);
+         }
+@@ -478,7 +491,9 @@ final class Scenarios {
+             })
+             .run(mc -> SelfTest.record("perfmesh summary", true, String.format(java.util.Locale.ROOT,
+                 "%d blocks, %d quads: bake median %.2f ms (all %s), frame mean %.3f p50 %.3f p95 %.3f max %.3f ms", blocks[0], quads[0], percentile(bake, 0.5), bake,
+-                percentile(frameMean, 0.5), percentile(frameP50, 0.5), percentile(frameP95, 0.5), percentile(frameMax, 0.5))));
++                percentile(frameMean, 0.5), percentile(frameP50, 0.5), percentile(frameP95, 0.5), percentile(frameMax, 0.5))))
++            .run(mc -> SelfTest.record("perfmesh whole frame (warm runs 1-2, no capture)", true, String.format(java.util.Locale.ROOT,
++                "p50 %.2f ms, p95 %.2f ms (runs %s / %s)", percentile(wholeP50, 0.5), percentile(wholeP95, 0.5), wholeP50, wholeP95)));
+     }
+ 
+     /**
+diff --git a/src/main/java/io/github/profetgit/vanillatimber/selftest/UiScenes.java b/src/main/java/io/github/profetgit/vanillatimber/selftest/UiScenes.java
+index 8d25887..072ed76 100644
+--- a/src/main/java/io/github/profetgit/vanillatimber/selftest/UiScenes.java
++++ b/src/main/java/io/github/profetgit/vanillatimber/selftest/UiScenes.java
+@@ -1,6 +1,5 @@
+ package io.github.profetgit.vanillatimber.selftest;
+ 
+-import io.github.profetgit.profetsettings.CrashPrompt;
+ import io.github.profetgit.profetsettings.MenuButton;
+ import io.github.profetgit.profetsettings.ModDef;
+ import io.github.profetgit.profetsettings.Preview;
+@@ -522,7 +521,7 @@ final class UiScenes {
+         return null;
+     }
+ 
+-    // ---- the title screen's crash prompt ----
++    // ---- the crash report attached to a hand-written bug report ----
+ 
+     private static final String FRAME = "\tat net.minecraft.client.Minecraft.tick(Minecraft.java:1) ~[client.jar%23!/:?] "
+         + "{re:mixin,pl:mixin:APP:vanilla_timber.mixins.json:MinecraftMixin from mod vanilla_timber,pl:mi\n";
+@@ -536,7 +535,6 @@ final class UiScenes {
+                     + "Transformer Audit:\n  net.minecraft.client.Minecraft\n    REASON: mixin\n"
+                     + "    PLUGIN: mixin:APP:vanilla_timber.mixins.json:MinecraftMixin\n    PLUGIN: mixin:AFTER\n\n\n");
+             })
+-            .check("crash: another mod's crash that lists our mixins is not offered", mc -> CrashPrompt.pending() ? "offered" : null)
+             .run(mc -> {
+                 gui(mc, 2);
+                 mc.gui.setScreen(ConfigHook.create(null));
+@@ -551,13 +549,6 @@ final class UiScenes {
+             .run(mc -> {
+                 UiInput.escape(hub(mc));
+                 mc.gui.setScreen(null);
+-                ProfetSettings.debugResetBugState();
+-                crash(mc, file, "java.lang.NullPointerException: ours\n"
+-                    + "\tat io.github.profetgit.vanillatimber.client.MeshFall.draw(MeshFall.java:1)\n\n");
+-                CrashPrompt.rescanForTest();
+-            })
+-            .check("crash: a crash in Timber's own code is offered", mc -> CrashPrompt.pending() ? null : "not offered")
+-            .run(mc -> {
+                 try {
+                     Files.deleteIfExists(file[0]);
+                 } catch (IOException ignored) {}
+@@ -571,7 +562,7 @@ final class UiScenes {
+             java.nio.file.Path dir = mc.gameDirectory.toPath().resolve("crash-reports");
+             Files.createDirectories(dir);
+             if (file[0] != null) Files.deleteIfExists(file[0]);
+-            file[0] = dir.resolve("crash-2000-01-01_00.00.0" + (trace.contains("ours") ? 2 : 1) + "-client.txt");
++            file[0] = dir.resolve("crash-2000-01-01_00.00.01-client.txt");
+             Files.writeString(file[0], "---- Minecraft Crash Report ----\n// Test fixture\n\nTime: 2000-01-01\nDescription: Unexpected error\n\n" + trace
+                 + "A detailed walkthrough of the error, its code path and all known details is as follows:\n-- System Details --\n");
+             long start = java.lang.management.ManagementFactory.getRuntimeMXBean().getStartTime();
+diff --git a/src/main/resources/vanilla_timber.mixins.json b/src/main/resources/vanilla_timber.mixins.json
+index 16e091e..10b5eb7 100644
+--- a/src/main/resources/vanilla_timber.mixins.json
++++ b/src/main/resources/vanilla_timber.mixins.json
+@@ -6,6 +6,7 @@
+   "plugin": "io.github.profetgit.vanillatimber.MixinPlugin",
+   "client": [
+     "BlockCrackMixin",
++    "DumpBufferMixin",
+     "LayerLightSectionStorageMixin",
+     "LevelRendererMixin",
+     "MinecraftMixin",

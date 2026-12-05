@@ -1,0 +1,11 @@
+# one live frame of the settings screen for the description draft
+world new flat mode=creative
+wait 20
+hud off
+ui open vanilla_timber
+wait 5
+ui film pre 800
+ui scroll 4
+ui film pre 600
+ui film settings 5000 to=animation:0.9 move=300
+end

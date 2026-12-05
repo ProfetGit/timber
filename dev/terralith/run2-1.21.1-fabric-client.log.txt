@@ -1,0 +1,670 @@
+[16:55:38] [main/INFO]: Loading Minecraft 1.21.1 with Fabric Loader 0.19.5
+[16:55:38] [main/INFO]: Loading 65 mods:
+	- fabric-api 0.116.17+1.21.1
+	   |-- fabric-api-base 0.4.42+6573ed8c19
+	   |-- fabric-api-lookup-api-v1 1.6.72+7b3d111d19
+	   |-- fabric-biome-api-v1 13.0.31+d527f9fd19
+	   |-- fabric-block-api-v1 1.1.0+0bc3503219
+	   |-- fabric-block-view-api-v2 1.0.11+ebb2264e19
+	   |-- fabric-blockrenderlayer-v1 1.1.52+0af3f5a719
+	   |-- fabric-client-tags-api-v1 1.2.0+1eb36c0719
+	   |-- fabric-command-api-v1 1.2.49+f71b366f19
+	   |-- fabric-command-api-v2 2.2.28+6ced4dd919
+	   |-- fabric-commands-v0 0.2.66+df3654b319
+	   |-- fabric-content-registries-v0 8.0.19+b559734419
+	   |-- fabric-convention-tags-v1 2.1.7+7f945d5b19
+	   |-- fabric-convention-tags-v2 2.12.0+c3656daa19
+	   |-- fabric-crash-report-info-v1 0.2.29+0af3f5a719
+	   |-- fabric-data-attachment-api-v1 1.4.7+5b36e0f719
+	   |-- fabric-data-generation-api-v1 20.3.0+1eb36c0719
+	   |-- fabric-dimensions-v1 4.0.1+65213ef819
+	   |-- fabric-entity-events-v1 1.8.0+2b27e0a419
+	   |-- fabric-events-interaction-v0 0.7.14+ba9dae0619
+	   |-- fabric-game-rule-api-v1 1.0.53+6ced4dd919
+	   |-- fabric-item-api-v1 11.3.0+467044f319
+	   |-- fabric-item-group-api-v1 4.1.7+def88e3a19
+	   |-- fabric-key-binding-api-v1 1.0.47+0af3f5a719
+	   |-- fabric-keybindings-v0 0.2.45+df3654b319
+	   |-- fabric-lifecycle-events-v1 2.6.0+0865547519
+	   |-- fabric-loot-api-v2 3.0.15+3f89f5a519
+	   |-- fabric-loot-api-v3 1.0.3+3f89f5a519
+	   |-- fabric-message-api-v1 6.0.14+8aaf3aca19
+	   |-- fabric-model-loading-api-v1 2.1.0+b4d813fc19
+	   |-- fabric-networking-api-v1 4.3.1+d30f6a7919
+	   |-- fabric-object-builder-api-v1 15.2.1+40875a9319
+	   |-- fabric-particles-v1 4.0.2+6573ed8c19
+	   |-- fabric-recipe-api-v1 5.0.16+2475392c19
+	   |-- fabric-registry-sync-v0 5.3.2+e3eddc2119
+	   |-- fabric-renderer-api-v1 3.4.1+b4d813fc19
+	   |-- fabric-renderer-indigo 1.7.1+c705a49c19
+	   |-- fabric-renderer-registries-v1 3.2.71+df3654b319
+	   |-- fabric-rendering-data-attachment-v1 0.3.49+73761d2e19
+	   |-- fabric-rendering-fluids-v1 3.1.6+1daea21519
+	   |-- fabric-rendering-v0 1.1.74+df3654b319
+	   |-- fabric-rendering-v1 5.2.1+f44c2eea19
+	   |-- fabric-resource-conditions-api-v1 4.3.0+8dc279b119
+	   |-- fabric-resource-loader-v0 1.3.1+5b5275af19
+	   |-- fabric-screen-api-v1 2.0.26+639b4c0719
+	   |-- fabric-screen-handler-api-v1 1.3.91+b559734419
+	   |-- fabric-sound-api-v1 1.0.23+6573ed8c19
+	   |-- fabric-tag-api-v1 1.3.0+1eb36c0719
+	   |-- fabric-transfer-api-v1 5.4.4+7b3d111d19
+	   \-- fabric-transitive-access-wideners-v1 6.2.0+45b9699719
+	- fabricloader 0.19.5
+	   \-- mixinextras 0.5.5
+	- java 21
+	- lithostitched 1.8.1
+	   \-- apollib 1.2.0
+	        \-- de_marhali_json5-java 3.0.0
+	- minecraft 1.21.1
+	- platform 1.4.2
+	- silken_depths 1.2.0
+	- terralith 2.6.2
+	- vanilla_timber 2.4.35+1.21.1-fabric
+	   |-- profet_blocklook 0.1.25
+	   \-- profet_settings 1.0.34
+	- vanillabackport 1.2.2
+	   \-- mixinsquared 0.1.1
+[16:55:39] [main/INFO]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/home/emppu/.local/share/ModrinthApp/meta/libraries/net/fabricmc/sponge-mixin/0.17.4+mixin.0.8.7/sponge-mixin-0.17.4+mixin.0.8.7.jar Service=Knot/Fabric Env=CLIENT
+[16:55:39] [main/INFO]: BlockLook: IrisShadowMixin skipped, net.minecraft.class_310 has no renderEntities of its shape
+[16:55:39] [main/WARN]: Error loading class: jeresources/api/util/BiomeHelper (java.lang.ClassNotFoundException: jeresources/api/util/BiomeHelper)
+[16:55:39] [main/WARN]: Error loading class: yalter/mousetweaks/Main (java.lang.ClassNotFoundException: yalter/mousetweaks/Main)
+[16:55:39] [main/INFO]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[16:55:40] [Datafixer Bootstrap/INFO]: 226 Datafixer optimizations took 160 milliseconds
+[16:55:42] [main/INFO]: BlockLook: mixin LevelChunkMixin applied to net.minecraft.class_2818
+[16:55:43] [Render thread/INFO]: BlockLook: mixin LevelRendererMixin applied to net.minecraft.class_310
+[16:55:43] [Render thread/INFO]: BlockLook: mixin MovingBlockFeatureRendererMixin applied to net.minecraft.class_310
+[16:55:43] [Render thread/INFO]: BlockLook: mixin RenderTypeFeatureRendererMixin applied to net.minecraft.class_310
+[16:55:43] [Render thread/INFO]: BlockLook: mixin SectionCompilerMixin applied to net.minecraft.class_310
+[16:55:43] [Render thread/INFO]: BlockLook: mixin ModelBlockRendererMixin applied to net.minecraft.class_310
+[16:55:43] [Render thread/INFO]: BlockLook: mixin IndigoCullMixin applied to net.minecraft.class_310
+[16:55:43] [Render thread/INFO]: BlockLook: mixin VertexArrayEmulatedMixin applied to net.minecraft.class_310
+[16:55:43] [Render thread/INFO]: BlockLook: mixin VertexArraySeparateMixin applied to net.minecraft.class_310
+[16:55:43] [Render thread/INFO]: BlockLook: mixin ClientLevelMixin applied to net.minecraft.class_638
+[16:55:43] [Render thread/INFO]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
+[16:55:43] [Render thread/INFO]: Setting user: Builder
+[16:55:43] [Render thread/INFO]: Profet's Timber loaded (fabric)
+[16:55:43] [Render thread/ERROR]: No data fixer registered for creaking
+[16:55:43] [Render thread/ERROR]: No data fixer registered for custom_boat
+[16:55:43] [Render thread/ERROR]: No data fixer registered for custom_chest_boat
+[16:55:43] [Render thread/ERROR]: No data fixer registered for happy_ghast
+[16:55:43] [Render thread/ERROR]: No data fixer registered for copper_golem
+[16:55:43] [Render thread/ERROR]: No data fixer registered for parched
+[16:55:43] [Render thread/ERROR]: No data fixer registered for camel_husk
+[16:55:43] [Render thread/ERROR]: No data fixer registered for nautilus
+[16:55:43] [Render thread/ERROR]: No data fixer registered for zombie_nautilus
+[16:55:43] [Render thread/ERROR]: No data fixer registered for sulfur_cube
+[16:55:43] [Render thread/ERROR]: No data fixer registered for cushion
+[16:55:44] [Render thread/INFO]: [Indigo] Registering Indigo renderer!
+[16:55:44] [Render thread/INFO]: Profet's Timber client loaded
+[16:55:44] [Render thread/INFO]: Backend library: LWJGL version 3.3.3-snapshot
+[W][16:55:44.914339] pw.conf      | [          conf.c: 1209 pw_conf_load_conf_for_context()] setting config.name to client-rt.conf is deprecated, using client.conf
+[16:55:45] [Render thread/INFO]: BlockLook: mixin LightFlickerMixin applied to net.minecraft.class_765
+[16:55:45] [Render thread/ERROR]: Error while loading the narrator
+com.mojang.text2speech.Narrator$InitializeException: Failed to load library flite
+	at knot/com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:69) ~[text2speech-1.17.9.jar:?]
+	at knot/com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:18) ~[text2speech-1.17.9.jar:?]
+	at knot/com.mojang.text2speech.Narrator.getNarrator(Narrator.java:41) [text2speech-1.17.9.jar:?]
+	at knot/net.minecraft.class_333.<init>(class_333.java:19) [client-intermediary.jar:?]
+	at knot/net.minecraft.class_310.<init>(class_310.java:675) [client-intermediary.jar:?]
+	at knot/net.minecraft.client.main.Main.main(Main.java:239) [client-intermediary.jar:?]
+	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:517) [fabric-loader-0.19.5.jar:?]
+	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72) [fabric-loader-0.19.5.jar:?]
+	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23) [fabric-loader-0.19.5.jar:?]
+Caused by: java.lang.UnsatisfiedLinkError: Unable to load library 'flite':
+libflite.so: cannot open shared object file: No such file or directory
+libflite.so: cannot open shared object file: No such file or directory
+Native library (linux-x86-64/libflite.so) not found in resource path (/home/emppu/.local/share/ModrinthApp/meta/libraries/com/github/oshi/oshi-core/6.4.10/oshi-core-6.4.10.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/com/ibm/icu/icu4j/73.2/icu4j-73.2.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/com/mojang/authlib/6.0.54/authlib-6.0.54.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/com/mojang/brigadier/1.3.10/brigadier-1.3.10.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/com/mojang/datafixerupper/8.0.16/datafixerupper-8.0.16.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/com/mojang/logging/1.2.7/logging-1.2.7.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/com/mojang/text2speech/1.17.9/text2speech-1.17.9.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/commons-codec/commons-codec/1.16.0/commons-codec-1.16.0.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/commons-io/commons-io/2.15.1/commons-io-2.15.1.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/commons-logging/commons-logging/1.2/commons-logging-1.2.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/io/netty/netty-buffer/4.1.97.Final/netty-buffer-4.1.97.Final.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/io/netty/netty-codec/4.1.97.Final/netty-codec-4.1.97.Final.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/io/netty/netty-common/4.1.97.Final/netty-common-4.1.97.Final.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/io/netty/netty-handler/4.1.97.Final/netty-handler-4.1.97.Final.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/io/netty/netty-resolver/4.1.97.Final/netty-resolver-4.1.97.Final.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/io/netty/netty-transport-classes-epoll/4.1.97.Final/netty-transport-classes-epoll-4.1.97.Final.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/io/netty/netty-transport-native-epoll/4.1.97.Final/netty-transport-native-epoll-4.1.97.Final-linux-aarch_64.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/io/netty/netty-transport-native-epoll/4.1.97.Final/netty-transport-native-epoll-4.1.97.Final-linux-x86_64.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/io/netty/netty-transport-native-unix-common/4.1.97.Final/netty-transport-native-unix-common-4.1.97.Final.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/io/netty/netty-transport/4.1.97.Final/netty-transport-4.1.97.Final.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/it/unimi/dsi/fastutil/8.5.12/fastutil-8.5.12.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/net/java/dev/jna/jna-platform/5.14.0/jna-platform-5.14.0.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/net/java/dev/jna/jna/5.14.0/jna-5.14.0.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/org/apache/commons/commons-compress/1.26.0/commons-compress-1.26.0.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/org/apache/httpcomponents/httpclient/4.5.13/httpclient-4.5.13.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/org/apache/httpcomponents/httpcore/4.4.16/httpcore-4.4.16.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/org/apache/logging/log4j/log4j-api/2.22.1/log4j-api-2.22.1.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/org/apache/logging/log4j/log4j-core/2.22.1/log4j-core-2.22.1.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.22.1/log4j-slf4j2-impl-2.22.1.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/org/jcraft/jorbis/0.0.17/jorbis-0.0.17.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/org/joml/joml/1.10.5/joml-1.10.5.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-linux.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-linux.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-linux.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-linux.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-linux.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-linux.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-linux.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-linux.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/org/slf4j/slf4j-api/2.0.9/slf4j-api-2.0.9.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/org/ow2/asm/asm/9.10.1/asm-9.10.1.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/org/ow2/asm/asm-analysis/9.10.1/asm-analysis-9.10.1.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/org/ow2/asm/asm-commons/9.10.1/asm-commons-9.10.1.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/org/ow2/asm/asm-tree/9.10.1/asm-tree-9.10.1.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/org/ow2/asm/asm-util/9.10.1/asm-util-9.10.1.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/net/fabricmc/sponge-mixin/0.17.4+mixin.0.8.7/sponge-mixin-0.17.4+mixin.0.8.7.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/net/fabricmc/intermediary/1.21.1/intermediary-1.21.1.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/net/fabricmc/fabric-loader/0.19.5/fabric-loader-0.19.5.jar:/home/emppu/.local/share/ModrinthApp/meta/versions/1.21.1-0.19.5/1.21.1-0.19.5.jar)
+	at knot/com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:325) ~[jna-5.14.0.jar:?]
+	at knot/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:481) ~[jna-5.14.0.jar:?]
+	at knot/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:423) ~[jna-5.14.0.jar:?]
+	at knot/com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:67) ~[text2speech-1.17.9.jar:?]
+	... 8 more
+	Suppressed: java.lang.UnsatisfiedLinkError: libflite.so: cannot open shared object file: No such file or directory
+		at knot/com.sun.jna.Native.open(Native Method) ~[jna-5.14.0.jar:?]
+		at knot/com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:213) ~[jna-5.14.0.jar:?]
+		at knot/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:481) ~[jna-5.14.0.jar:?]
+		at knot/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:423) ~[jna-5.14.0.jar:?]
+		at knot/com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:67) ~[text2speech-1.17.9.jar:?]
+		at knot/com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:18) ~[text2speech-1.17.9.jar:?]
+		at knot/com.mojang.text2speech.Narrator.getNarrator(Narrator.java:41) [text2speech-1.17.9.jar:?]
+		at knot/net.minecraft.class_333.<init>(class_333.java:19) [client-intermediary.jar:?]
+		at knot/net.minecraft.class_310.<init>(class_310.java:675) [client-intermediary.jar:?]
+		at knot/net.minecraft.client.main.Main.main(Main.java:239) [client-intermediary.jar:?]
+		at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:517) [fabric-loader-0.19.5.jar:?]
+		at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72) [fabric-loader-0.19.5.jar:?]
+		at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23) [fabric-loader-0.19.5.jar:?]
+	Suppressed: java.lang.UnsatisfiedLinkError: libflite.so: cannot open shared object file: No such file or directory
+		at knot/com.sun.jna.Native.open(Native Method) ~[jna-5.14.0.jar:?]
+		at knot/com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:226) ~[jna-5.14.0.jar:?]
+		at knot/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:481) ~[jna-5.14.0.jar:?]
+		at knot/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:423) ~[jna-5.14.0.jar:?]
+		at knot/com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:67) ~[text2speech-1.17.9.jar:?]
+		at knot/com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:18) ~[text2speech-1.17.9.jar:?]
+		at knot/com.mojang.text2speech.Narrator.getNarrator(Narrator.java:41) [text2speech-1.17.9.jar:?]
+		at knot/net.minecraft.class_333.<init>(class_333.java:19) [client-intermediary.jar:?]
+		at knot/net.minecraft.class_310.<init>(class_310.java:675) [client-intermediary.jar:?]
+		at knot/net.minecraft.client.main.Main.main(Main.java:239) [client-intermediary.jar:?]
+		at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:517) [fabric-loader-0.19.5.jar:?]
+		at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72) [fabric-loader-0.19.5.jar:?]
+		at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23) [fabric-loader-0.19.5.jar:?]
+	Suppressed: java.io.IOException: Native library (linux-x86-64/libflite.so) not found in resource path (/home/emppu/.local/share/ModrinthApp/meta/libraries/com/github/oshi/oshi-core/6.4.10/oshi-core-6.4.10.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/com/ibm/icu/icu4j/73.2/icu4j-73.2.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/com/mojang/authlib/6.0.54/authlib-6.0.54.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/com/mojang/brigadier/1.3.10/brigadier-1.3.10.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/com/mojang/datafixerupper/8.0.16/datafixerupper-8.0.16.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/com/mojang/logging/1.2.7/logging-1.2.7.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/com/mojang/text2speech/1.17.9/text2speech-1.17.9.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/commons-codec/commons-codec/1.16.0/commons-codec-1.16.0.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/commons-io/commons-io/2.15.1/commons-io-2.15.1.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/commons-logging/commons-logging/1.2/commons-logging-1.2.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/io/netty/netty-buffer/4.1.97.Final/netty-buffer-4.1.97.Final.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/io/netty/netty-codec/4.1.97.Final/netty-codec-4.1.97.Final.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/io/netty/netty-common/4.1.97.Final/netty-common-4.1.97.Final.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/io/netty/netty-handler/4.1.97.Final/netty-handler-4.1.97.Final.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/io/netty/netty-resolver/4.1.97.Final/netty-resolver-4.1.97.Final.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/io/netty/netty-transport-classes-epoll/4.1.97.Final/netty-transport-classes-epoll-4.1.97.Final.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/io/netty/netty-transport-native-epoll/4.1.97.Final/netty-transport-native-epoll-4.1.97.Final-linux-aarch_64.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/io/netty/netty-transport-native-epoll/4.1.97.Final/netty-transport-native-epoll-4.1.97.Final-linux-x86_64.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/io/netty/netty-transport-native-unix-common/4.1.97.Final/netty-transport-native-unix-common-4.1.97.Final.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/io/netty/netty-transport/4.1.97.Final/netty-transport-4.1.97.Final.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/it/unimi/dsi/fastutil/8.5.12/fastutil-8.5.12.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/net/java/dev/jna/jna-platform/5.14.0/jna-platform-5.14.0.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/net/java/dev/jna/jna/5.14.0/jna-5.14.0.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/org/apache/commons/commons-compress/1.26.0/commons-compress-1.26.0.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/org/apache/httpcomponents/httpclient/4.5.13/httpclient-4.5.13.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/org/apache/httpcomponents/httpcore/4.4.16/httpcore-4.4.16.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/org/apache/logging/log4j/log4j-api/2.22.1/log4j-api-2.22.1.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/org/apache/logging/log4j/log4j-core/2.22.1/log4j-core-2.22.1.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.22.1/log4j-slf4j2-impl-2.22.1.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/org/jcraft/jorbis/0.0.17/jorbis-0.0.17.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/org/joml/joml/1.10.5/joml-1.10.5.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-linux.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-linux.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-linux.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-linux.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-linux.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-linux.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-linux.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-linux.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/org/slf4j/slf4j-api/2.0.9/slf4j-api-2.0.9.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/org/ow2/asm/asm/9.10.1/asm-9.10.1.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/org/ow2/asm/asm-analysis/9.10.1/asm-analysis-9.10.1.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/org/ow2/asm/asm-commons/9.10.1/asm-commons-9.10.1.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/org/ow2/asm/asm-tree/9.10.1/asm-tree-9.10.1.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/org/ow2/asm/asm-util/9.10.1/asm-util-9.10.1.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/net/fabricmc/sponge-mixin/0.17.4+mixin.0.8.7/sponge-mixin-0.17.4+mixin.0.8.7.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/net/fabricmc/intermediary/1.21.1/intermediary-1.21.1.jar:/home/emppu/.local/share/ModrinthApp/meta/libraries/net/fabricmc/fabric-loader/0.19.5/fabric-loader-0.19.5.jar:/home/emppu/.local/share/ModrinthApp/meta/versions/1.21.1-0.19.5/1.21.1-0.19.5.jar)
+		at knot/com.sun.jna.Native.extractFromResourcePath(Native.java:1141) ~[jna-5.14.0.jar:?]
+		at knot/com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:297) ~[jna-5.14.0.jar:?]
+		at knot/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:481) ~[jna-5.14.0.jar:?]
+		at knot/com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:423) ~[jna-5.14.0.jar:?]
+		at knot/com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:67) ~[text2speech-1.17.9.jar:?]
+		at knot/com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:18) ~[text2speech-1.17.9.jar:?]
+		at knot/com.mojang.text2speech.Narrator.getNarrator(Narrator.java:41) [text2speech-1.17.9.jar:?]
+		at knot/net.minecraft.class_333.<init>(class_333.java:19) [client-intermediary.jar:?]
+		at knot/net.minecraft.class_310.<init>(class_310.java:675) [client-intermediary.jar:?]
+		at knot/net.minecraft.client.main.Main.main(Main.java:239) [client-intermediary.jar:?]
+		at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:517) [fabric-loader-0.19.5.jar:?]
+		at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72) [fabric-loader-0.19.5.jar:?]
+		at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23) [fabric-loader-0.19.5.jar:?]
+[16:55:45] [Render thread/INFO]: Reloading ResourceManager: vanilla, fabric, apollib, fabric-api, fabric-api-base, fabric-api-lookup-api-v1, fabric-biome-api-v1, fabric-block-api-v1, fabric-block-view-api-v2, fabric-blockrenderlayer-v1, fabric-client-tags-api-v1, fabric-command-api-v1, fabric-command-api-v2, fabric-commands-v0, fabric-content-registries-v0, fabric-convention-tags-v1, fabric-convention-tags-v2, fabric-crash-report-info-v1, fabric-data-attachment-api-v1, fabric-data-generation-api-v1, fabric-dimensions-v1, fabric-entity-events-v1, fabric-events-interaction-v0, fabric-game-rule-api-v1, fabric-item-api-v1, fabric-item-group-api-v1, fabric-key-binding-api-v1, fabric-keybindings-v0, fabric-lifecycle-events-v1, fabric-loot-api-v2, fabric-loot-api-v3, fabric-message-api-v1, fabric-model-loading-api-v1, fabric-networking-api-v1, fabric-object-builder-api-v1, fabric-particles-v1, fabric-recipe-api-v1, fabric-registry-sync-v0, fabric-renderer-api-v1, fabric-renderer-indigo, fabric-renderer-registries-v1, fabric-rendering-data-attachment-v1, fabric-rendering-fluids-v1, fabric-rendering-v0, fabric-rendering-v1, fabric-resource-conditions-api-v1, fabric-resource-loader-v0, fabric-screen-api-v1, fabric-screen-handler-api-v1, fabric-sound-api-v1, fabric-tag-api-v1, fabric-transfer-api-v1, fabric-transitive-access-wideners-v1, fabricloader, profet_settings, terralith, vanilla_timber, vanillabackport
+[16:55:45] [Worker-Main-13/INFO]: Found unifont_all_no_pua-15.1.05.hex, loading
+[16:55:45] [Worker-Main-16/INFO]: Found unifont_jp_patch-15.1.05.hex, loading
+[16:55:45] [Worker-Main-11/WARN]: Exception loading blockstate definition: 'vanilla_timber:blockstates/test_log.json' missing model for variant: 'vanilla_timber:test_log#axis=z'
+[16:55:45] [Worker-Main-11/WARN]: Exception loading blockstate definition: 'vanilla_timber:blockstates/test_log.json' missing model for variant: 'vanilla_timber:test_log#axis=y'
+[16:55:45] [Worker-Main-11/WARN]: Exception loading blockstate definition: 'vanilla_timber:blockstates/test_log.json' missing model for variant: 'vanilla_timber:test_log#axis=x'
+[16:55:45] [Worker-Main-11/WARN]: Exception loading blockstate definition: 'vanilla_timber:blockstates/test_branch.json' missing model for variant: 'vanilla_timber:test_branch#axis=x'
+[16:55:45] [Worker-Main-11/WARN]: Exception loading blockstate definition: 'vanilla_timber:blockstates/test_branch.json' missing model for variant: 'vanilla_timber:test_branch#axis=y'
+[16:55:45] [Worker-Main-11/WARN]: Exception loading blockstate definition: 'vanilla_timber:blockstates/test_branch.json' missing model for variant: 'vanilla_timber:test_branch#axis=z'
+[16:55:45] [Worker-Main-11/WARN]: Exception loading blockstate definition: 'vanilla_timber:blockstates/test_leaves.json' missing model for variant: 'vanilla_timber:test_leaves#distance=5,persistent=false,waterlogged=true'
+[16:55:45] [Worker-Main-11/WARN]: Exception loading blockstate definition: 'vanilla_timber:blockstates/test_leaves.json' missing model for variant: 'vanilla_timber:test_leaves#distance=2,persistent=true,waterlogged=false'
+[16:55:45] [Worker-Main-11/WARN]: Exception loading blockstate definition: 'vanilla_timber:blockstates/test_leaves.json' missing model for variant: 'vanilla_timber:test_leaves#distance=5,persistent=true,waterlogged=false'
+[16:55:45] [Worker-Main-11/WARN]: Exception loading blockstate definition: 'vanilla_timber:blockstates/test_leaves.json' missing model for variant: 'vanilla_timber:test_leaves#distance=7,persistent=false,waterlogged=false'
+[16:55:45] [Worker-Main-11/WARN]: Exception loading blockstate definition: 'vanilla_timber:blockstates/test_leaves.json' missing model for variant: 'vanilla_timber:test_leaves#distance=7,persistent=true,waterlogged=false'
+[16:55:45] [Worker-Main-11/WARN]: Exception loading blockstate definition: 'vanilla_timber:blockstates/test_leaves.json' missing model for variant: 'vanilla_timber:test_leaves#distance=6,persistent=false,waterlogged=false'
+[16:55:45] [Worker-Main-11/WARN]: Exception loading blockstate definition: 'vanilla_timber:blockstates/test_leaves.json' missing model for variant: 'vanilla_timber:test_leaves#distance=4,persistent=true,waterlogged=false'
+[16:55:45] [Worker-Main-11/WARN]: Exception loading blockstate definition: 'vanilla_timber:blockstates/test_leaves.json' missing model for variant: 'vanilla_timber:test_leaves#distance=4,persistent=false,waterlogged=false'
+[16:55:45] [Worker-Main-11/WARN]: Exception loading blockstate definition: 'vanilla_timber:blockstates/test_leaves.json' missing model for variant: 'vanilla_timber:test_leaves#distance=2,persistent=false,waterlogged=true'
+[16:55:45] [Worker-Main-11/WARN]: Exception loading blockstate definition: 'vanilla_timber:blockstates/test_leaves.json' missing model for variant: 'vanilla_timber:test_leaves#distance=2,persistent=false,waterlogged=false'
+[16:55:45] [Worker-Main-11/WARN]: Exception loading blockstate definition: 'vanilla_timber:blockstates/test_leaves.json' missing model for variant: 'vanilla_timber:test_leaves#distance=7,persistent=false,waterlogged=true'
+[16:55:45] [Worker-Main-11/WARN]: Exception loading blockstate definition: 'vanilla_timber:blockstates/test_leaves.json' missing model for variant: 'vanilla_timber:test_leaves#distance=1,persistent=false,waterlogged=true'
+[16:55:45] [Worker-Main-11/WARN]: Exception loading blockstate definition: 'vanilla_timber:blockstates/test_leaves.json' missing model for variant: 'vanilla_timber:test_leaves#distance=6,persistent=false,waterlogged=true'
+[16:55:45] [Worker-Main-11/WARN]: Exception loading blockstate definition: 'vanilla_timber:blockstates/test_leaves.json' missing model for variant: 'vanilla_timber:test_leaves#distance=7,persistent=true,waterlogged=true'
+[16:55:45] [Worker-Main-11/WARN]: Exception loading blockstate definition: 'vanilla_timber:blockstates/test_leaves.json' missing model for variant: 'vanilla_timber:test_leaves#distance=5,persistent=true,waterlogged=true'
+[16:55:45] [Worker-Main-11/WARN]: Exception loading blockstate definition: 'vanilla_timber:blockstates/test_leaves.json' missing model for variant: 'vanilla_timber:test_leaves#distance=6,persistent=true,waterlogged=true'
+[16:55:45] [Worker-Main-11/WARN]: Exception loading blockstate definition: 'vanilla_timber:blockstates/test_leaves.json' missing model for variant: 'vanilla_timber:test_leaves#distance=3,persistent=true,waterlogged=true'
+[16:55:45] [Worker-Main-11/WARN]: Exception loading blockstate definition: 'vanilla_timber:blockstates/test_leaves.json' missing model for variant: 'vanilla_timber:test_leaves#distance=1,persistent=true,waterlogged=true'
+[16:55:45] [Worker-Main-11/WARN]: Exception loading blockstate definition: 'vanilla_timber:blockstates/test_leaves.json' missing model for variant: 'vanilla_timber:test_leaves#distance=4,persistent=true,waterlogged=true'
+[16:55:45] [Worker-Main-11/WARN]: Exception loading blockstate definition: 'vanilla_timber:blockstates/test_leaves.json' missing model for variant: 'vanilla_timber:test_leaves#distance=4,persistent=false,waterlogged=true'
+[16:55:45] [Worker-Main-11/WARN]: Exception loading blockstate definition: 'vanilla_timber:blockstates/test_leaves.json' missing model for variant: 'vanilla_timber:test_leaves#distance=1,persistent=true,waterlogged=false'
+[16:55:45] [Worker-Main-11/WARN]: Exception loading blockstate definition: 'vanilla_timber:blockstates/test_leaves.json' missing model for variant: 'vanilla_timber:test_leaves#distance=2,persistent=true,waterlogged=true'
+[16:55:45] [Worker-Main-11/WARN]: Exception loading blockstate definition: 'vanilla_timber:blockstates/test_leaves.json' missing model for variant: 'vanilla_timber:test_leaves#distance=6,persistent=true,waterlogged=false'
+[16:55:45] [Worker-Main-11/WARN]: Exception loading blockstate definition: 'vanilla_timber:blockstates/test_leaves.json' missing model for variant: 'vanilla_timber:test_leaves#distance=3,persistent=true,waterlogged=false'
+[16:55:45] [Worker-Main-11/WARN]: Exception loading blockstate definition: 'vanilla_timber:blockstates/test_leaves.json' missing model for variant: 'vanilla_timber:test_leaves#distance=3,persistent=false,waterlogged=true'
+[16:55:45] [Worker-Main-11/WARN]: Exception loading blockstate definition: 'vanilla_timber:blockstates/test_leaves.json' missing model for variant: 'vanilla_timber:test_leaves#distance=3,persistent=false,waterlogged=false'
+[16:55:45] [Worker-Main-11/WARN]: Exception loading blockstate definition: 'vanilla_timber:blockstates/test_leaves.json' missing model for variant: 'vanilla_timber:test_leaves#distance=5,persistent=false,waterlogged=false'
+[16:55:45] [Worker-Main-11/WARN]: Exception loading blockstate definition: 'vanilla_timber:blockstates/test_leaves.json' missing model for variant: 'vanilla_timber:test_leaves#distance=1,persistent=false,waterlogged=false'
+[16:55:45] [Worker-Main-11/WARN]: Exception loading blockstate definition: 'vanilla_timber:blockstates/test_vine.json' missing model for variant: 'vanilla_timber:test_vine#east=false,north=false,south=true,up=false,west=false'
+[16:55:45] [Worker-Main-11/WARN]: Exception loading blockstate definition: 'vanilla_timber:blockstates/test_vine.json' missing model for variant: 'vanilla_timber:test_vine#east=true,north=false,south=false,up=true,west=true'
+[16:55:45] [Worker-Main-11/WARN]: Exception loading blockstate definition: 'vanilla_timber:blockstates/test_vine.json' missing model for variant: 'vanilla_timber:test_vine#east=false,north=true,south=true,up=true,west=false'
+[16:55:45] [Worker-Main-11/WARN]: Exception loading blockstate definition: 'vanilla_timber:blockstates/test_vine.json' missing model for variant: 'vanilla_timber:test_vine#east=false,north=true,south=false,up=true,west=true'
+[16:55:45] [Worker-Main-11/WARN]: Exception loading blockstate definition: 'vanilla_timber:blockstates/test_vine.json' missing model for variant: 'vanilla_timber:test_vine#east=false,north=false,south=true,up=true,west=false'
+[16:55:45] [Worker-Main-11/WARN]: Exception loading blockstate definition: 'vanilla_timber:blockstates/test_vine.json' missing model for variant: 'vanilla_timber:test_vine#east=true,north=false,south=true,up=true,west=false'
+[16:55:45] [Worker-Main-11/WARN]: Exception loading blockstate definition: 'vanilla_timber:blockstates/test_vine.json' missing model for variant: 'vanilla_timber:test_vine#east=false,north=false,south=false,up=false,west=true'
+[16:55:45] [Worker-Main-11/WARN]: Exception loading blockstate definition: 'vanilla_timber:blockstates/test_vine.json' missing model for variant: 'vanilla_timber:test_vine#east=false,north=false,south=false,up=false,west=false'
+[16:55:45] [Worker-Main-11/WARN]: Exception loading blockstate definition: 'vanilla_timber:blockstates/test_vine.json' missing model for variant: 'vanilla_timber:test_vine#east=true,north=false,south=false,up=false,west=true'
+[16:55:45] [Worker-Main-11/WARN]: Exception loading blockstate definition: 'vanilla_timber:blockstates/test_vine.json' missing model for variant: 'vanilla_timber:test_vine#east=false,north=true,south=false,up=false,west=false'
+[16:55:45] [Worker-Main-11/WARN]: Exception loading blockstate definition: 'vanilla_timber:blockstates/test_vine.json' missing model for variant: 'vanilla_timber:test_vine#east=true,north=true,south=false,up=false,west=false'
+[16:55:45] [Worker-Main-11/WARN]: Exception loading blockstate definition: 'vanilla_timber:blockstates/test_vine.json' missing model for variant: 'vanilla_timber:test_vine#east=true,north=true,south=true,up=true,west=false'
+[16:55:45] [Worker-Main-11/WARN]: Exception loading blockstate definition: 'vanilla_timber:blockstates/test_vine.json' missing model for variant: 'vanilla_timber:test_vine#east=false,north=true,south=false,up=false,west=true'
+[16:55:45] [Worker-Main-11/WARN]: Exception loading blockstate definition: 'vanilla_timber:blockstates/test_vine.json' missing model for variant: 'vanilla_timber:test_vine#east=true,north=true,south=false,up=true,west=false'
+[16:55:45] [Worker-Main-11/WARN]: Exception loading blockstate definition: 'vanilla_timber:blockstates/test_vine.json' missing model for variant: 'vanilla_timber:test_vine#east=false,north=false,south=true,up=false,west=true'
+[16:55:45] [Worker-Main-11/WARN]: Exception loading blockstate definition: 'vanilla_timber:blockstates/test_vine.json' missing model for variant: 'vanilla_timber:test_vine#east=false,north=true,south=true,up=false,west=true'
+[16:55:45] [Worker-Main-11/WARN]: Exception loading blockstate definition: 'vanilla_timber:blockstates/test_vine.json' missing model for variant: 'vanilla_timber:test_vine#east=true,north=true,south=false,up=true,west=true'
+[16:55:45] [Worker-Main-11/WARN]: Exception loading blockstate definition: 'vanilla_timber:blockstates/test_vine.json' missing model for variant: 'vanilla_timber:test_vine#east=true,north=true,south=true,up=false,west=false'
+[16:55:45] [Worker-Main-11/WARN]: Exception loading blockstate definition: 'vanilla_timber:blockstates/test_vine.json' missing model for variant: 'vanilla_timber:test_vine#east=true,north=false,south=true,up=false,west=true'
+[16:55:45] [Worker-Main-11/WARN]: Exception loading blockstate definition: 'vanilla_timber:blockstates/test_vine.json' missing model for variant: 'vanilla_timber:test_vine#east=false,north=false,south=false,up=true,west=false'
+[16:55:45] [Worker-Main-11/WARN]: Exception loading blockstate definition: 'vanilla_timber:blockstates/test_vine.json' missing model for variant: 'vanilla_timber:test_vine#east=true,north=false,south=true,up=true,west=true'
+[16:55:45] [Worker-Main-11/WARN]: Exception loading blockstate definition: 'vanilla_timber:blockstates/test_vine.json' missing model for variant: 'vanilla_timber:test_vine#east=false,north=true,south=true,up=true,west=true'
+[16:55:45] [Worker-Main-11/WARN]: Exception loading blockstate definition: 'vanilla_timber:blockstates/test_vine.json' missing model for variant: 'vanilla_timber:test_vine#east=true,north=false,south=false,up=false,west=false'
+[16:55:45] [Worker-Main-11/WARN]: Exception loading blockstate definition: 'vanilla_timber:blockstates/test_vine.json' missing model for variant: 'vanilla_timber:test_vine#east=true,north=true,south=true,up=true,west=true'
+[16:55:45] [Worker-Main-11/WARN]: Exception loading blockstate definition: 'vanilla_timber:blockstates/test_vine.json' missing model for variant: 'vanilla_timber:test_vine#east=false,north=true,south=true,up=false,west=false'
+[16:55:45] [Worker-Main-11/WARN]: Exception loading blockstate definition: 'vanilla_timber:blockstates/test_vine.json' missing model for variant: 'vanilla_timber:test_vine#east=true,north=false,south=true,up=false,west=false'
+[16:55:45] [Worker-Main-11/WARN]: Exception loading blockstate definition: 'vanilla_timber:blockstates/test_vine.json' missing model for variant: 'vanilla_timber:test_vine#east=false,north=false,south=true,up=true,west=true'
+[16:55:45] [Worker-Main-11/WARN]: Exception loading blockstate definition: 'vanilla_timber:blockstates/test_vine.json' missing model for variant: 'vanilla_timber:test_vine#east=false,north=true,south=false,up=true,west=false'
+[16:55:45] [Worker-Main-11/WARN]: Exception loading blockstate definition: 'vanilla_timber:blockstates/test_vine.json' missing model for variant: 'vanilla_timber:test_vine#east=false,north=false,south=false,up=true,west=true'
+[16:55:45] [Worker-Main-11/WARN]: Exception loading blockstate definition: 'vanilla_timber:blockstates/test_vine.json' missing model for variant: 'vanilla_timber:test_vine#east=true,north=true,south=false,up=false,west=true'
+[16:55:45] [Worker-Main-11/WARN]: Exception loading blockstate definition: 'vanilla_timber:blockstates/test_vine.json' missing model for variant: 'vanilla_timber:test_vine#east=true,north=false,south=false,up=true,west=false'
+[16:55:45] [Worker-Main-11/WARN]: Exception loading blockstate definition: 'vanilla_timber:blockstates/test_vine.json' missing model for variant: 'vanilla_timber:test_vine#east=true,north=true,south=true,up=false,west=true'
+[16:55:45] [Worker-Main-11/WARN]: Exception loading blockstate definition: 'vanilla_timber:blockstates/test_hanging.json' missing model for variant: 'vanilla_timber:test_hanging#'
+[16:55:45] [Worker-Main-11/WARN]: Exception loading blockstate definition: 'vanilla_timber:blockstates/test_fruit.json' missing model for variant: 'vanilla_timber:test_fruit#'
+[16:55:45] [Worker-Main-11/WARN]: Exception loading blockstate definition: 'vanilla_timber:blockstates/test_cast.json' missing model for variant: 'vanilla_timber:test_cast#'
+[16:55:45] [Worker-Main-11/WARN]: Exception loading blockstate definition: 'vanilla_timber:blockstates/test_cling.json' missing model for variant: 'vanilla_timber:test_cling#'
+[16:55:46] [Render thread/WARN]: Missing sound for event: minecraft:item.goat_horn.play
+[16:55:46] [Render thread/WARN]: Missing sound for event: minecraft:entity.goat.screaming.horn_break
+[16:55:46] [Render thread/WARN]: Missing sound for event: minecraft:block.potent_sulfur.geyser_continuous_eruption_start
+[16:55:46] [Render thread/INFO]: OpenAL initialized on device iFi (by AMR) HD USB Audio Analog Stereo
+[16:55:46] [Render thread/INFO]: Sound engine started
+[16:55:46] [Render thread/INFO]: Created: 1024x1024x4 minecraft:textures/atlas/blocks.png-atlas
+[16:55:46] [Render thread/INFO]: Created: 256x256x4 minecraft:textures/atlas/signs.png-atlas
+[16:55:46] [Render thread/INFO]: Created: 512x512x4 minecraft:textures/atlas/shield_patterns.png-atlas
+[16:55:46] [Render thread/INFO]: Created: 512x512x4 minecraft:textures/atlas/banner_patterns.png-atlas
+[16:55:46] [Render thread/INFO]: Created: 2048x1024x4 minecraft:textures/atlas/armor_trims.png-atlas
+[16:55:46] [Render thread/INFO]: Created: 128x64x4 minecraft:textures/atlas/decorated_pot.png-atlas
+[16:55:46] [Render thread/INFO]: Created: 512x256x4 minecraft:textures/atlas/chest.png-atlas
+[16:55:46] [Render thread/INFO]: Created: 512x256x4 minecraft:textures/atlas/beds.png-atlas
+[16:55:46] [Render thread/INFO]: Created: 512x256x4 minecraft:textures/atlas/shulker_boxes.png-atlas
+[16:55:46] [Render thread/INFO]: Created: 512x256x0 minecraft:textures/atlas/particles.png-atlas
+[16:55:46] [Render thread/INFO]: Created: 512x256x0 minecraft:textures/atlas/paintings.png-atlas
+[16:55:46] [Render thread/INFO]: Created: 256x128x0 minecraft:textures/atlas/mob_effects.png-atlas
+[16:55:46] [Render thread/INFO]: Created: 64x64x0 minecraft:textures/atlas/map_decorations.png-atlas
+[16:55:46] [Render thread/INFO]: Created: 1024x512x0 minecraft:textures/atlas/gui.png-atlas
+[16:55:46] [Render thread/WARN]: Shader rendertype_entity_translucent_emissive could not find sampler named Sampler2 in the specified shader program.
+[16:55:46] [Render thread/INFO]: Loaded 2 custom leaf color(s)
+[16:55:47] [Render thread/INFO]: [STDOUT]: [ModTest] mixin audit start
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_2450
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_7744
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_5684
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_5682
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_2170
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_1887$class_9700
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_6686$class_6694
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_2852
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_2456
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_315$3
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_2454
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_9247
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_853
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_3027
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_9276$class_9277
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_5235$class_5241
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_7237
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_4243
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_1890
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_6306
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_3244$1
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_8608
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_5294
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_443
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_2985
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_1258
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_7475
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_9136
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_2826$class_6869
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_9810
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_4916
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_8931
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_7723
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_3065$1
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_8891
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_9220
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_3248
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_9223
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_631
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_1863
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_4696
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_26
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_6544$class_6552
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_2826
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_5817
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_1845$class_9665
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_3218$class_5526
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_7877$class_7878
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_9817$class_9818
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_3495
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_8703
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_2447
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_3898
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_4983
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_3497
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_745
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_14
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_3806
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_2846$class_2847
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_7788
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_3065
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_3898$class_3208
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_5235$class_5241$1
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_8076
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_2899
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_3503
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_7782
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_55$class_56
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_412
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_3225
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_5369
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_6850
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_3069
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_3981
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_1839
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_2405
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_8074
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_9173$class_9174
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_3231
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_1292
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_3193
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_2821
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_2545
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_525
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_636
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_637
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_4838
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_9175
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_2658
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_3505
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_7691$class_7692
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_6916$class_6917
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_3286
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_3560
+[16:55:47] [Render thread/INFO]: BlockLook: mixin LayerLightSectionStorageMixin applied to net.minecraft.class_3560
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_3449
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.server.Main
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_5349
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_3048
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_3324
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_2474
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_638$class_5612
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_6554
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_9383
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_2989
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_7138
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_3176
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_9316
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_6568
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_6724
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_5350
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_3471$class_3477
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_3471$class_3479
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_4945
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_3471$class_3473
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_3215
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_9310
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_3471$class_3475
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_3471$class_3472
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_4184$class_6355
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_5478
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_5235
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_1948
+[16:55:47] [Render thread/INFO]: Force-loading class net.minecraft.class_2913
+[16:55:47] [Render thread/INFO]: [STDOUT]: [ModTest] mixin audit done
+[16:55:47] [Render thread/INFO]: [selftest] PASS boot title screen reached
+[16:55:47] [Render thread/INFO]: Found new data pack fabric, loading it automatically
+[16:55:47] [Render thread/INFO]: Found new data pack fabric-convention-tags-v2, loading it automatically
+[16:55:47] [Render thread/INFO]: Found new data pack lithostitched, loading it automatically
+[16:55:47] [Render thread/INFO]: Found new data pack silken_depths, loading it automatically
+[16:55:47] [Render thread/INFO]: Found new data pack silken_depths:silken_depths, loading it automatically
+[16:55:47] [Render thread/INFO]: Found new data pack terralith, loading it automatically
+[16:55:47] [Render thread/INFO]: Found new data pack vanilla_timber, loading it automatically
+[16:55:47] [Render thread/INFO]: Found new data pack vanillabackport, loading it automatically
+[16:55:48] [Render thread/INFO]: Loaded 1660 recipes
+[16:55:48] [Render thread/INFO]: Loaded 1736 advancements
+[16:55:48] [Render thread/INFO]: Loaded 1767 advancements
+[16:55:48] [Render thread/INFO]: tree types: [timber:fungus, timber:huge_mushroom]
+[16:55:49] [Render thread/INFO]: Loaded 3 custom dry foliage color rule(s)
+[16:55:49] [Render thread/INFO]: Applied 162 biome modifications to 162 of 162 new biomes in 27.69 ms
+[16:55:49] [Server thread/INFO]: Starting integrated minecraft server version 1.21.1
+[16:55:49] [Server thread/INFO]: Generating keypair
+[16:55:51] [Server thread/INFO]: Preparing start region for dimension minecraft:overworld
+[16:55:51] [Render thread/INFO]: Preparing spawn area: 2%
+[16:55:51] [Render thread/INFO]: Preparing spawn area: 2%
+[16:55:52] [Render thread/INFO]: Preparing spawn area: 6%
+[16:55:52] [Render thread/INFO]: Preparing spawn area: 18%
+[16:55:53] [Render thread/INFO]: Preparing spawn area: 51%
+[16:55:53] [Render thread/INFO]: Preparing spawn area: 51%
+[16:55:54] [Render thread/INFO]: Time elapsed: 2739 ms
+[16:55:54] [Server thread/INFO]: Changing view distance to 6, from 10
+[16:55:54] [Server thread/INFO]: Changing simulation distance to 5, from 0
+[16:55:54] [Server thread/INFO]: Builder[local:E:706b28b7] logged in with entity id 5 at (-33.5, 66.0, -1.5)
+[16:55:54] [Server thread/INFO]: Builder joined the game
+[16:55:54] [Render thread/INFO]: Loaded 2 advancements
+[16:55:55] [Render thread/INFO]: [System] [CHAT] Hello, thank you for downloading Terralith!\n\n- Warning: you CANNOT cleanly uninstall Terralith - things will break!\n- Terralith Discord (Stardust Labs)\n- Disable this message using the config menu\n 
+[16:55:56] [Render thread/INFO]: [selftest] PASS world loaded ok
+[16:56:04] [parity/INFO]: [parity]   tick rate 100: [Set the target tick rate to 100.0 per second]
+[16:56:04] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 7365ms or 736 ticks behind
+[16:56:06] [parity/INFO]: [parity]   terralith: highlands/temperate/dark_oak wood 7 -> 0, leaves 17 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:56:06] [parity/INFO]: [selftest] PASS terralith highlands/temperate/dark_oak: no leaf floats after the tree is felled and the leaves decayed leaves 17 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:56:08] [parity/INFO]: [parity]   terralith: flower/white/cloud_tree_bending wood 14 -> 0, leaves 167 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:56:08] [parity/INFO]: [selftest] PASS terralith flower/white/cloud_tree_bending: no leaf floats after the tree is felled and the leaves decayed leaves 167 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:56:10] [parity/INFO]: [parity]   terralith: jungle/vanilla/fancy_oak_bend wood 10 -> 0, leaves 110 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:56:10] [parity/INFO]: [selftest] PASS terralith jungle/vanilla/fancy_oak_bend: no leaf floats after the tree is felled and the leaves decayed leaves 110 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:56:11] [Render thread/INFO]: Loaded 4 advancements
+[16:56:11] [parity/INFO]: [parity]   terralith: coastal/bending_acacia left after the fall (relative to the foot): -10,10,-3 d7 pfalse acacia_leaves; 2,6,-2 d7 pfalse acacia_leaves; -10,9,-2 d7 pfalse acacia_leaves; 2,5,-1 d7 pfalse acacia_leaves; -10,7,-1 d7 pfalse acacia_leaves; 2,5,0 d7 pfalse acacia_leaves; 1,6,2 d7 pfalse acacia_leaves; 1,5,3 d7 pfalse acacia_leaves; -9,7,3 d7 pfalse acacia_leaves; 1,7,3 d7 pfalse acacia_leaves; 2,7,3 d7 pfalse acacia_leaves; 0,11,3 d7 pfalse acacia_leaves;
+[16:56:11] [Render thread/INFO]: [selftest] step 5/6 screen=null
+[16:56:12] [parity/INFO]: [parity]   terralith: coastal/bending_acacia wood 15 -> 0, leaves 333 (persistent 0) -> 12 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:56:12] [parity/INFO]: [selftest] PASS terralith coastal/bending_acacia: no leaf floats after the tree is felled and the leaves decayed leaves 333 (persistent 0) -> 12 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:56:12] [Render thread/INFO]: Loaded 5 advancements
+[16:56:12] [parity/INFO]: [parity]   terralith: jungle/amethyst/acacia_azalea left after the fall (relative to the foot): 2,8,3 d7 pfalse azalea_leaves;
+[16:56:13] [parity/INFO]: [parity]   terralith: jungle/amethyst/acacia_azalea wood 12 -> 0, leaves 79 (persistent 0) -> 1 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:56:13] [parity/INFO]: [selftest] PASS terralith jungle/amethyst/acacia_azalea: no leaf floats after the tree is felled and the leaves decayed leaves 79 (persistent 0) -> 1 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:56:14] [parity/INFO]: [parity]   terralith: canyon/red_sandstone/palm_1 wood 8 -> 0, leaves 24 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:56:14] [parity/INFO]: [selftest] PASS terralith canyon/red_sandstone/palm_1: no leaf floats after the tree is felled and the leaves decayed leaves 24 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:56:15] [parity/INFO]: [parity]   terralith: cave/jungle/cherry_tree wood 21 -> 0, leaves 193 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:56:15] [parity/INFO]: [selftest] PASS terralith cave/jungle/cherry_tree: no leaf floats after the tree is felled and the leaves decayed leaves 193 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:56:16] [parity/INFO]: [parity]   terralith: dark/dark_oak wood 67 -> 0, leaves 235 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:56:16] [parity/INFO]: [selftest] PASS terralith dark/dark_oak: no leaf floats after the tree is felled and the leaves decayed leaves 235 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:56:17] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 1779ms or 177 ticks behind
+[16:56:17] [parity/INFO]: [parity]   terralith: jungle/amethyst/tree_2x2_azalea wood 37 -> 0, leaves 152 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:56:17] [parity/INFO]: [selftest] PASS terralith jungle/amethyst/tree_2x2_azalea: no leaf floats after the tree is felled and the leaves decayed leaves 152 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:56:18] [parity/INFO]: [parity]   terralith: sakura/tree_roof_cherry wood 18 -> 0, leaves 240 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:56:18] [parity/INFO]: [selftest] PASS terralith sakura/tree_roof_cherry: no leaf floats after the tree is felled and the leaves decayed leaves 240 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:56:20] [parity/INFO]: [parity]   terralith: sakura/tree_huge_cherry wood 68 -> 0, leaves 1413 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:56:20] [parity/INFO]: [selftest] PASS terralith sakura/tree_huge_cherry: no leaf floats after the tree is felled and the leaves decayed leaves 1413 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:56:21] [parity/INFO]: [parity]   terralith: forest/vanilla/fancy_oak wood 9 -> 0, leaves 146 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:56:21] [parity/INFO]: [selftest] PASS terralith forest/vanilla/fancy_oak: no leaf floats after the tree is felled and the leaves decayed leaves 146 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:56:22] [parity/INFO]: [parity]   terralith: savanna/shattered/med/oak_med wood 29 -> 0, leaves 74 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:56:22] [parity/INFO]: [selftest] PASS terralith savanna/shattered/med/oak_med: no leaf floats after the tree is felled and the leaves decayed leaves 74 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:56:23] [parity/INFO]: [parity]   terralith: forest/flower/mid/oak_mid_m wood 15 -> 0, leaves 353 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:56:23] [parity/INFO]: [selftest] PASS terralith forest/flower/mid/oak_mid_m: no leaf floats after the tree is felled and the leaves decayed leaves 353 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:56:24] [parity/INFO]: [parity]   terralith: cave/jungle/tree_very_large left after the fall (relative to the foot): 0,8,-7 d7 pfalse mangrove_leaves; 1,4,-6 d7 pfalse mangrove_leaves; -5,8,-6 d7 pfalse mangrove_leaves; 2,4,-5 d7 pfalse mangrove_leaves; -5,8,-4 d7 pfalse mangrove_leaves; 4,9,-4 d7 pfalse mangrove_leaves; -4,3,-3 d7 pfalse mangrove_leaves; 1,3,-3 d7 pfalse mangrove_leaves; 2,11,-3 d7 pfalse mangrove_leaves; -3,13,-3 d7 pfalse mangrove_leaves; -5,8,-2 d7 pfalse mangrove_leaves; 8,8,-2 d7 pfalse mangrove_leaves;
+[16:56:25] [parity/INFO]: [parity]   terralith: cave/jungle/tree_very_large wood 27 -> 0, leaves 489 (persistent 0) -> 27 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:56:25] [parity/INFO]: [selftest] PASS terralith cave/jungle/tree_very_large: no leaf floats after the tree is felled and the leaves decayed leaves 489 (persistent 0) -> 27 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:56:25] [parity/INFO]: [parity]   terralith: highlands/arid/tree wood 3 -> 0, leaves 29 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:56:25] [parity/INFO]: [selftest] PASS terralith highlands/arid/tree: no leaf floats after the tree is felled and the leaves decayed leaves 29 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:56:26] [parity/INFO]: [parity]   terralith: dark/twilight_tree wood 16 -> 0, leaves 57 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:56:26] [parity/INFO]: [selftest] PASS terralith dark/twilight_tree: no leaf floats after the tree is felled and the leaves decayed leaves 57 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:56:27] [parity/INFO]: [parity]   terralith: enchanted/enchanted_oak left after the fall (relative to the foot): 0,4,-3 d2 ptrue dark_oak_leaves; -1,4,-2 d2 ptrue dark_oak_leaves; 0,4,-2 d1 ptrue dark_oak_leaves; 1,4,-2 d2 ptrue dark_oak_leaves; 0,5,-2 d2 ptrue dark_oak_leaves; 0,4,-1 d2 ptrue dark_oak_leaves; -1,5,-1 d4 ptrue dark_oak_leaves; 0,5,-1 d3 ptrue dark_oak_leaves; 1,5,-1 d4 ptrue dark_oak_leaves; -2,5,0 d4 ptrue dark_oak_leaves; -1,5,0 d3 ptrue dark_oak_leaves; 0,5,0 d2 ptrue dark_oak_leaves;
+[16:56:30] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 2222ms or 222 ticks behind
+[16:56:31] [Render thread/INFO]: [selftest] step 5/6 screen=null
+[16:56:47] [parity/INFO]: [parity]   terralith: enchanted/enchanted_oak wood 7 -> 6, leaves 36 (persistent 36) -> 36 (persistent 36) -> after decay 36 (persistent 36, natural 0), distance histogram [0, 2, 10, 12, 12, 0, 0, 0], felled false, scan: build: 0 crown faces on 6 logs
+[16:56:47] [parity/INFO]: [selftest] FAIL terralith enchanted/enchanted_oak: no leaf floats after the tree is felled and the leaves decayed leaves 36 (persistent 36) -> 36 -> 36 (persistent 36, natural 0), distances [0, 2, 10, 12, 12, 0, 0, 0], felled false
+[16:56:48] [parity/INFO]: [parity]   terralith: flower/lavender/flower left after the fall (relative to the foot): 1,21,-3 d6 ptrue acacia_leaves; 2,21,-3 d5 ptrue acacia_leaves; 3,21,-3 d4 ptrue acacia_leaves; 4,21,-3 d5 ptrue acacia_leaves; 5,21,-3 d6 ptrue acacia_leaves; 0,21,-2 d6 ptrue acacia_leaves; 1,21,-2 d5 ptrue acacia_leaves; 2,21,-2 d4 ptrue acacia_leaves; 3,21,-2 d3 ptrue acacia_leaves; 4,21,-2 d4 ptrue acacia_leaves; 5,21,-2 d5 ptrue acacia_leaves; 6,21,-2 d6 ptrue acacia_leaves;
+[16:56:51] [Render thread/INFO]: [selftest] step 5/6 screen=null
+[16:57:09] [parity/INFO]: [parity]   terralith: flower/lavender/flower wood 23 -> 22, leaves 66 (persistent 66) -> 66 (persistent 66) -> after decay 66 (persistent 66, natural 0), distance histogram [0, 4, 11, 15, 16, 12, 8, 0], felled false, scan: build: 0 crown faces on 22 logs
+[16:57:09] [parity/INFO]: [selftest] FAIL terralith flower/lavender/flower: no leaf floats after the tree is felled and the leaves decayed leaves 66 (persistent 66) -> 66 -> 66 (persistent 66, natural 0), distances [0, 4, 11, 15, 16, 12, 8, 0], felled false
+[16:57:10] [parity/INFO]: [parity]   terralith: flower/lavender/main_tree wood 9 -> 0, leaves 53 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:57:10] [parity/INFO]: [selftest] PASS terralith flower/lavender/main_tree: no leaf floats after the tree is felled and the leaves decayed leaves 53 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:57:10] [parity/INFO]: [parity]   terralith: forest/flower/cloud_tree not placed: [Placed "terralith:forest/flower/cloud_tree" at 32, -59, 320]
+[16:57:11] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 29688ms or 2968 ticks behind
+[16:57:11] [parity/INFO]: [parity]   terralith: birch/cloud_tree_tall wood 17 -> 0, leaves 63 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:57:11] [parity/INFO]: [selftest] PASS terralith birch/cloud_tree_tall: no leaf floats after the tree is felled and the leaves decayed leaves 63 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:57:11] [Render thread/INFO]: [selftest] step 5/6 screen=null
+[16:57:12] [parity/INFO]: [parity]   terralith: enchanted/jungle_tree wood 10 -> 0, leaves 65 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:57:12] [parity/INFO]: [selftest] PASS terralith enchanted/jungle_tree: no leaf floats after the tree is felled and the leaves decayed leaves 65 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:57:13] [parity/INFO]: [parity]   terralith: enchanted/big_tree wood 117 -> 0, leaves 451 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:57:13] [parity/INFO]: [selftest] PASS terralith enchanted/big_tree: no leaf floats after the tree is felled and the leaves decayed leaves 451 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:57:15] [parity/INFO]: [parity]   terralith: flower/white/twilight_tree wood 19 -> 0, leaves 87 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:57:15] [parity/INFO]: [selftest] PASS terralith flower/white/twilight_tree: no leaf floats after the tree is felled and the leaves decayed leaves 87 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:57:16] [parity/INFO]: [parity]   terralith: coastal/big_hawaii wood 16 -> 0, leaves 76 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:57:16] [parity/INFO]: [selftest] PASS terralith coastal/big_hawaii: no leaf floats after the tree is felled and the leaves decayed leaves 76 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:57:17] [parity/INFO]: [parity]   terralith: taiga/birch/cloud_tree wood 9 -> 0, leaves 30 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:57:17] [parity/INFO]: [selftest] PASS terralith taiga/birch/cloud_tree: no leaf floats after the tree is felled and the leaves decayed leaves 30 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:57:19] [parity/INFO]: [parity]   terralith: swamp/ice/small/swamp_special_small wood 10 -> 0, leaves 12 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:57:19] [parity/INFO]: [selftest] PASS terralith swamp/ice/small/swamp_special_small: no leaf floats after the tree is felled and the leaves decayed leaves 12 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:57:20] [parity/INFO]: [parity]   terralith: swamp/orchid/small/swamp_special_small not placed: [Failed to place feature]
+[16:57:21] [Render thread/INFO]: Loaded 7 advancements
+[16:57:21] [parity/INFO]: [parity]   terralith: skylands/mega_tree wood 117 -> 0, leaves 667 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:57:21] [parity/INFO]: [selftest] PASS terralith skylands/mega_tree: no leaf floats after the tree is felled and the leaves decayed leaves 667 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:57:23] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 1204ms or 120 ticks behind
+[16:57:24] [parity/INFO]: [parity]   terralith: skylands/winter/mega_spruce wood 113 -> 0, leaves 727 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:57:24] [parity/INFO]: [selftest] PASS terralith skylands/winter/mega_spruce: no leaf floats after the tree is felled and the leaves decayed leaves 727 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:57:25] [parity/INFO]: [parity]   terralith: jungle/amethyst/tree_2x2 wood 136 -> 0, leaves 624 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:57:25] [parity/INFO]: [selftest] PASS terralith jungle/amethyst/tree_2x2: no leaf floats after the tree is felled and the leaves decayed leaves 624 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:57:26] [parity/INFO]: [parity]   terralith: shrubland/hot/small_tree wood 5 -> 0, leaves 17 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:57:26] [parity/INFO]: [selftest] PASS terralith shrubland/hot/small_tree: no leaf floats after the tree is felled and the leaves decayed leaves 17 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:57:27] [parity/INFO]: [parity]   terralith: forest/vanilla/oak wood 8 -> 0, leaves 57 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:57:27] [parity/INFO]: [selftest] PASS terralith forest/vanilla/oak: no leaf floats after the tree is felled and the leaves decayed leaves 57 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:57:28] [Render thread/INFO]: Loaded 9 advancements
+[16:57:29] [parity/INFO]: [parity]   terralith: flower/blue/main_tree wood 18 -> 0, leaves 103 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:57:29] [parity/INFO]: [selftest] PASS terralith flower/blue/main_tree: no leaf floats after the tree is felled and the leaves decayed leaves 103 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:57:30] [parity/INFO]: [parity]   terralith: flower/blue/blue_tree wood 10 -> 0, leaves 90 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:57:30] [parity/INFO]: [selftest] PASS terralith flower/blue/blue_tree: no leaf floats after the tree is felled and the leaves decayed leaves 90 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:57:31] [parity/INFO]: [parity]   terralith: highlands/alpine/pine wood 6 -> 0, leaves 103 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:57:31] [parity/INFO]: [selftest] PASS terralith highlands/alpine/pine: no leaf floats after the tree is felled and the leaves decayed leaves 103 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:57:32] [Render thread/INFO]: [selftest] step 5/6 screen=null
+[16:57:32] [parity/INFO]: [parity]   terralith: highlands/forest/tree_maple_cold wood 11 -> 0, leaves 50 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:57:32] [parity/INFO]: [selftest] PASS terralith highlands/forest/tree_maple_cold: no leaf floats after the tree is felled and the leaves decayed leaves 50 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:57:33] [Render thread/INFO]: Loaded 11 advancements
+[16:57:33] [parity/INFO]: [parity]   terralith: birch/trees_forest wood 11 -> 0, leaves 30 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:57:33] [parity/INFO]: [selftest] PASS terralith birch/trees_forest: no leaf floats after the tree is felled and the leaves decayed leaves 30 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:57:35] [parity/INFO]: [parity]   terralith: mountains/emerald/trees/mid/spruce_mid wood 11 -> 0, leaves 166 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:57:35] [parity/INFO]: [selftest] PASS terralith mountains/emerald/trees/mid/spruce_mid: no leaf floats after the tree is felled and the leaves decayed leaves 166 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:57:36] [parity/INFO]: [parity]   terralith: cave/jungle/tree_lollipop wood 6 -> 0, leaves 99 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:57:36] [parity/INFO]: [selftest] PASS terralith cave/jungle/tree_lollipop: no leaf floats after the tree is felled and the leaves decayed leaves 99 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:57:37] [parity/INFO]: [parity]   terralith: cave/jungle/tree_pompom wood 9 -> 0, leaves 227 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:57:37] [parity/INFO]: [selftest] PASS terralith cave/jungle/tree_pompom: no leaf floats after the tree is felled and the leaves decayed leaves 227 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:57:38] [Render thread/INFO]: Loaded 13 advancements
+[16:57:39] [parity/INFO]: [parity]   terralith: yosemite/oak_mega wood 11 -> 0, leaves 171 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:57:39] [parity/INFO]: [selftest] PASS terralith yosemite/oak_mega: no leaf floats after the tree is felled and the leaves decayed leaves 171 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:57:39] [Render thread/INFO]: Loaded 15 advancements
+[16:57:39] [parity/INFO]: [parity]   terralith: yellowstone/spruce_big wood 11 -> 0, leaves 212 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:57:39] [parity/INFO]: [selftest] PASS terralith yellowstone/spruce_big: no leaf floats after the tree is felled and the leaves decayed leaves 212 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:57:41] [parity/INFO]: [parity]   terralith: snowy/mega_spruce wood 81 -> 0, leaves 883 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:57:41] [parity/INFO]: [selftest] PASS terralith snowy/mega_spruce: no leaf floats after the tree is felled and the leaves decayed leaves 883 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:57:42] [parity/INFO]: [parity]   terralith: swamp/vanilla/tree left after the fall (relative to the foot): 6,6,-2 d7 pfalse mangrove_leaves; -1,1,-1 d7 pfalse mangrove_leaves;
+[16:57:42] [parity/INFO]: [parity]   terralith: swamp/vanilla/tree wood 14 -> 0, leaves 276 (persistent 0) -> 2 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:57:42] [parity/INFO]: [selftest] PASS terralith swamp/vanilla/tree: no leaf floats after the tree is felled and the leaves decayed leaves 276 (persistent 0) -> 2 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:57:43] [parity/INFO]: [parity]   terralith: savanna/shattered/oak_mutated wood 37 -> 0, leaves 77 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:57:43] [parity/INFO]: [selftest] PASS terralith savanna/shattered/oak_mutated: no leaf floats after the tree is felled and the leaves decayed leaves 77 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:57:44] [parity/INFO]: [parity]   terralith: pale/tree_small wood 21 -> 1, leaves 82 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:57:44] [parity/INFO]: [selftest] PASS terralith pale/tree_small: no leaf floats after the tree is felled and the leaves decayed leaves 82 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:57:46] [parity/INFO]: [parity]   terralith: pale/tree_large wood 67 -> 4, leaves 119 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:57:46] [parity/INFO]: [selftest] PASS terralith pale/tree_large: no leaf floats after the tree is felled and the leaves decayed leaves 119 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:57:47] [parity/INFO]: [parity]   terralith: highlands/temperate/dark_oak (stale distances) wood 5 -> 0, leaves 19 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:57:47] [parity/INFO]: [selftest] PASS terralith highlands/temperate/dark_oak (stale distances): no leaf floats after the tree is felled and the leaves decayed leaves 19 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:57:48] [parity/INFO]: [parity]   terralith: flower/white/cloud_tree_bending (stale distances) wood 15 -> 0, leaves 188 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:57:48] [parity/INFO]: [selftest] PASS terralith flower/white/cloud_tree_bending (stale distances): no leaf floats after the tree is felled and the leaves decayed leaves 188 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:57:50] [parity/INFO]: [parity]   terralith: jungle/vanilla/fancy_oak_bend (stale distances) wood 11 -> 0, leaves 125 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:57:50] [parity/INFO]: [selftest] PASS terralith jungle/vanilla/fancy_oak_bend (stale distances): no leaf floats after the tree is felled and the leaves decayed leaves 125 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:57:51] [parity/INFO]: [parity]   terralith: coastal/bending_acacia left after the fall (relative to the foot): 1,10,-10 d7 pfalse acacia_leaves; 3,10,0 d7 pfalse acacia_leaves; 1,5,1 d7 pfalse acacia_leaves; 2,5,1 d7 pfalse acacia_leaves; 2,10,1 d7 pfalse acacia_leaves; 2,6,2 d7 pfalse acacia_leaves; 3,6,2 d7 pfalse acacia_leaves; 3,9,2 d7 pfalse acacia_leaves; 3,10,2 d7 pfalse acacia_leaves;
+[16:57:52] [Render thread/INFO]: [selftest] step 5/6 screen=null
+[16:57:52] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 1241ms or 124 ticks behind
+[16:57:52] [parity/INFO]: [parity]   terralith: coastal/bending_acacia (stale distances) wood 15 -> 0, leaves 324 (persistent 0) -> 9 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:57:52] [parity/INFO]: [selftest] PASS terralith coastal/bending_acacia (stale distances): no leaf floats after the tree is felled and the leaves decayed leaves 324 (persistent 0) -> 9 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:57:54] [parity/INFO]: [parity]   terralith: jungle/amethyst/acacia_azalea (stale distances) wood 9 -> 0, leaves 97 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:57:54] [parity/INFO]: [selftest] PASS terralith jungle/amethyst/acacia_azalea (stale distances): no leaf floats after the tree is felled and the leaves decayed leaves 97 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:57:56] [Render thread/INFO]: Loaded 17 advancements
+[16:57:56] [parity/INFO]: [parity]   terralith: canyon/red_sandstone/palm_1 (stale distances) wood 9 -> 0, leaves 30 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:57:56] [parity/INFO]: [selftest] PASS terralith canyon/red_sandstone/palm_1 (stale distances): no leaf floats after the tree is felled and the leaves decayed leaves 30 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:57:58] [parity/INFO]: [parity]   terralith: cave/jungle/cherry_tree (stale distances) wood 20 -> 0, leaves 193 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:57:58] [parity/INFO]: [selftest] PASS terralith cave/jungle/cherry_tree (stale distances): no leaf floats after the tree is felled and the leaves decayed leaves 193 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:57:59] [parity/INFO]: [parity]   terralith: dark/dark_oak (stale distances) wood 66 -> 0, leaves 219 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:57:59] [parity/INFO]: [selftest] PASS terralith dark/dark_oak (stale distances): no leaf floats after the tree is felled and the leaves decayed leaves 219 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:58:00] [parity/INFO]: [parity]   terralith: jungle/amethyst/tree_2x2_azalea (stale distances) wood 49 -> 0, leaves 159 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:58:00] [parity/INFO]: [selftest] PASS terralith jungle/amethyst/tree_2x2_azalea (stale distances): no leaf floats after the tree is felled and the leaves decayed leaves 159 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:58:00] [parity/INFO]: [parity]   terralith: sakura/tree_roof_cherry (stale distances) wood 18 -> 0, leaves 239 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:58:00] [parity/INFO]: [selftest] PASS terralith sakura/tree_roof_cherry (stale distances): no leaf floats after the tree is felled and the leaves decayed leaves 239 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:58:01] [parity/INFO]: [parity]   terralith: sakura/tree_huge_cherry (stale distances) wood 94 -> 0, leaves 1873 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:58:01] [parity/INFO]: [selftest] PASS terralith sakura/tree_huge_cherry (stale distances): no leaf floats after the tree is felled and the leaves decayed leaves 1873 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:58:02] [parity/INFO]: [parity]   terralith: forest/vanilla/fancy_oak (stale distances) wood 33 -> 0, leaves 423 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:58:02] [parity/INFO]: [selftest] PASS terralith forest/vanilla/fancy_oak (stale distances): no leaf floats after the tree is felled and the leaves decayed leaves 423 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:58:03] [parity/INFO]: [parity]   terralith: savanna/shattered/med/oak_med (stale distances) wood 47 -> 0, leaves 112 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:58:03] [parity/INFO]: [selftest] PASS terralith savanna/shattered/med/oak_med (stale distances): no leaf floats after the tree is felled and the leaves decayed leaves 112 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:58:05] [parity/INFO]: [parity]   terralith: forest/flower/mid/oak_mid_m (stale distances) wood 12 -> 0, leaves 250 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:58:05] [parity/INFO]: [selftest] PASS terralith forest/flower/mid/oak_mid_m (stale distances): no leaf floats after the tree is felled and the leaves decayed leaves 250 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:58:05] [parity/INFO]: [parity]   terralith: cave/jungle/tree_very_large has no foot near the ground (20 wood)
+[16:58:06] [parity/INFO]: [parity]   terralith: highlands/arid/tree (stale distances) wood 5 -> 0, leaves 34 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:58:06] [parity/INFO]: [selftest] PASS terralith highlands/arid/tree (stale distances): no leaf floats after the tree is felled and the leaves decayed leaves 34 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:58:07] [parity/INFO]: [parity]   terralith: dark/twilight_tree (stale distances) wood 20 -> 0, leaves 83 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:58:07] [parity/INFO]: [selftest] PASS terralith dark/twilight_tree (stale distances): no leaf floats after the tree is felled and the leaves decayed leaves 83 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:58:08] [parity/INFO]: [parity]   terralith: enchanted/enchanted_oak left after the fall (relative to the foot): 0,4,-2 d3 ptrue dark_oak_leaves; 1,4,-2 d2 ptrue dark_oak_leaves; 2,4,-2 d3 ptrue dark_oak_leaves; -1,4,-1 d3 ptrue dark_oak_leaves; 0,4,-1 d2 ptrue dark_oak_leaves; 1,4,-1 d1 ptrue dark_oak_leaves; 2,4,-1 d2 ptrue dark_oak_leaves; 3,4,-1 d3 ptrue dark_oak_leaves; 0,5,-1 d3 ptrue dark_oak_leaves; 1,5,-1 d2 ptrue dark_oak_leaves; 2,5,-1 d3 ptrue dark_oak_leaves; -1,4,0 d2 ptrue dark_oak_leaves;
+[16:58:08] [Render thread/INFO]: Loaded 21 advancements
+[16:58:10] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 1254ms or 125 ticks behind
+[16:58:12] [Render thread/INFO]: [selftest] step 5/6 screen=null
+[16:58:27] [parity/INFO]: [parity]   terralith: enchanted/enchanted_oak (stale distances) wood 5 -> 4, leaves 29 (persistent 29) -> 29 (persistent 29) -> after decay 29 (persistent 29, natural 0), distance histogram [0, 5, 12, 12, 0, 0, 0, 0], felled false, scan: build: 0 crown faces on 4 logs
+[16:58:27] [parity/INFO]: [selftest] FAIL terralith enchanted/enchanted_oak (stale distances): no leaf floats after the tree is felled and the leaves decayed leaves 29 (persistent 29) -> 29 -> 29 (persistent 29, natural 0), distances [0, 5, 12, 12, 0, 0, 0, 0], felled false
+[16:58:27] [parity/INFO]: [parity]   terralith: flower/lavender/flower left after the fall (relative to the foot): -4,22,-3 d6 ptrue acacia_leaves; -3,22,-3 d5 ptrue acacia_leaves; -2,22,-3 d4 ptrue acacia_leaves; -1,22,-3 d5 ptrue acacia_leaves; 0,22,-3 d6 ptrue acacia_leaves; -5,22,-2 d6 ptrue acacia_leaves; -4,22,-2 d5 ptrue acacia_leaves; -3,22,-2 d4 ptrue acacia_leaves; -2,22,-2 d3 ptrue acacia_leaves; -1,22,-2 d4 ptrue acacia_leaves; 0,22,-2 d5 ptrue acacia_leaves; 1,22,-2 d6 ptrue acacia_leaves;
+[16:58:32] [Render thread/INFO]: [selftest] step 5/6 screen=null
+[16:58:44] [parity/INFO]: [parity]   terralith: flower/lavender/flower (stale distances) wood 22 -> 21, leaves 45 (persistent 45) -> 45 (persistent 45) -> after decay 45 (persistent 45, natural 0), distance histogram [0, 1, 4, 8, 12, 12, 8, 0], felled false, scan: build: 0 crown faces on 21 logs
+[16:58:44] [parity/INFO]: [selftest] FAIL terralith flower/lavender/flower (stale distances): no leaf floats after the tree is felled and the leaves decayed leaves 45 (persistent 45) -> 45 -> 45 (persistent 45, natural 0), distances [0, 1, 4, 8, 12, 12, 8, 0], felled false
+[16:58:45] [parity/INFO]: [parity]   terralith: flower/lavender/main_tree (stale distances) wood 12 -> 0, leaves 64 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:58:45] [parity/INFO]: [selftest] PASS terralith flower/lavender/main_tree (stale distances): no leaf floats after the tree is felled and the leaves decayed leaves 64 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:58:45] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 24258ms or 2425 ticks behind
+[16:58:45] [parity/INFO]: [parity]   terralith: forest/flower/cloud_tree left after the fall (relative to the foot): -3,11,-2 d1 pfalse azalea_leaves; -2,11,-2 d1 pfalse azalea_leaves; -1,11,-2 d1 pfalse azalea_leaves; -4,12,-2 d1 pfalse azalea_leaves; -3,12,-2 d1 pfalse flowering_azalea_leaves; -2,12,-2 d1 pfalse azalea_leaves; -1,12,-2 d1 pfalse azalea_leaves; -4,11,-1 d1 pfalse azalea_leaves; -3,11,-1 d1 pfalse azalea_leaves; -2,11,-1 d1 pfalse azalea_leaves; -1,11,-1 d1 pfalse azalea_leaves; 0,11,-1 d1 pfalse azalea_leaves;
+[16:58:52] [Render thread/INFO]: [selftest] step 5/6 screen=null
+[16:59:01] [parity/INFO]: [parity]   terralith: forest/flower/cloud_tree (stale distances) wood 11 -> 10, leaves 52 (persistent 0) -> 52 (persistent 0) -> after decay 52 (persistent 0, natural 52), distance histogram [0, 52, 0, 0, 0, 0, 0, 0], felled false, scan: build: 1 crown faces on 10 logs
+[16:59:01] [parity/INFO]: [selftest] FAIL terralith forest/flower/cloud_tree (stale distances): no leaf floats after the tree is felled and the leaves decayed leaves 52 (persistent 0) -> 52 -> 52 (persistent 0, natural 52), distances [0, 52, 0, 0, 0, 0, 0, 0], felled false
+[16:59:01] [parity/INFO]: [parity]   terralith: birch/cloud_tree_tall (stale distances) wood 13 -> 0, leaves 56 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:59:01] [parity/INFO]: [selftest] PASS terralith birch/cloud_tree_tall (stale distances): no leaf floats after the tree is felled and the leaves decayed leaves 56 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:59:02] [parity/INFO]: [parity]   terralith: enchanted/jungle_tree (stale distances) wood 14 -> 0, leaves 62 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:59:02] [parity/INFO]: [selftest] PASS terralith enchanted/jungle_tree (stale distances): no leaf floats after the tree is felled and the leaves decayed leaves 62 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:59:03] [parity/INFO]: [parity]   terralith: enchanted/big_tree (stale distances) wood 123 -> 0, leaves 746 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:59:03] [parity/INFO]: [selftest] PASS terralith enchanted/big_tree (stale distances): no leaf floats after the tree is felled and the leaves decayed leaves 746 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:59:03] [parity/INFO]: [parity]   terralith: flower/white/twilight_tree (stale distances) wood 18 -> 0, leaves 86 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:59:03] [parity/INFO]: [selftest] PASS terralith flower/white/twilight_tree (stale distances): no leaf floats after the tree is felled and the leaves decayed leaves 86 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:59:04] [parity/INFO]: [parity]   terralith: coastal/big_hawaii (stale distances) wood 12 -> 0, leaves 98 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:59:04] [parity/INFO]: [selftest] PASS terralith coastal/big_hawaii (stale distances): no leaf floats after the tree is felled and the leaves decayed leaves 98 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:59:04] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 8126ms or 812 ticks behind
+[16:59:05] [parity/INFO]: [parity]   terralith: taiga/birch/cloud_tree (stale distances) wood 12 -> 0, leaves 60 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:59:05] [parity/INFO]: [selftest] PASS terralith taiga/birch/cloud_tree (stale distances): no leaf floats after the tree is felled and the leaves decayed leaves 60 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:59:06] [parity/INFO]: [parity]   terralith: swamp/ice/small/swamp_special_small (stale distances) wood 5 -> 0, leaves 6 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:59:06] [parity/INFO]: [selftest] PASS terralith swamp/ice/small/swamp_special_small (stale distances): no leaf floats after the tree is felled and the leaves decayed leaves 6 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:59:07] [parity/INFO]: [parity]   terralith: swamp/orchid/small/swamp_special_small not placed: [Failed to place feature]
+[16:59:08] [parity/INFO]: [parity]   terralith: skylands/mega_tree (stale distances) wood 101 -> 0, leaves 727 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:59:08] [parity/INFO]: [selftest] PASS terralith skylands/mega_tree (stale distances): no leaf floats after the tree is felled and the leaves decayed leaves 727 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:59:09] [parity/INFO]: [parity]   terralith: skylands/winter/mega_spruce (stale distances) wood 109 -> 0, leaves 399 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:59:09] [parity/INFO]: [selftest] PASS terralith skylands/winter/mega_spruce (stale distances): no leaf floats after the tree is felled and the leaves decayed leaves 399 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:59:11] [parity/INFO]: [parity]   terralith: jungle/amethyst/tree_2x2 (stale distances) wood 178 -> 0, leaves 639 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:59:11] [parity/INFO]: [selftest] PASS terralith jungle/amethyst/tree_2x2 (stale distances): no leaf floats after the tree is felled and the leaves decayed leaves 639 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:59:12] [Render thread/INFO]: [selftest] step 5/6 screen=null
+[16:59:12] [parity/INFO]: [parity]   terralith: shrubland/hot/small_tree (stale distances) wood 4 -> 0, leaves 20 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:59:12] [parity/INFO]: [selftest] PASS terralith shrubland/hot/small_tree (stale distances): no leaf floats after the tree is felled and the leaves decayed leaves 20 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:59:13] [parity/INFO]: [parity]   terralith: forest/vanilla/oak (stale distances) wood 7 -> 0, leaves 54 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:59:13] [parity/INFO]: [selftest] PASS terralith forest/vanilla/oak (stale distances): no leaf floats after the tree is felled and the leaves decayed leaves 54 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:59:14] [parity/INFO]: [parity]   terralith: flower/blue/main_tree (stale distances) wood 20 -> 0, leaves 80 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:59:14] [parity/INFO]: [selftest] PASS terralith flower/blue/main_tree (stale distances): no leaf floats after the tree is felled and the leaves decayed leaves 80 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:59:16] [parity/INFO]: [parity]   terralith: flower/blue/blue_tree (stale distances) wood 14 -> 0, leaves 90 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:59:16] [parity/INFO]: [selftest] PASS terralith flower/blue/blue_tree (stale distances): no leaf floats after the tree is felled and the leaves decayed leaves 90 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:59:17] [parity/INFO]: [parity]   terralith: highlands/alpine/pine (stale distances) wood 5 -> 0, leaves 67 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:59:17] [parity/INFO]: [selftest] PASS terralith highlands/alpine/pine (stale distances): no leaf floats after the tree is felled and the leaves decayed leaves 67 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:59:18] [parity/INFO]: [parity]   terralith: highlands/forest/tree_maple_cold (stale distances) wood 13 -> 0, leaves 50 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:59:18] [parity/INFO]: [selftest] PASS terralith highlands/forest/tree_maple_cold (stale distances): no leaf floats after the tree is felled and the leaves decayed leaves 50 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:59:19] [parity/INFO]: [parity]   terralith: birch/trees_forest (stale distances) wood 7 -> 0, leaves 30 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:59:19] [parity/INFO]: [selftest] PASS terralith birch/trees_forest (stale distances): no leaf floats after the tree is felled and the leaves decayed leaves 30 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:59:20] [parity/INFO]: [parity]   terralith: mountains/emerald/trees/mid/spruce_mid (stale distances) wood 12 -> 0, leaves 191 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:59:20] [parity/INFO]: [selftest] PASS terralith mountains/emerald/trees/mid/spruce_mid (stale distances): no leaf floats after the tree is felled and the leaves decayed leaves 191 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:59:21] [parity/INFO]: [parity]   terralith: cave/jungle/tree_lollipop (stale distances) wood 6 -> 0, leaves 90 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:59:21] [parity/INFO]: [selftest] PASS terralith cave/jungle/tree_lollipop (stale distances): no leaf floats after the tree is felled and the leaves decayed leaves 90 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:59:22] [Render thread/INFO]: Loaded 23 advancements
+[16:59:23] [parity/INFO]: [parity]   terralith: cave/jungle/tree_pompom (stale distances) wood 13 -> 0, leaves 328 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:59:23] [parity/INFO]: [selftest] PASS terralith cave/jungle/tree_pompom (stale distances): no leaf floats after the tree is felled and the leaves decayed leaves 328 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:59:24] [parity/INFO]: [parity]   terralith: yosemite/oak_mega (stale distances) wood 13 -> 0, leaves 143 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:59:24] [parity/INFO]: [selftest] PASS terralith yosemite/oak_mega (stale distances): no leaf floats after the tree is felled and the leaves decayed leaves 143 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:59:25] [parity/INFO]: [parity]   terralith: yellowstone/spruce_big (stale distances) wood 15 -> 0, leaves 117 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:59:25] [parity/INFO]: [selftest] PASS terralith yellowstone/spruce_big (stale distances): no leaf floats after the tree is felled and the leaves decayed leaves 117 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:59:26] [parity/INFO]: [parity]   terralith: snowy/mega_spruce (stale distances) wood 89 -> 0, leaves 883 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:59:26] [parity/INFO]: [selftest] PASS terralith snowy/mega_spruce (stale distances): no leaf floats after the tree is felled and the leaves decayed leaves 883 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:59:28] [parity/INFO]: [parity]   terralith: swamp/vanilla/tree (stale distances) wood 7 -> 0, leaves 119 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:59:28] [parity/INFO]: [selftest] PASS terralith swamp/vanilla/tree (stale distances): no leaf floats after the tree is felled and the leaves decayed leaves 119 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:59:29] [parity/INFO]: [parity]   terralith: savanna/shattered/oak_mutated (stale distances) wood 14 -> 0, leaves 41 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:59:29] [parity/INFO]: [selftest] PASS terralith savanna/shattered/oak_mutated (stale distances): no leaf floats after the tree is felled and the leaves decayed leaves 41 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:59:30] [parity/INFO]: [parity]   terralith: pale/tree_small (stale distances) wood 18 -> 1, leaves 77 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:59:30] [parity/INFO]: [selftest] PASS terralith pale/tree_small (stale distances): no leaf floats after the tree is felled and the leaves decayed leaves 77 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:59:31] [parity/INFO]: [parity]   terralith: pale/tree_large (stale distances) wood 62 -> 4, leaves 117 (persistent 0) -> 0 (persistent 0) -> after decay 0 (persistent 0, natural 0), distance histogram [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:59:31] [parity/INFO]: [selftest] PASS terralith pale/tree_large (stale distances): no leaf floats after the tree is felled and the leaves decayed leaves 117 (persistent 0) -> 0 -> 0 (persistent 0, natural 0), distances [0, 0, 0, 0, 0, 0, 0, 0], felled true
+[16:59:31] [parity/INFO]: [selftest] PASS terralith: at least one tree was placed 94 trees
+[16:59:32] [Render thread/INFO]: [selftest] step 5/6 screen=null
+[16:59:33] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 1212ms or 121 ticks behind
+[16:59:35] [parity/INFO]: [parity]   terralith: village/desert/houses/farm1 trunk 159, -55, 258, wood 127 -> 126, leaves 537 (persistent 128) -> 537 (persistent 128) -> after decay 537 (persistent 128, natural 409), leaves with no log within 3 (count:list) 65: -7,2,-8 d7 P flowering_azalea_leaves; 8,2,-8 d7 P flowering_azalea_leaves; 9,2,-8 d7 P flowering_azalea_leaves; -7,3,-8 d7 P flowering_azalea_leaves; -3,3,-8 d7 P flowering_azalea_leaves; 8,3,-8 d7 P flowering_azalea_leaves; 9,3,-8 d7 P flowering_azalea_leaves; -7,3,-7 d7 P flowering_azalea_leaves; -3,3,-7 d7 P azalea_leaves; 8,3,-7 d7 P flowering_azalea_leaves; 9,3,-7 d7 P flowering_azalea_leaves; -3,3,-6 d7 P azalea_leaves; -6,4,-6 d7 P flowering_azalea_leaves; -4,4,-6 d7 P flowering_azalea_leaves; 9,4,-6 d7 P flowering_azalea_leaves; -5,4,-5 d7 P flowering_azalea_leaves; -4,4,-5 d7 P flowe
+[16:59:35] [parity/INFO]: [selftest] FAIL terralith village/desert/houses/farm1: leaves of the felled tree don't float persistent 128 -> 128, with no log within 3: 65
+[16:59:38] [parity/INFO]: [parity]   terralith: village/desert/houses/fisherman1 trunk 211, -51, 255, wood 50 -> 45, leaves 191 (persistent 0) -> 93 (persistent 0) -> after decay 93 (persistent 0, natural 93), leaves with no log within 3 (count:list) 0:
+[16:59:38] [parity/INFO]: [selftest] PASS terralith village/desert/houses/fisherman1: leaves of the felled tree don't float persistent 0 -> 0, with no log within 3: 0
+[16:59:38] [parity/INFO]: [parity] group terralith took 213 s
+[16:59:38] [Render thread/INFO]: Stopping!
+[16:59:38] [Server thread/INFO]: Builder lost connection: Disconnected
+[16:59:38] [Server thread/INFO]: Builder left the game
+[16:59:38] [Server thread/INFO]: Stopping singleplayer server as player logged out
+[16:59:38] [Server thread/INFO]: Stopping server
+[16:59:38] [Server thread/INFO]: Saving players
+[16:59:38] [Server thread/INFO]: Saving worlds
+[16:59:39] [Server thread/INFO]: Saving chunks for level 'ServerLevel[vanilla_timbertest]'/minecraft:overworld
+[16:59:39] [Server thread/INFO]: Saving chunks for level 'ServerLevel[vanilla_timbertest]'/minecraft:the_end
+[16:59:39] [Server thread/INFO]: Saving chunks for level 'ServerLevel[vanilla_timbertest]'/minecraft:the_nether
+[16:59:39] [Server thread/INFO]: ThreadedAnvilChunkStorage (vanilla_timbertest-1796482547666): All chunks are saved
+[16:59:39] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[16:59:39] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[16:59:39] [Server thread/INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
