@@ -3940,6 +3940,10 @@ final class Parity {
         await(chips);
         check("chopsheet " + n + ": chips of the cell " + (n == 0 ? "are the log's own" : "are stripped wood"), n == 0 ? !chips.join().contains("stripped") : chips.join().contains("stripped"), chips.join());
         check("chopsheet " + n + ": core quads of the cut cell " + (n == 0 ? "absent (whole)" : "narrower than a block"), n == 0 ? span < 0 : span > 0 && span < 0.999f, "span " + span);
+        CompletableFuture<java.util.List<String>> dump = new CompletableFuture<>();
+        client(mc -> dump.complete(io.github.profetgit.vanillatimber.client.ChopModels.dumpCell(mc.level, cell)));
+        await(dump);
+        for (String line : dump.join()) check("chopsheet " + n + " quad", true, line);
     }
 *///?}
 //? if !fabric && >=1.21.11 {
@@ -3988,6 +3992,10 @@ final class Parity {
                 //coreSpan(n);
 //? if !fabric && >=1.21.11
                 //coreSpanNeo(n);
+                if (n > 0) client(mc -> {
+                    io.github.profetgit.vanillatimber.client.ChoppedCells.drawn = 0;
+                    io.github.profetgit.vanillatimber.client.ChoppedCells.remesh(p(0, 1, 0));
+                });
                 for (String view : new String[] {"front", "angle"}) {
                     double ox = view.equals("front") ? 0 : 2.4, oz = view.equals("front") ? -3.4 : -2.4;
                     String where = String.format(java.util.Locale.ROOT, "%.3f %.3f %.3f facing %.3f %.3f %.3f", cx + 0.5 + ox, Y + 2.0, cz + 0.5 + oz, cx + 0.5, Y + 1.6, cz + 0.5);
@@ -3997,6 +4005,15 @@ final class Parity {
                     client(mc -> SelfTest.startCapture(shot, 1));
                     tick(6);
                 }
+                // the picture's proof: the world's own renderer (vanilla, Sodium, Embeddium...) asked for the cut cell's
+                // shape when it re-meshed it; Sodium 0.5 without Indium never did, and the log stayed whole (2026-12-05)
+                if (n > 0) {
+                    CompletableFuture<Integer> drawn = new CompletableFuture<>();
+                    client(mc -> drawn.complete(io.github.profetgit.vanillatimber.client.ChoppedCells.drawn));
+                    await(drawn);
+                    check("chopsheet " + n + ": the world renderer drew the cut cell", drawn.join() > 0, "drawn " + drawn.join());
+                }
+                if (n == 3) crackFootprint();
             }
         } finally {
             on(() -> {
@@ -4004,6 +4021,62 @@ final class Parity {
                 return null;
             });
             cfg("chops", 0);
+        }
+    }
+
+    /**
+     * The breaking crack sits on the thin core, not on the whole block around it: the same front view with the crack on
+     * and off; the columns that differ are the crack's footprint, at most the core (a quarter block here) plus a margin.
+     * On Forge 1.x and under Sodium on Fabric 1.20.1/1.21.1 the crack covered the full cube and hung in the air beside the
+     * core (2026-12-05). Frames chop_crack_on / chop_crack_off.
+     */
+    static void crackFootprint() {
+        // the chopsheet's front view: eye 1.62 above Y + 2.0, the cell's centre at Y + 1.5, 3.4 blocks away level
+        double dist = Math.hypot(3.4, 2.0 + 1.62 - 1.5);
+        String where = String.format(java.util.Locale.ROOT, "%.3f %.3f %.3f facing %.3f %.3f %.3f", cx + 0.5, Y + 2.0, cz + 0.5 - 3.4, cx + 0.5, Y + 1.6, cz + 0.5);
+        cmd("tp " + who() + " " + where);
+        Chops.holdResend = true;
+        tick(12);
+        client(mc -> SelfTest.startCapture("chop_crack_on", 1));
+        tick(6);
+        on(() -> {
+            Chops.hideCrack(level, p(0, 1, 0));
+            return null;
+        });
+        tick(6);
+        client(mc -> SelfTest.startCapture("chop_crack_off", 1));
+        tick(6);
+        Chops.holdResend = false;
+        java.nio.file.Path a = SelfTest.framePath("chop_crack_on", 0), b = SelfTest.framePath("chop_crack_off", 0);
+        for (int i = 0; i < 100 && !(java.nio.file.Files.exists(b) && java.nio.file.Files.exists(a)); i++) tick(2);
+        tick(4);
+        CompletableFuture<Integer> fov = new CompletableFuture<>();
+        client(mc -> fov.complete(mc.options.fov().get()));
+        await(fov);
+        try {
+            java.awt.image.BufferedImage on = javax.imageio.ImageIO.read(a.toFile()), off = javax.imageio.ImageIO.read(b.toFile());
+            int w = on.getWidth(), h = on.getHeight(), lo = w, hi = -1;
+            double blockPx = h / 2.0 / Math.tan(Math.toRadians(fov.join() / 2.0)) / (dist - 0.375);
+            // only the cut cell's band (the view looks at its middle) and 1.5 blocks either side: leaves and clouds elsewhere move
+            int y0 = (int) Math.max(0, h / 2.0 - 0.3 * blockPx), y1 = (int) Math.min(h, h / 2.0 + 0.5 * blockPx);
+            int x0 = (int) Math.max(0, w / 2.0 - 1.5 * blockPx), x1 = (int) Math.min(w, w / 2.0 + 1.5 * blockPx);
+            for (int x = x0; x < x1; x++) {
+                int hits = 0;
+                for (int y = y0; y < y1; y++) {
+                    int p = on.getRGB(x, y), q = off.getRGB(x, y);
+                    int d = Math.abs((p >> 16 & 255) - (q >> 16 & 255)) + Math.abs((p >> 8 & 255) - (q >> 8 & 255)) + Math.abs((p & 255) - (q & 255));
+                    if (d > 60) hits++;
+                }
+                if (hits >= Math.max(3, (y1 - y0) / 10)) {
+                    lo = Math.min(lo, x);
+                    hi = Math.max(hi, x);
+                }
+            }
+            double width = hi < lo ? 0 : (hi - lo + 1) / blockPx;
+            check("chopsheet 3: the crack covers only the core", hi >= lo && width <= 0.5,
+                String.format(java.util.Locale.ROOT, "crack %.2f blocks wide (core 0.25), columns %d-%d, %.0f px per block", width, lo, hi, blockPx));
+        } catch (java.io.IOException e) {
+            check("chopsheet 3: the crack covers only the core", false, "frames unreadable: " + e);
         }
     }
 

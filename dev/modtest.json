@@ -10,7 +10,9 @@
     "modtest.tickrate": "{tickrate}",
     "vanilla_timber.selftest.frames": "{frames}",
     "vanilla_timber.selftest.pv": "{pv}",
-    "vanilla_timber.blocklook": "{look}"
+    "vanilla_timber.blocklook": "{look}",
+    "vanilla_timber.sodium05": "{sodium05}",
+    "vanilla_timber.crackfix": "{crackfix}"
   },
   "defaults": {
     "mode": "full",
@@ -20,7 +22,9 @@
     "tickrate": "",
     "frames": "1",
     "pv": "",
-    "look": "true"
+    "look": "true",
+    "sodium05": "true",
+    "crackfix": "true"
   },
   "fabric_api": true,
   "width": 1280,
@@ -434,6 +438,46 @@
         "dev/addons/guita-branches-1.21.1.jar",
         "dev/addons/guita-macu_lib-1.21.1.jar"
       ]
+    },
+    "sodium_old": {
+      "jars": [
+        "dev/addons/renderers/sodium-fabric-*+mc{mc}.jar"
+      ]
+    },
+    "embeddium": {
+      "jars": [
+        "dev/addons/renderers/embeddium-*+mc{mc}.jar"
+      ]
+    },
+    "sodium_neoforge": {
+      "jars": [
+        "dev/addons/renderers/sodium-neoforge-*+mc{mc}.jar"
+      ]
+    },
+    "sodium05_121": {
+      "jars": [
+        "dev/addons/sodium05-1.21.1/sodium-fabric-0.5.11+mc1.21.jar"
+      ]
+    },
+    "iris_old": {
+      "profile": {
+        "1.20.1": "../../../../.cache/studio/clients/SnappyBlocks-1.20.1-fabric-shaders"
+      },
+      "mods": [
+        "sodium-*.jar",
+        "iris-*.jar"
+      ],
+      "shaders": true
+    },
+    "oculus": {
+      "profile": {
+        "1.20.1": "../../../../.cache/studio/clients/SnappyBlocks-1.20.1-fabric-shaders"
+      },
+      "jars": [
+        "dev/addons/renderers/embeddium-*+mc{mc}.jar",
+        "dev/addons/renderers/oculus-mc{mc}-*.jar"
+      ],
+      "shaders": true
     }
   },
   "mp": {

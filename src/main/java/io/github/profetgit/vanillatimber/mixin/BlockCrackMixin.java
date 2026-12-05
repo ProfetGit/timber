@@ -177,9 +177,12 @@ abstract class BlockCrackMixin {
         target = "Lnet/minecraft/client/renderer/block/ModelBlockRenderer;tesselateBlock(Lnet/minecraft/world/level/BlockAndTintGetter;Lnet/minecraft/client/resources/model/BakedModel;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;ZLnet/minecraft/util/RandomSource;JI)V"))
     private void vanilla_timber$core(ModelBlockRenderer renderer, BlockAndTintGetter level, BakedModel model, BlockState state, BlockPos pos, PoseStack pose,
                                      VertexConsumer consumer, boolean cull, RandomSource random, long seed, int overlay, Operation<Void> original) {
+        // a model that hands out only the core: the crack then sits on it with any renderer (with Sodium, Fabric's own
+        // drawer is off and the vanilla one reads getQuads, which knows no position: the crack covered the whole cube)
+        BakedModel core = ChopModels.crackModel(level, model, state, pos);
         ChopModels.cracking(true);
         try {
-            original.call(renderer, level, model, state, pos, pose, consumer, cull, random, seed, overlay);
+            original.call(renderer, level, core != null ? core : model, state, pos, pose, consumer, cull, random, seed, overlay);
         } finally {
             ChopModels.cracking(false);
         }
