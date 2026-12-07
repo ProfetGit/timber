@@ -2274,6 +2274,19 @@ final class Parity {
         tick(40);
         fellAll("families: a plain lower trunk with a stripped top and bark limbs", p(0, 0, 0), s -> path(s).contains("spruce_") && !path(s).endsWith("_leaves"), s -> is(s, "minecraft:spruce_leaves"), s -> false);
 
+        plot();
+        customTree(0, 0, 6, 2, "oak_wood", "oak_leaves");
+        tick(40);
+        fellAll("families: a trunk of bark blocks only, no log", p(0, 0, 0), s -> is(s, "minecraft:oak_wood"), s -> is(s, "minecraft:oak_leaves"), s -> false);
+
+        plot();
+        customTree(0, 0, 8, 2, "acacia_wood", "acacia_leaves");
+        cmd("fill " + at(1, 5, 0) + " " + at(3, 5, 0) + " minecraft:stripped_mangrove_wood");
+        cmd("fill " + at(4, 5, 0) + " " + at(4, 6, 0) + " minecraft:stripped_mangrove_log");
+        cmd("fill " + at(3, 6, -1) + " " + at(5, 7, 1) + " minecraft:acacia_leaves keep");
+        tick(40);
+        fellAll("families: a bark-block trunk with limbs of another wood", p(0, 0, 0), s -> is(s, "minecraft:acacia_wood") || path(s).contains("mangrove_"), s -> is(s, "minecraft:acacia_leaves"), s -> false);
+
         // another wood, and the stripped form of this one, standing against the trunk
         plot();
         customTree(0, 0, 6, 2, "oak_log", "oak_leaves");
@@ -2396,7 +2409,7 @@ final class Parity {
         }
         // whole trees only: the corner and tween features are bare trunk pieces of these
         for (String f : List.of("tree/pine/sylvestris/1", "tree/pine/sylvestris/3", "tree/pine/sylvestris/4", "tree/maple", "tree/ancient_dark_oak", "tree/ancient_copper_beech",
-            "tree/pale_oak_1", "tree/dark_forest_yew")) {
+            "tree/pale_oak_1", "tree/dark_forest_yew", "tree/oak", "tree/forest_oak", "tree/coastal_oak", "tree/eucalypt/purple_bloodwood")) {
             ran += realTree("wythers", "place feature wythers:" + f + " ", 0, f);
         }
         check("realmods: at least one mod's trees were placed", ran > 0, ran + " trees");

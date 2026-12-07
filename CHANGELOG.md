@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.4.36 — 2026-12-07
+
+### Fixed
+- **Trees that mix two kinds of wood fall whole**, such as some of William Wythers' Overhauled Overworld trees (an acacia trunk with mangrove branches, the eucalyptus trees). The branches of the second wood used to stay floating. A different tree standing next to the one you chop still stays up.
+
 ## 2.4.35 — 2026-12-05
 
 ### Fixed
