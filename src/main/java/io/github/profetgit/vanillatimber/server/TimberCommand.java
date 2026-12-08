@@ -13,7 +13,13 @@ import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+//? if <26.4 {
 import net.minecraft.commands.SharedSuggestionProvider;
+//?} else {
+/*import net.minecraft.commands.CommandPermissionLevels;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
+*///?}
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
@@ -26,11 +32,20 @@ import net.minecraft.server.level.ServerPlayer;
  * menu; its buttons run {@code /timber menu <key> <value>}, which sets the key and shows the menu again.
  */
 public final class TimberCommand {
+    //? if <26.4 {
     private static final SuggestionProvider<CommandSourceStack> KEYS = (c, b) -> {
         List<String> names = new ArrayList<>();
         for (Key k : Key.values()) names.add(k.json);
         return SharedSuggestionProvider.suggest(names, b);
     };
+    //?} else {
+    /*// 26.4 sends only wrapped suggestion providers to clients (a bare lambda throws when the command tree is sent)
+    private static final SuggestionProvider<CommandSourceStack> KEYS = SuggestionProviders.serverOnly((server, c, b) -> {
+        List<String> names = new ArrayList<>();
+        for (Key k : Key.values()) names.add(k.json);
+        return SuggestionContext.suggest(names, b);
+    });
+    *///?}
 
     private TimberCommand() {}
 
@@ -45,7 +60,9 @@ public final class TimberCommand {
                 if (r > 0) menu(c.getSource());
                 return r;
             }));
-//? if >=1.21.6 {
+//? if >=26.4 {
+        /*d.register(Commands.literal("timber").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
+*///?} else if >=1.21.6 {
         d.register(Commands.literal("timber").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 //?} else {
         /*d.register(Commands.literal("timber").requires(s -> s.hasPermission(2))

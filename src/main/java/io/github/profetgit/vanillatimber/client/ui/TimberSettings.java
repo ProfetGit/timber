@@ -103,7 +103,11 @@ public final class TimberSettings {
         ClientPacketListener net = mc.getConnection();
         if (net == null || mc.hasSingleplayerServer()) return TimberScreen.Mode.LOCAL;
         if (remote == null) return TimberScreen.Mode.ABSENT;
+        //? if <26.4 {
         return net.getCommands().getRoot().getChild("timber") != null ? TimberScreen.Mode.OPERATOR : TimberScreen.Mode.READ_ONLY;
+        //?} else {
+        /*return !net.commandSuggestions().parse("timber", net.getSuggestionsProvider()).parseResults().getContext().getNodes().isEmpty() ? TimberScreen.Mode.OPERATOR : TimberScreen.Mode.READ_ONLY;
+        *///?}
     }
 
     /**

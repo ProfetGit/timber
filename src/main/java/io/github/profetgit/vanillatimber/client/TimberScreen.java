@@ -80,7 +80,11 @@ public final class TimberScreen extends OptionsSubScreen {
         ClientPacketListener net = mc.getConnection();
         if (net == null || mc.hasSingleplayerServer()) return Mode.LOCAL;
         if (remote == null) return Mode.ABSENT;
+        //? if <26.4 {
         return net.getCommands().getRoot().getChild("timber") != null ? Mode.OPERATOR : Mode.READ_ONLY;
+        //?} else {
+        /*return !net.commandSuggestions().parse("timber", net.getSuggestionsProvider()).parseResults().getContext().getNodes().isEmpty() ? Mode.OPERATOR : Mode.READ_ONLY;
+        *///?}
     }
 
 //? if >=1.21 {

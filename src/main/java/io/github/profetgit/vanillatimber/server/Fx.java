@@ -28,6 +28,18 @@ import net.minecraft.world.phys.Vec3;
 final class Fx {
     private Fx() {}
 
+    // 26.4 groups block sounds by material (SoundEvents.WOOD.breakSound() ...)
+    //? if <26.4 {
+    private static final SoundEvent WOOD_BREAK = SoundEvents.WOOD_BREAK, WOOD_FALL = SoundEvents.WOOD_FALL, WOOD_HIT = SoundEvents.WOOD_HIT;
+    private static final SoundEvent AZALEA_LEAVES_BREAK = SoundEvents.AZALEA_LEAVES_BREAK, WOOL_BREAK = SoundEvents.WOOL_BREAK;
+    //?} else {
+    /*private static final SoundEvent WOOD_BREAK = SoundEvents.WOOD.breakSound().orElseThrow().value();
+    private static final SoundEvent WOOD_FALL = SoundEvents.WOOD.fallSound().orElseThrow().value();
+    private static final SoundEvent WOOD_HIT = SoundEvents.WOOD.hitSound().orElseThrow().value();
+    private static final SoundEvent AZALEA_LEAVES_BREAK = SoundEvents.AZALEA_LEAVES.breakSound().orElseThrow().value();
+    private static final SoundEvent WOOL_BREAK = SoundEvents.WOOL.breakSound().orElseThrow().value();
+    *///?}
+
     static void sound(ServerLevel level, Vec3 at, SoundEvent sound, float volume, float pitch) {
         level.playSound(null, at.x, at.y, at.z, sound, SoundSource.BLOCKS, volume, pitch);
     }
@@ -47,7 +59,9 @@ final class Fx {
 
     /** {@code ^left ^up ^forward} from {@code from} turned by {@code rot} (x pitch, y yaw), the maths /execute uses. */
     static Vec3 local(Vec3 from, Vec2 rot, double left, double up, double forward) {
-        //? if >=26.3 {
+        //? if >=26.4 {
+        /*return new LocalCoordinates.XYZ(left, up, forward).apply(from, rot);
+        *///?} else if >=26.3 {
         return new LocalCoordinates(left, up, forward).apply(from, rot);
         //?} else if >=26.1 {
         /*return Vec3.applyLocalCoordinatesToRotation(rot, new Vec3(left, up, forward)).add(from);
@@ -95,12 +109,12 @@ final class Fx {
     /** The chop: the crack, a puff at the cut, the crown shakes ({@code disp/start}, {@code fx/shake}). */
     static void chop(ServerLevel level, Fall f, Vec3 at) {
         Tree t = f.tree;
-        sound(level, at, SoundEvents.WOOD_BREAK, 1, 0.6f);
+        sound(level, at, WOOD_BREAK, 1, 0.6f);
         particle(level, ParticleTypes.SMALL_GUST, at.add(0, t.hang() ? -0.5 : 0.5, 0), 0.25, 0.2, 0.25, 0, 1);
         if (t.leaf() == null) return;
         Vec3 crown = local(at, 0, t.yaw(), 0, f.lz).add(0, f.cy, 0);
         particle(level, f.leafParticle, crown, f.cr, 0.8, f.cr, 0, 4);
-        sound(level, at.add(0, 3, 0), SoundEvents.AZALEA_LEAVES_BREAK, 0.7f, 1.2f);
+        sound(level, at.add(0, 3, 0), AZALEA_LEAVES_BREAK, 0.7f, 1.2f);
         particle(level, block(t.leaf().getBlock().defaultBlockState()), crown, f.cr, 0.8, f.cr, 0.05, 20);
     }
 
@@ -110,18 +124,18 @@ final class Fx {
      */
     static void instant(ServerLevel level, Fall f, Vec3 at) {
         particle(level, ParticleTypes.SMALL_GUST, at.add(0, 1, 0), 0.5, 0.6, 0.5, 0, 3);
-        sound(level, at, SoundEvents.WOOD_BREAK, 1, 0.6f);
+        sound(level, at, WOOD_BREAK, 1, 0.6f);
         Tree t = f.tree;
         if (t.leaf() == null) return;
         Vec3 crown = local(at, 0, t.yaw(), 0, f.lz).add(0, f.cy, 0);
-        sound(level, crown, SoundEvents.AZALEA_LEAVES_BREAK, 0.8f, 1.1f);
+        sound(level, crown, AZALEA_LEAVES_BREAK, 0.8f, 1.1f);
         particle(level, f.leafParticle, crown, f.cr, 0.8, f.cr, 0, 8);
         particle(level, block(t.leaf().getBlock().defaultBlockState()), crown, f.cr, 0.8, f.cr, 0.05, 40);
     }
 
     /** The trunk lands on the stump after a plunge ({@code fx/land}, {@code land_at}). */
     static void land(ServerLevel level, Fall f, Vec3 at) {
-        sound(level, at, SoundEvents.WOOD_FALL, 1, 0.6f);
+        sound(level, at, WOOD_FALL, 1, 0.6f);
         sound(level, at, SoundEvents.GENERIC_BIG_FALL, 0.6f, 1.1f);
         Vec3 p = local(at, 0, f.tree.yaw(), 0.15, f.lz);
         particle(level, ParticleTypes.SMALL_GUST, p, 0.4, 0.05, 0.4, 0, 3);
@@ -133,7 +147,7 @@ final class Fx {
     }
 
     static void crack(ServerLevel level, Fall f, Vec3 at) {
-        sound(level, at, SoundEvents.WOOD_BREAK, 0.9f, 0.55f);
+        sound(level, at, WOOD_BREAK, 0.9f, 0.55f);
         sound(level, at, SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, 0.3f, 0.9f);
         particle(level, block(f.tree.log()), at.add(0, 0.2, 0), 0.3, 0.1, 0.3, 0, 6);
     }
@@ -143,7 +157,7 @@ final class Fx {
     }
 
     static void thud(ServerLevel level, Vec3 at, float v, float p) {
-        sound(level, at, SoundEvents.WOOD_FALL, v, p);
+        sound(level, at, WOOD_FALL, v, p);
         sound(level, at, SoundEvents.GENERIC_BIG_FALL, v, p);
     }
 
@@ -154,9 +168,9 @@ final class Fx {
     static java.util.List<Vec3> impact(ServerLevel level, Fall f, Vec3 at, double pitch) {
         Tree t = f.tree;
         sound(level, at, SoundEvents.GENERIC_BIG_FALL, 1.6f, 0.6f);
-        sound(level, at, SoundEvents.WOOD_BREAK, 1.2f, 0.5f);
-        sound(level, at, SoundEvents.AZALEA_LEAVES_BREAK, 1.4f, 0.7f);
-        sound(level, at, SoundEvents.AZALEA_LEAVES_BREAK, 1.0f, 1.1f);
+        sound(level, at, WOOD_BREAK, 1.2f, 0.5f);
+        sound(level, at, AZALEA_LEAVES_BREAK, 1.4f, 0.7f);
+        sound(level, at, AZALEA_LEAVES_BREAK, 1.0f, 1.1f);
         java.util.List<Vec3> points = new java.util.ArrayList<>();
         double cw = t.cw() / 1000.0;
         int rs = t.spec().rs(), h = t.spec().h();
@@ -194,7 +208,7 @@ final class Fx {
         sound(level, at, SoundEvents.BUBBLE_COLUMN_BUBBLE_POP, 1.6f, 0.6f);
         sound(level, at, SoundEvents.BUBBLE_COLUMN_BUBBLE_POP, 1.2f, 1.1f);
         sound(level, at, SoundEvents.PUFFER_FISH_BLOW_OUT, 1.2f, 1.0f);
-        sound(level, at, SoundEvents.WOOL_BREAK, 1.2f, 0.6f);
+        sound(level, at, WOOL_BREAK, 1.2f, 0.6f);
         int h = t.spec().h(), step = Math.max(1, h / 24);
         double cw = t.cw() / 1000.0;
         Vec3 p = local(at, pitch, t.yaw(), 0.5, f.lz);
@@ -227,7 +241,7 @@ final class Fx {
 
     /** The trunk bonks a mob: a wooden thunk, a knock on a door, and a few crits. */
     static void bonk(ServerLevel level, Vec3 at) {
-        sound(level, at, SoundEvents.WOOD_HIT, 1f, 0.7f);
+        sound(level, at, WOOD_HIT, 1f, 0.7f);
         sound(level, at, SoundEvents.ZOMBIE_ATTACK_WOODEN_DOOR, 0.3f, 1.5f);
         particle(level, ParticleTypes.CRIT, at, 0.25, 0.3, 0.25, 0.4, 6);
     }
@@ -236,7 +250,7 @@ final class Fx {
     static void ringPop(ServerLevel level, Fall f, Vec3 at, float pp) {
         particle(level, block(f.tree.log()), at, 0.35, 0.35, 0.35, 0.12, 22);
         particle(level, ParticleTypes.SMALL_GUST, at, 0.25, 0.25, 0.25, 0, 2);
-        popSound(level, at, f.pivot(), SoundEvents.WOOD_BREAK, 0.7f, pp);
+        popSound(level, at, f.pivot(), WOOD_BREAK, 0.7f, pp);
         popSound(level, at, f.pivot(), SoundEvents.CHICKEN_EGG, 0.6f, pp + 0.3f);
     }
 
