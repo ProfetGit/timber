@@ -611,8 +611,8 @@ final class Parity {
 
     static void run(String groups) {
         setup();
-        for (String g : java.util.stream.Stream.concat(java.util.Arrays.stream(ALL), java.util.stream.Stream.of("giants_xl", "m8sheet", "chopsheet", "layersheet", "widesheet", "ghosttrace", "looks", "looksdense", "looksdensebefore", "looksbefore", "looksprobe", "looksprobebefore", "looksplants", "looksplantsbefore", "realmods", "guita")).toList()) {
-            if (!((groups.equals("all") && !g.startsWith("looks") && !g.equals("m8sheet") && !g.equals("chopsheet") && !g.equals("layersheet") && !g.equals("widesheet") && !g.equals("ghosttrace") && !g.equals("realmods") && !g.equals("guita")) || ("," + groups + ",").contains("," + g + ","))) continue;
+        for (String g : java.util.stream.Stream.concat(java.util.Arrays.stream(ALL), java.util.stream.Stream.of("giants_xl", "m8sheet", "chopsheet", "layersheet", "widesheet", "ghosttrace", "looks", "looksdense", "looksdensebefore", "looksbefore", "looksprobe", "looksprobebefore", "looksplants", "looksplantsbefore", "realmods", "bop", "guita")).toList()) {
+            if (!((groups.equals("all") && !g.startsWith("looks") && !g.equals("m8sheet") && !g.equals("chopsheet") && !g.equals("layersheet") && !g.equals("widesheet") && !g.equals("ghosttrace") && !g.equals("realmods") && !g.equals("bop") && !g.equals("guita")) || ("," + groups + ",").contains("," + g + ","))) continue;
             long t0 = System.currentTimeMillis();
             SelfTest.group = g;
             try {
@@ -651,6 +651,7 @@ final class Parity {
                     case "modded_fallback" -> moddedFallback();
                     case "families" -> families();
                     case "realmods" -> realMods();
+                    case "bop" -> bopTrees();
                     case "guita" -> guita();
                     case "azaleas" -> azaleas();
                     case "swamps" -> leafWalk("swamp_oak", 12);
@@ -2388,6 +2389,15 @@ final class Parity {
     }
 
     /** Only when named, with the mods installed ({@code --addon naturalist} / {@code wwoo}): their own trees, chopped at the foot. */
+    /** Only when named, with Biomes O' Plenty installed ({@code --addon bop}): its worldgen trees (issue #30, poplar) felled. */
+    static void bopTrees() {
+        int ran = 0;
+        for (String f : List.of("poplar_twiglet_tree", "jacaranda_tree", "big_jacaranda_tree", "fir_tree", "maple_tree", "hellbark_tree", "redwood_tree", "willow_tree")) {
+            ran += realTree("biomesoplenty", "place feature biomesoplenty:" + f + " ", 0, f);
+        }
+        check("bop: at least one tree was placed", ran > 0, ran + " trees");
+    }
+
     static void realMods() {
         int ran = 0;
         for (String f : List.of("maple_forest_tree_big_green_1", "maple_forest_tree_small_orange_1", "frozen_forest_pine_default_tree_big_1",
@@ -2408,7 +2418,7 @@ final class Parity {
         tick(60);
         Predicate<BlockState> wood = s -> path(s).matches(".+_(log|wood|branch)");
         int before = count(wood, 20), leaves = count(Parity::natLeaf, 20);
-        if (before < 4) {
+        if (before < (name.contains("twiglet") ? 1 : 4)) {
             info("  realmods: " + name + " not placed (" + mod + "): " + said);
             return 0;
         }

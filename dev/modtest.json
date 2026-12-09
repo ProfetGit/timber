@@ -325,6 +325,13 @@
     }
   },
   "addons": {
+    "bop": {
+      "jars": [
+        "dev/addons/bop-fabric-26.3.jar",
+        "dev/addons/glitchcore-fabric-26.3.jar",
+        "dev/addons/terrablender-fabric-26.3.jar"
+      ]
+    },
     "naturalist": {
       "jars": [
         "dev/addons/naturalist-biomes.jar",
