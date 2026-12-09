@@ -72,6 +72,19 @@ public final class ChoppedCells {
         any = false;
     }
 
+    /** Self-test: cut cells a world renderer asked for with their position (chunk meshing), since the last reset. */
+    public static volatile int drawn;
+
+    /** A renderer asked for a cut cell's quads (counts for the self-test only). */
+    public static void drew() {
+        drawn++;
+    }
+
+    /** Self-test: re-mesh {@code pos} as a chop would. */
+    public static void remesh(BlockPos pos) {
+        dirty(java.util.Set.of(pos.asLong()));
+    }
+
     /** Self-test: the boxes as the client holds them. */
     public static Map<Long, Integer> snapshot() {
         return new HashMap<>(BOXES);

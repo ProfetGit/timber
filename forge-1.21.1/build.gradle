@@ -48,7 +48,7 @@ def generated = file('../versions/1.21.1-fabric/build/generated/legacy/main/java
 def prep = tasks.register('prepSources', Sync) {
     inputs.file(buildFile)
     from generated
-    exclude 'io/github/profetgit/vanillatimber/platform/fabric/**', 'io/github/profetgit/vanillatimber/platform/neoforge/**', 'io/github/profetgit/vanillatimber/platform/forge/**', 'io/github/profetgit/vanillatimber/mixin/ParticleLightMixin.java', 'io/github/profetgit/vanillatimber/mixin/TerrainChipMixin.java', 'io/github/profetgit/vanillatimber/mixin/BlockCrackMixin.java'
+    exclude 'io/github/profetgit/vanillatimber/platform/fabric/**', 'io/github/profetgit/vanillatimber/platform/neoforge/**', 'io/github/profetgit/vanillatimber/platform/forge/**', 'io/github/profetgit/vanillatimber/mixin/ParticleLightMixin.java', 'io/github/profetgit/vanillatimber/mixin/TerrainChipMixin.java', 'io/github/profetgit/vanillatimber/mixin/BlockCrackMixin.java', 'io/github/profetgit/vanillatimber/mixin/compat/Sodium05Access.java', 'io/github/profetgit/vanillatimber/mixin/compat/Sodium05ChopMixin.java'
     // the parity scene's claim stand-in is Fabric API in the Fabric target's sources: Forge's break event here
     filesMatching('**/selftest/Parity.java') {
         filter { String line ->
@@ -98,7 +98,7 @@ processResources {
     inputs.file(buildFile)
     filesMatching('META-INF/mods.toml') { expand(p) }
     // the Forge-only chop hook (src/.../mixin/forge): the common one is empty in the Fabric target's sources
-    filesMatching('*.mixins.json') { filter { it.replace('"ServerPlayerGameModeMixin"', '"ServerPlayerGameModeMixin",\n    "forge.ForgeChopMixin"') } }
+    filesMatching('*.mixins.json') { filter { it.replace('"ServerPlayerGameModeMixin"', '"ServerPlayerGameModeMixin",\n    "forge.ForgeChopMixin"').replace('"BlockCrackMixin",', '"BlockCrackMixin",\n    "forge.ForgeCrackMixin",') } }
     filesMatching('pack.mcmeta') {
         filter { line -> line.contains('"min_format"') ? '    "pack_format": 34' : (line.contains('"max_format"') ? null : line) }
     }

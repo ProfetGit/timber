@@ -114,7 +114,11 @@ final class RestLight implements BlockQuadOutput {
     public void put(float x, float y, float z, BakedQuad quad, QuadInstance instance) {
         int[] v = new int[8];
         for (int i = 0; i < 4; i++) {
+            //? if <26.4 {
             v[i] = instance.getColor(i);
+            //?} else {
+            /*v[i] = net.minecraft.util.ARGB.scaleRGB(instance.getColor(), instance.getBrightness(i) / 255f);
+            *///?}
             v[4 + i] = instance.getLightCoords(i);
         }
         quads.put(quad, v);

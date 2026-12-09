@@ -120,6 +120,11 @@ public final class SelfTest {
         return captureLeft > 0;
     }
 
+    /** Where frame {@code n} of capture {@code name} is written. */
+    static Path framePath(String name, int n) {
+        return Path.of(OUT, "frames", name, String.format("f%03d.png", n));
+    }
+
     static void startCapture(String name, int frames) {
         captureName = name;
         captureLeft = frames;

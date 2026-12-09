@@ -143,9 +143,9 @@ public final class TreeScan {
                     seen.add(q.asLong());
                     heart.set(nodes.size());
                 } else {
-                    boolean joins = Wood.joins(log, from, s, dy == 1 && dx == 0 && dz == 0);
+                    boolean joins = Wood.joins(log, from, s, dy == 1 && dx == 0 && dz == 0, level.getBlockState(q.below()));
                     // wood that doesn't join from here may still join from the block under it
-                    if (joins || !Wood.sameWood(log, s)) seen.add(q.asLong());
+                    if (joins || !Wood.sameWood(log, s) && !Wood.foreign(log, s)) seen.add(q.asLong());
                     if (!joins || Math.abs(q.getX() - origin.getX()) > radius || Math.abs(q.getZ() - origin.getZ()) > radius) continue;
                     // max_logs is one tree's size, checked once the logs have owners; the flood also walks the touching
                     // trees, and stops for good at four times that
@@ -154,7 +154,7 @@ public final class TreeScan {
                         return no("too big");
                     }
                     floodLogs++;
-                    if (ground(level.getBlockState(q.below()), log, type)) ground.set(nodes.size());
+                    if (Wood.sameWood(log, s) && ground(level.getBlockState(q.below()), log, type)) ground.set(nodes.size());
                     if (protect && placed.holds(level, q) || placed.landedHolds(level, q)) mine.set(nodes.size());
                 }
                 index.put(q.asLong(), nodes.size());

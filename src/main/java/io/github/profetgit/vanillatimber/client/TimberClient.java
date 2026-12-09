@@ -18,6 +18,8 @@ public final class TimberClient {
      */
     public static final boolean DRAW_LOCAL = !"server".equals(System.getProperty("vanilla_timber.draw"));
     private static Platform.Client net;
+    /** Hello is out for this connection; a server whose channels arrive after the join (behind a proxy) gets it on a later tick. */
+    private static boolean helloSent;
 
     private TimberClient() {}
 
@@ -31,10 +33,18 @@ public final class TimberClient {
     public static void joined() {
         ClientFalls.clear();
         ChoppedCells.clear();
-        if (DRAW_LOCAL && net.canSendToServer(Hello.TYPE)) net.sendToServer(new Hello(Hello.VERSION));
+        helloSent = false;
+        hello();
+    }
+
+    private static void hello() {
+        if (helloSent || !DRAW_LOCAL || !net.canSendToServer(Hello.TYPE)) return;
+        net.sendToServer(new Hello(Hello.VERSION));
+        helloSent = true;
     }
 
     public static void left() {
+        helloSent = false;
         ClientFalls.clear();
         ChopClient.reset();
         ChoppedCells.clear();
@@ -56,6 +66,7 @@ public final class TimberClient {
     }
 
     public static void levelTick(ClientLevel level) {
+        hello();
         ChoppedCells.tick(level);
         ClientFalls.tick(level);
     }

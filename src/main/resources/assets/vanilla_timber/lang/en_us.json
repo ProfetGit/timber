@@ -1,6 +1,7 @@
 {
   "vanilla_timber.name": "Profet's Timber",
   "vanilla_timber.msg.protected": "Timber: part of this tree is protected",
+  "vanilla_timber.msg.version": "Timber: your Timber version differs from the server's, so the chop look cannot show. Install the same version on both.",
   "vanilla_timber.msg.conflict": "Timber: %s is also installed and fells trees too. Remove one of them.",
   "vanilla_timber.config.title": "Timber settings",
   "vanilla_timber.config.local": "For your worlds and the ones you host",

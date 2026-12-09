@@ -55,7 +55,7 @@ def generated = file('../versions/1.20.1-fabric/build/generated/legacy/main/java
 def prep = tasks.register('prepSources', Sync) {
     inputs.file(buildFile)
     from generated
-    exclude 'io/github/profetgit/vanillatimber/platform/fabric/**', 'io/github/profetgit/vanillatimber/platform/neoforge/**', 'io/github/profetgit/vanillatimber/platform/forge/**', 'io/github/profetgit/vanillatimber/mixin/TerrainChipMixin.java', 'io/github/profetgit/vanillatimber/mixin/BlockCrackMixin.java'
+    exclude 'io/github/profetgit/vanillatimber/platform/fabric/**', 'io/github/profetgit/vanillatimber/platform/neoforge/**', 'io/github/profetgit/vanillatimber/platform/forge/**', 'io/github/profetgit/vanillatimber/mixin/TerrainChipMixin.java', 'io/github/profetgit/vanillatimber/mixin/BlockCrackMixin.java', 'io/github/profetgit/vanillatimber/mixin/compat/Sodium05Access.java', 'io/github/profetgit/vanillatimber/mixin/compat/Sodium05ChopMixin.java'
     // the parity scene's claim stand-in is Fabric API in the Fabric target's sources: Forge's break event here
     filesMatching('**/selftest/Parity.java') {
         filter { String line ->
@@ -110,7 +110,7 @@ processResources {
     filesMatching('data/*/tags/block/**') { it.path = it.path.replace('/tags/block/', '/tags/blocks/') }
     filesMatching('data/*/tags/function/**') { it.path = it.path.replace('/tags/function/', '/tags/functions/') }
     filesMatching('*.mixins.json') { filter { it.replace('JAVA_21', 'JAVA_17').replace('"required": true,', '"required": true,\n  "refmap": "vanilla_timber.refmap.json",')
-        .replace('"ServerPlayerGameModeMixin"', '"ServerPlayerGameModeMixin",\n    "forge.ForgeChopMixin"') } }
+        .replace('"ServerPlayerGameModeMixin"', '"ServerPlayerGameModeMixin",\n    "forge.ForgeChopMixin"').replace('"BlockCrackMixin",', '"BlockCrackMixin",\n    "forge.ForgeCrackMixin",') } }
     filesMatching('pack.mcmeta') {
         filter { line -> line.contains('"min_format"') ? '    "pack_format": 15' : (line.contains('"max_format"') ? null : line) }
     }

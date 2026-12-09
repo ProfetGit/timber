@@ -13,7 +13,9 @@
     "ParticleLightMixin",
     "SingleQuadParticleAccess",
     "TerrainChipMixin",
-    "compat.IrisShadowMixin"
+    "compat.IrisShadowMixin",
+    "compat.Sodium05Access",
+    "compat.Sodium05ChopMixin"
   ],
   "injectors": {
     "defaultRequire": 1

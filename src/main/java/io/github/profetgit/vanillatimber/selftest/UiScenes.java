@@ -510,10 +510,18 @@ final class UiScenes {
         return s != null && s.x() == x && s.y() == y && s.joinsRow() == joins ? null : "choice " + choice + ": " + s;
     }
 
+    private static boolean shown(Button b) {
+        //? if <26.4 {
+        return b.visible;
+        //?} else {
+        /*return b.isVisible();
+        *///?}
+    }
+
     private static String covered(Minecraft mc) {
         Button g = golems(mc).get(0);
         for (var w : mc.gui.screen().children()) {
-            if (w != g && w instanceof Button b && b.visible && g.getX() < b.getX() + b.getWidth() && b.getX() < g.getX() + 20
+            if (w != g && w instanceof Button b && shown(b) && g.getX() < b.getX() + b.getWidth() && b.getX() < g.getX() + 20
                 && g.getY() < b.getY() + b.getHeight() && b.getY() < g.getY() + 20) {
                 return "golem " + g.getX() + "," + g.getY() + " covers a button at " + b.getX() + "," + b.getY();
             }

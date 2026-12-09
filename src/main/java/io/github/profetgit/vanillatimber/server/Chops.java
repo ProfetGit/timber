@@ -59,6 +59,8 @@ public final class Chops {
     private record ClearLater(ServerLevel level, int tick, ChopCells msg) {}
     /** The mining tick (the game mode's own counter) of each player's last counted chop. */
     private static final Map<UUID, Integer> LAST = new HashMap<>();
+    /** The level each player was in at the last {@link #sync}. */
+    private static final Map<UUID, Object> IN = new HashMap<>();
     private static final Map<UUID, Mask> MASKS = new HashMap<>();
     private static Settings sent;
 
@@ -383,7 +385,7 @@ public final class Chops {
                 it.remove();
             }
         }
-        if (now % RESEND != 0 || !Config.on(Config.Key.CHOPS)) return;
+        if (now % RESEND != 0 || !Config.on(Config.Key.CHOPS) || holdResend) return;
         ChopData data = ChopData.get(level);
         for (ChopData.Entry e : data.all()) {
             BlockPos last = BlockPos.of(e.last);
@@ -499,8 +501,12 @@ public final class Chops {
         if (Platform.get().canSend(player, Settings.TYPE)) Platform.get().send(player, settings());
     }
 
-    /** Every second: when the config changed, every modded client hears it. */
+    /** Every second: when the config changed, every modded client hears it; a player who changed dimension gets its new level's cuts at once. */
     public static void sync(MinecraftServer server) {
+        for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+            Object was = IN.put(p.getUUID(), p.level());
+            if (was != null && was != p.level()) sendCells(p);
+        }
         Settings now = settings();
         if (now.same(sent)) return;
         sent = now;
@@ -509,6 +515,7 @@ public final class Chops {
 
     public static void leave(ServerPlayer player) {
         LAST.remove(player.getUUID());
+        IN.remove(player.getUUID());
         dropMask(player.getUUID());
     }
 
@@ -518,6 +525,7 @@ public final class Chops {
         ticking = null;
         sent = null;
         LAST.clear();
+        IN.clear();
         LATER.clear();
         for (Mask m : MASKS.values()) if (!m.display.isRemoved()) m.display.discard();
         MASKS.clear();
@@ -561,6 +569,14 @@ public final class Chops {
             data.remove(e);
         }
         LAST.clear();
+    }
+
+    /** Tests: no 10 s resend while a check compares pictures. */
+    public static volatile boolean holdResend;
+
+    /** Tests: take the crack off one cut cell (it comes back with the next chop or the 10 s resend). */
+    public static void hideCrack(ServerLevel level, BlockPos pos) {
+        crack(level, pos.asLong(), -1);
     }
 
     /** Tests: the box (packed, {@link Cut}) the cell at {@code pos} still fills, {@link Cut#WHOLE} when it isn't cut. */

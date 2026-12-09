@@ -7,6 +7,7 @@ import java.util.regex.Pattern;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -34,11 +35,32 @@ public final class Wood {
      * Whether {@code s}, next to the trunk block {@code from}, is part of a trunk of {@code trunk} blocks; {@code above}:
      * it sits straight on top of {@code from}.
      */
-    static boolean joins(Block trunk, BlockState from, BlockState s, boolean above) {
+    static boolean joins(Block trunk, BlockState from, BlockState s, boolean above, BlockState under) {
         if (s.is(trunk)) return true;
-        if (!sameWood(trunk, s)) return false;
+        if (!sameWood(trunk, s)) return foreignLimb(trunk, from, s, above, under);
         Name b = name(s.getBlock());
         return b.kind().equals("branch") || s.is(BRANCHES) || above || b.stripped() == name(from.getBlock()).stripped();
+    }
+
+    /** A log or bark block of another wood from the same mod: a worldgen tree may mix woods (a copper beech's poplar limbs). */
+    static boolean foreign(Block trunk, BlockState s) {
+        if (s.isAir() || s.is(TreeTypes.NEVER) || s.is(BRANCHES) || s.is(trunk)) return false;
+        Name a = name(trunk), b = name(s.getBlock());
+        return a.kind().equals("log") && b.kind().equals("log") && a.mod().equals(b.mod()) && !a.wood().equals(b.wood());
+    }
+
+    /**
+     * Another wood joins only as a limb: it is off the ground (log, branch, leaves or air under it, never terrain), it
+     * touches the trunk's wood or a limb of its own wood, and it is not part of a column of its own wood that goes down
+     * (a neighbouring tree of another wood stays).
+     */
+    private static boolean foreignLimb(Block trunk, BlockState from, BlockState s, boolean above, BlockState under) {
+        if (!foreign(trunk, s)) return false;
+        if (!(under.isAir() || under.is(BlockTags.LOGS) || under.is(BRANCHES) || under.is(BlockTags.LEAVES))) return false;
+        Name a = name(s.getBlock()), f = name(from.getBlock());
+        boolean fromOwn = sameWood(trunk, from), fromLimb = foreign(trunk, from) && f.wood().equals(a.wood());
+        if (!fromOwn && !fromLimb) return false;
+        return above && fromLimb || !(under.is(BlockTags.LOGS) && sameWood(s.getBlock(), under));
     }
 
     /** Whether {@code s} is wood of the same tree as {@code trunk}, stripped or not. */

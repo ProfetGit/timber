@@ -1,5 +1,27 @@
 # Changelog
 
+## 2.4.37 — 2026-12-09
+
+### Added
+- **Minecraft 26.4** on Fabric and NeoForge. Everything works as on 26.3: trees fall, chop mode, replant, drops and the settings screen.
+
+## 2.4.36 — 2026-12-07
+
+### Fixed
+- **Trees that mix two kinds of wood fall whole**, such as some of William Wythers' Overhauled Overworld trees (an acacia trunk with mangrove branches, the eucalyptus trees). The branches of the second wood used to stay floating. A different tree standing next to the one you chop still stays up.
+
+## 2.4.35 — 2026-12-05
+
+### Fixed
+- **Chop mode: the log now shrinks with older Sodium** on Fabric (Sodium 0.5 on 1.20.1, 1.21 and 1.21.1, without Indium). Chops counted and the crack showed, but the trunk stayed a full block.
+- **Chop mode: the breaking cracks sit on the thinned log** on Forge 1.20.1 and 1.21.1, and with Sodium on Fabric 1.20.1 and 1.21.1, instead of hanging in the air around it.
+- **Chop mode: cuts show up again within a second after changing dimension** (it could take ten seconds).
+- **Less lag while a big tree falls on 1.20.1 and 1.21.1.** In our tests on 1.21.1 with a tree of about 1,300 blocks, the time Timber added to each frame dropped by well over half on Fabric without shaders. With Complementary shaders it dropped by about a quarter on Fabric and by more than half on NeoForge.
+
+### Changed
+- **If your Timber and the server's Timber are too different to work together, you are now told in chat.**
+- Timber now keeps trying to introduce itself to a server that is slow to finish connecting.
+
 ## 2.4.32 — 2026-12-04
 
 ### Fixed

@@ -87,10 +87,13 @@ tasks.processResources {
 
 tasks.named<Jar>("jar") {
     from(rootProject.file("LICENSE"))
+    exclude("me/jellysquid/**")
 }
 
 extra["mcVersion"] = mc
 apply(from = rootProject.file("../../tools/Backport/renames.gradle.kts"))
+// compile-time stand-ins for Sodium 0.5's classes (mixin/compat/Sodium05*), never shipped (the jar excludes me/jellysquid)
+if (mc == "1.20.1" || mc == "1.21.1") tasks.named<JavaCompile>("compileJava") { source(rootProject.file("dev/stubs/sodium05")) }
 
 // The shared Profet settings screen, nested in the jar (tools/ProfetSettings/STATUS.md)
 apply(from = rootProject.file("../../tools/ProfetSettings/mod/consumer.gradle.kts"))
