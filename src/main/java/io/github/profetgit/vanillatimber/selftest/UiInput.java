@@ -38,7 +38,9 @@ final class UiInput {
     }
 
     static void escape(Screen screen) {
-        //? if >=1.21.9 {
+        //? if >=26.4 {
+        /*screen.keyPressed(new KeyEvent(UiKeys.ESC, 0, 0, false));
+        *///?} else if >=1.21.9 {
         screen.keyPressed(new KeyEvent(UiKeys.ESC, 0, 0));
         //?} else {
         /*screen.keyPressed(UiKeys.ESC, 0, 0);

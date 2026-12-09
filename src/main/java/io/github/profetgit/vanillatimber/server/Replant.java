@@ -13,6 +13,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LevelEvent;
+//? if <26.4
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -41,10 +42,16 @@ final class Replant {
             }
             if (!st.canSurvive(level, pos)) continue;
             level.setBlock(pos, st, Block.UPDATE_ALL);
+            //? if <26.4 {
             SoundType type = st.getSoundType();
             SoundEvent place = type.getPlaceSound();
             Vec3 at = Vec3.atCenterOf(pos);
             Fx.sound(level, at, place, (type.getVolume() + 1f) / 2f, type.getPitch() * 0.8f);
+            //?} else {
+            /*var type = st.getSounds(level);
+            Vec3 at = Vec3.atCenterOf(pos);
+            if (type.placeSound().isPresent()) Fx.sound(level, at, type.placeSound().get().value(), (type.volume() + 1f) / 2f, type.pitch() * 0.8f);
+            *///?}
             level.levelEvent(LevelEvent.PARTICLES_AND_SOUND_PLANT_GROWTH, pos, 3);
         }
     }

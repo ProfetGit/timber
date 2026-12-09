@@ -13,7 +13,13 @@ import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+//? if <26.4 {
 import net.minecraft.commands.SharedSuggestionProvider;
+//?} else {
+/*import net.minecraft.commands.CommandPermissionLevels;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
+*///?}
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
@@ -26,26 +32,48 @@ import net.minecraft.server.level.ServerPlayer;
  * menu; its buttons run {@code /timber menu <key> <value>}, which sets the key and shows the menu again.
  */
 public final class TimberCommand {
+    //? if <26.4 {
     private static final SuggestionProvider<CommandSourceStack> KEYS = (c, b) -> {
         List<String> names = new ArrayList<>();
         for (Key k : Key.values()) names.add(k.json);
         return SharedSuggestionProvider.suggest(names, b);
     };
+    //?} else {
+    /*// 26.4 sends only wrapped suggestion providers to clients (a bare lambda throws when the command tree is sent)
+    private static final SuggestionProvider<CommandSourceStack> KEYS = SuggestionProviders.serverOnly((server, c, b) -> {
+        List<String> names = new ArrayList<>();
+        for (Key k : Key.values()) names.add(k.json);
+        return SuggestionContext.suggest(names, b);
+    });
+    *///?}
 
     private TimberCommand() {}
 
+//? if >=26.4 {
+    /*// 26.4 refuses Brigadier's own argument types: its own wrappers send to clients
+    private static com.mojang.brigadier.arguments.ArgumentType<String> word() { return net.minecraft.commands.arguments.StringArgument.word(); }
+    private static com.mojang.brigadier.arguments.ArgumentType<String> greedy() { return net.minecraft.commands.arguments.StringArgument.greedyString(); }
+    private static com.mojang.brigadier.arguments.ArgumentType<Integer> integer() { return net.minecraft.commands.arguments.IntegerArgument.integer(); }
+    *///?} else {
+    private static com.mojang.brigadier.arguments.ArgumentType<String> word() { return StringArgumentType.word(); }
+    private static com.mojang.brigadier.arguments.ArgumentType<String> greedy() { return StringArgumentType.greedyString(); }
+    private static com.mojang.brigadier.arguments.ArgumentType<Integer> integer() { return IntegerArgumentType.integer(); }
+    //?}
+
     public static void register(CommandDispatcher<CommandSourceStack> d) {
-        RequiredArgumentBuilder<CommandSourceStack, String> configKey = Commands.argument("key", StringArgumentType.word()).suggests(KEYS)
+        RequiredArgumentBuilder<CommandSourceStack, String> configKey = Commands.argument("key", word()).suggests(KEYS)
             .executes(c -> show(c.getSource(), StringArgumentType.getString(c, "key")))
-            .then(Commands.argument("value", IntegerArgumentType.integer()).executes(c ->
+            .then(Commands.argument("value", integer()).executes(c ->
                 set(c.getSource(), StringArgumentType.getString(c, "key"), IntegerArgumentType.getInteger(c, "value"))));
-        RequiredArgumentBuilder<CommandSourceStack, String> menuKey = Commands.argument("key", StringArgumentType.word()).suggests(KEYS)
-            .then(Commands.argument("value", IntegerArgumentType.integer()).executes(c -> {
+        RequiredArgumentBuilder<CommandSourceStack, String> menuKey = Commands.argument("key", word()).suggests(KEYS)
+            .then(Commands.argument("value", integer()).executes(c -> {
                 int r = set(c.getSource(), StringArgumentType.getString(c, "key"), IntegerArgumentType.getInteger(c, "value"));
                 if (r > 0) menu(c.getSource());
                 return r;
             }));
-//? if >=1.21.6 {
+//? if >=26.4 {
+        /*d.register(Commands.literal("timber").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
+*///?} else if >=1.21.6 {
         d.register(Commands.literal("timber").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 //?} else {
         /*d.register(Commands.literal("timber").requires(s -> s.hasPermission(2))
@@ -54,7 +82,7 @@ public final class TimberCommand {
                 .then(Commands.literal(Config.TOOLS).executes(c -> {
                     c.getSource().sendSuccess(() -> Component.literal(Config.describeTools()), false);
                     return 1;
-                }).then(Commands.argument("items", StringArgumentType.greedyString()).executes(c ->
+                }).then(Commands.argument("items", greedy()).executes(c ->
                     setTools(c.getSource(), StringArgumentType.getString(c, "items")))))
                 .then(configKey))
             .then(Commands.literal("reload").executes(c -> {

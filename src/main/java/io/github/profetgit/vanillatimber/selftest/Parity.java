@@ -5076,7 +5076,11 @@ final class Parity {
             sleep(600);
             CompletableFuture<Void> pressed = new CompletableFuture<>();
             client(mc -> {
+                //? if <26.4 {
                 ((net.minecraft.client.gui.components.CycleButton<?>) sc.widgets.get(Config.Key.CHOPS)).onPress(new net.minecraft.client.input.KeyEvent(257, 0, 0));
+                //?} else {
+                /*((net.minecraft.client.gui.components.CycleButton<?>) sc.widgets.get(Config.Key.CHOPS)).onPress(new net.minecraft.client.input.KeyEvent(257, 0, 0, false));
+                *///?}
                 pressed.complete(null);
             });
             await(pressed);
