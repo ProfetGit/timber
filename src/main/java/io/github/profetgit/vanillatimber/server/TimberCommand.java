@@ -49,13 +49,24 @@ public final class TimberCommand {
 
     private TimberCommand() {}
 
+//? if >=26.4 {
+    /*// 26.4 refuses Brigadier's own argument types: its own wrappers send to clients
+    private static com.mojang.brigadier.arguments.ArgumentType<String> word() { return net.minecraft.commands.arguments.StringArgument.word(); }
+    private static com.mojang.brigadier.arguments.ArgumentType<String> greedy() { return net.minecraft.commands.arguments.StringArgument.greedyString(); }
+    private static com.mojang.brigadier.arguments.ArgumentType<Integer> integer() { return net.minecraft.commands.arguments.IntegerArgument.integer(); }
+    *///?} else {
+    private static com.mojang.brigadier.arguments.ArgumentType<String> word() { return StringArgumentType.word(); }
+    private static com.mojang.brigadier.arguments.ArgumentType<String> greedy() { return StringArgumentType.greedyString(); }
+    private static com.mojang.brigadier.arguments.ArgumentType<Integer> integer() { return IntegerArgumentType.integer(); }
+    //?}
+
     public static void register(CommandDispatcher<CommandSourceStack> d) {
-        RequiredArgumentBuilder<CommandSourceStack, String> configKey = Commands.argument("key", StringArgumentType.word()).suggests(KEYS)
+        RequiredArgumentBuilder<CommandSourceStack, String> configKey = Commands.argument("key", word()).suggests(KEYS)
             .executes(c -> show(c.getSource(), StringArgumentType.getString(c, "key")))
-            .then(Commands.argument("value", IntegerArgumentType.integer()).executes(c ->
+            .then(Commands.argument("value", integer()).executes(c ->
                 set(c.getSource(), StringArgumentType.getString(c, "key"), IntegerArgumentType.getInteger(c, "value"))));
-        RequiredArgumentBuilder<CommandSourceStack, String> menuKey = Commands.argument("key", StringArgumentType.word()).suggests(KEYS)
-            .then(Commands.argument("value", IntegerArgumentType.integer()).executes(c -> {
+        RequiredArgumentBuilder<CommandSourceStack, String> menuKey = Commands.argument("key", word()).suggests(KEYS)
+            .then(Commands.argument("value", integer()).executes(c -> {
                 int r = set(c.getSource(), StringArgumentType.getString(c, "key"), IntegerArgumentType.getInteger(c, "value"));
                 if (r > 0) menu(c.getSource());
                 return r;
@@ -71,7 +82,7 @@ public final class TimberCommand {
                 .then(Commands.literal(Config.TOOLS).executes(c -> {
                     c.getSource().sendSuccess(() -> Component.literal(Config.describeTools()), false);
                     return 1;
-                }).then(Commands.argument("items", StringArgumentType.greedyString()).executes(c ->
+                }).then(Commands.argument("items", greedy()).executes(c ->
                     setTools(c.getSource(), StringArgumentType.getString(c, "items")))))
                 .then(configKey))
             .then(Commands.literal("reload").executes(c -> {
