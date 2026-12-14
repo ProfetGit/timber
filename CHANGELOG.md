@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.4.38 — 2026-12-14
+
+### Added
+- **Minecraft 26.4 on Forge**, next to Fabric and NeoForge.
+
+### Fixed
+- **Malum's Runewood and Soulwood trees fall** ([#33](https://github.com/ProfetGit/timber/issues/33)). They used to stay standing when chopped.
+- Clearer choices for "Trees fall when": "Only sneaking" and "Sneaking or not" (was "Sneaking" and "Always").
+
 ## 2.4.37 — 2026-12-09
 
 ### Added

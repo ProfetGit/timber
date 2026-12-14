@@ -9,6 +9,8 @@
     "minecraft:mangrove_log",
     "minecraft:cherry_log",
     {"id": "minecraft:pale_oak_log", "required": false},
-    {"id": "minecraft:poplar_log", "required": false}
+    {"id": "minecraft:poplar_log", "required": false},
+    {"id": "malum:runewood_log", "required": false},
+    {"id": "malum:exposed_runewood_log", "required": false}
   ]
 }

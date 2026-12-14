@@ -160,7 +160,7 @@ public final class TimberCommand {
         }
         numRow(src, Key.MAX_LOGS, "Max logs per tree", "Bigger trees are left alone (only the one log breaks)", 256, 512, 1024, 2048);
         numRow(src, Key.RADIUS, "Search radius", "How far (in blocks, sideways) from the cut a tree may reach", 8, 12, 16, 24);
-        choiceRow(src, Key.SNEAK, "Trees fall when", new String[] {"Not sneaking", "Sneaking", "Always"},
+        choiceRow(src, Key.SNEAK, "Trees fall when", new String[] {"Not sneaking", "Only sneaking", "Sneaking or not"},
             new String[] {"Sneak to break just one log", "Only a chop while sneaking fells the tree", "Every chop fells the tree, sneaking or not"});
         choiceRow(src, Key.DROPS, "Drops", new String[] {"Where it lands", "At player"},
             new String[] {"Each log hops out where it lands, leaf drops burst from the crown", "Drops appear at your feet as the tree breaks apart"});

@@ -280,7 +280,7 @@ public final class TimberScreen extends OptionsSubScreen {
 
     public static String[] choices(Key k) {
         return switch (k) {
-            case SNEAK -> new String[] {"Not sneaking", "Sneaking", "Always"};
+            case SNEAK -> new String[] {"Not sneaking", "Only sneaking", "Sneaking or not"};
             case DROPS -> new String[] {"Where it lands", "At the player"};
             case STYLE -> new String[] {"Classic", "Poof"};
             default -> null;

@@ -7,6 +7,10 @@
     "minecraft:mangrove_propagule",
     {"id": "minecraft:pale_hanging_moss", "required": false},
     {"id": "minecraft:creaking_heart", "required": false},
-    {"id": "minecraft:shelf_mushroom", "required": false}
+    {"id": "minecraft:shelf_mushroom", "required": false},
+    {"id": "malum:hanging_runewood_leaves", "required": false},
+    {"id": "malum:hanging_azure_runewood_leaves", "required": false},
+    {"id": "malum:hanging_soulwood_leaves", "required": false},
+    {"id": "malum:clinging_blight", "required": false}
   ]
 }

@@ -86,6 +86,8 @@ public final class Wood {
                 Matcher g = GUITA.matcher(path);
                 if (g.matches()) return new Name("minecraft", g.group(1), false, "branch");
             }
+            // Malum's trunks mix sap-filled (exposed), tapped (revealed) and blighted blocks into the plain logs
+            if (id.getNamespace().equals("malum")) path = path.replaceFirst("^(exposed|revealed)_", "").replaceFirst("^blighted_soulwood$", "soulwood_wood");
             if (path.endsWith("_branch")) return new Name(id.getNamespace(), path.substring(0, path.length() - 7), false, "branch");
             Matcher m = LOG.matcher(path);
             if (!m.matches()) return new Name(id.getNamespace(), path, false, "");
