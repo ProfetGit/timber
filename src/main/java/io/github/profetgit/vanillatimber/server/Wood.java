@@ -24,6 +24,7 @@ public final class Wood {
     public static final TagKey<Block> BRANCHES = TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("timber", "branches"));
     private static final Pattern LOG = Pattern.compile("(stripped_)?(.+?)_(log|wood|stem|hyphae)");
     private static final Pattern GUITA = Pattern.compile("(?:stripped_)?(.+?)_(?:branch|stipe)");
+    private static final Pattern TRUNK = Pattern.compile("(stripped_)?(.+?)_trunk");
     private static final Map<Block, Name> NAMES = new ConcurrentHashMap<>();
 
     /** {@code kind}: "log" for logs and bark blocks, "stem" for the nether's, "branch", or "" for anything else. */
@@ -88,6 +89,11 @@ public final class Wood {
             }
             // Malum's trunks mix sap-filled (exposed), tapped (revealed) and blighted blocks into the plain logs
             if (id.getNamespace().equals("malum")) path = path.replaceFirst("^(exposed|revealed)_", "").replaceFirst("^blighted_soulwood$", "soulwood_wood");
+            // Midgard Foxed builds its trees from <wood>_trunk blocks (wall-like, plain and stripped) beside its logs and branches
+            if (id.getNamespace().equals("middgard")) {
+                Matcher t = TRUNK.matcher(path);
+                if (t.matches()) return new Name("middgard", t.group(2), t.group(1) != null, "log");
+            }
             if (path.endsWith("_branch")) return new Name(id.getNamespace(), path.substring(0, path.length() - 7), false, "branch");
             Matcher m = LOG.matcher(path);
             if (!m.matches()) return new Name(id.getNamespace(), path, false, "");

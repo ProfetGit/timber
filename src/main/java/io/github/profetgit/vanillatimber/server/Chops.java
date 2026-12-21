@@ -153,7 +153,8 @@ public final class Chops {
         if (!canDestroy(tool, state, level, pos, player) || player.blockActionRestricted(level, pos, player.gameMode.getGameModeForPlayer())) return false;
         if (Placed.shielded(level, pos) || Falls.busy(level, pos)) return false;
         // the rate limit comes before the add-on hook and the scan, so a client spamming STOP costs no scans
-        int now = gm.timber$gameTicks();
+        int now = level.getServer().getTickCount();
+        start = now - (gm.timber$gameTicks() - start);
         Integer lastChop = LAST.get(player.getUUID());
         if (lastChop != null && lastChop == now) return true;
         int from = lastChop == null ? start : Math.max(start, lastChop);

@@ -11,6 +11,9 @@ public interface ServerPlayerGameModeAccess {
     @Accessor("gameTicks")
     int timber$gameTicks();
 
+    @Accessor("gameTicks")
+    void timber$setGameTicks(int ticks);
+
     @Accessor("destroyProgressStart")
     int timber$destroyProgressStart();
 

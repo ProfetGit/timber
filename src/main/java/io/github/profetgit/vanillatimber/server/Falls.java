@@ -150,13 +150,32 @@ public final class Falls {
      */
     static boolean allowed(ServerLevel level, ServerPlayer player, Tree tree) {
         GameType mode = player.gameMode.getGameModeForPlayer();
+        java.util.Set<Long> asked = coarse() ? new java.util.HashSet<>() : null;
         for (Tree.Part p : tree.parts()) {
             BlockPos q = p.pos();
             // adventure mode asks only the logs: a map's axe that may break logs fells the leaves with them
             if (!level.mayInteract(player, q) || !p.leaf() && player.blockActionRestricted(level, q, mode)) return false;
+            if (asked != null && !asked.add(BlockPos.asLong(q.getX() >> 4, q.getY() >> 4, q.getZ() >> 4))) continue;
             if (!Platform.get().mayBreak(level, player, q, p.state())) return false;
         }
         return true;
+    }
+
+    /** Mods that charge something (hunger, thirst) for every break event: they get one claim ask per 16-block cube, not per block. */
+    private static final String[] PER_EVENT_COST = {"legendarysurvivaloverhaul"};
+
+    /** Self-test switch: 1 forces coarse claim asks, 0 forces per-block asks, -1 follows the loaded mods. */
+    public static volatile int coarseClaimsForTest = -1;
+
+    /**
+     * Coarse asks keep chunk-column claim mods exact (every cube of a column is asked); a claim that protects single
+     * blocks inside one 16-cube is not seen. The other protection checks stay per block either way.
+     */
+    private static boolean coarse() {
+        int forced = coarseClaimsForTest;
+        if (forced >= 0) return forced == 1;
+        for (String id : PER_EVENT_COST) if (Platform.get().isModLoaded(id)) return true;
+        return false;
     }
 
     /** PRD 5.10: a refusal says so on the action bar, with {@code feedback} on. */

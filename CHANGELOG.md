@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.4.40 — 2026-12-21
+
+### Fixed
+- **Felling a tree no longer drains hydration with Legendary Survival Overhaul installed** ([#60](https://github.com/ProfetGit/timber/issues/60)). With that mod, Timber now asks protection mods once per 16-block cube of the tree instead of once per block. A claim that protects single blocks inside one cube may not be seen.
+- **Chop mode keeps counting your cuts after you die and respawn** ([#59](https://github.com/ProfetGit/timber/issues/59)). Before, cuts made right after respawning were ignored until the game clock caught up with your previous life.
+- **Midgard Foxed trees come down whole** ([#58](https://github.com/ProfetGit/timber/issues/58)). Trunk, stripped trunk and branch blocks fall together instead of leaving branches floating or the tree standing.
+
 ## 2.4.38 — 2026-12-14
 
 ### Added
