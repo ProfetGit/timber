@@ -6,13 +6,19 @@
 
 <p style="text-align: center"><img src="https://raw.githubusercontent.com/ProfetGit/timber/main/docs/desc/title-features.webp" alt="Features"></p>
 
-<p style="text-align: center"><img src="https://raw.githubusercontent.com/ProfetGit/timber/main/docs/page/giant.webp" alt="Giants too: bigger trees fall slower."></p>
+<p style="text-align: center"><img src="https://raw.githubusercontent.com/ProfetGit/timber/main/docs/page/physics.webp" alt="Real fall physics: trees tip off cliffs, tumble down slopes and float on water."></p>
+
+<p style="text-align: center"><img src="https://raw.githubusercontent.com/ProfetGit/timber/main/docs/page/kinds.webp" alt="Giants too: bigger trees fall slower. Crimson and warped nether trees fall as well."></p>
 
 <p style="text-align: center"><img src="https://raw.githubusercontent.com/ProfetGit/timber/main/docs/page/chop.webp" alt="Chop mode, optional: several chops per tree."></p>
 
+<p style="text-align: center"><img src="https://raw.githubusercontent.com/ProfetGit/timber/main/docs/page/bonk.webp" alt="Huge red and brown mushrooms fall too. A falling trunk bonks mobs, never players."></p>
+
 <p style="text-align: center"><img src="https://raw.githubusercontent.com/ProfetGit/timber/main/docs/page/house.webp" alt="Builds are safe: placed logs stay put."></p>
 
-<p style="text-align: center"><img src="https://raw.githubusercontent.com/ProfetGit/timber/main/docs/page/also.webp" alt="Any tree, modded ones too. Bonks mobs, never players."></p>
+<p style="text-align: center"><img src="https://raw.githubusercontent.com/ProfetGit/timber/main/docs/page/options.webp" alt="Optional: let the fallen trunk lie and chop it yourself. Optional: a free sapling is planted where the tree stood."></p>
+
+<p style="text-align: center"><img src="https://raw.githubusercontent.com/ProfetGit/timber/main/docs/page/also-08032b15.webp" alt="Any tree, modded ones too. Vines and snow come along."></p>
 
 <p style="text-align: center"><img src="https://raw.githubusercontent.com/ProfetGit/timber/main/docs/desc/title-server-friendly.webp" alt="Server friendly"></p>
 

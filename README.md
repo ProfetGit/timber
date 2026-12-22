@@ -11,13 +11,19 @@
 
 ![Features](https://raw.githubusercontent.com/ProfetGit/timber/main/docs/desc/title-features.webp)
 
-![Giants too: bigger trees fall slower.](https://raw.githubusercontent.com/ProfetGit/timber/main/docs/page/giant.webp)
+![Real fall physics: trees tip off cliffs, tumble down slopes and float on water.](https://raw.githubusercontent.com/ProfetGit/timber/main/docs/page/physics.webp)
+
+![Giants too: bigger trees fall slower. Crimson and warped nether trees fall as well.](https://raw.githubusercontent.com/ProfetGit/timber/main/docs/page/kinds.webp)
 
 ![Chop mode, optional: several chops per tree.](https://raw.githubusercontent.com/ProfetGit/timber/main/docs/page/chop.webp)
 
+![Huge red and brown mushrooms fall too. A falling trunk bonks mobs, never players.](https://raw.githubusercontent.com/ProfetGit/timber/main/docs/page/bonk.webp)
+
 ![Builds are safe: placed logs stay put.](https://raw.githubusercontent.com/ProfetGit/timber/main/docs/page/house.webp)
 
-![Any tree, modded ones too. Bonks mobs, never players.](https://raw.githubusercontent.com/ProfetGit/timber/main/docs/page/also.webp)
+![Optional: let the fallen trunk lie and chop it yourself. Optional: a free sapling is planted where the tree stood.](https://raw.githubusercontent.com/ProfetGit/timber/main/docs/page/options.webp)
+
+![Any tree, modded ones too. Vines and snow come along.](https://raw.githubusercontent.com/ProfetGit/timber/main/docs/page/also-08032b15.webp)
 
 ![Server friendly](https://raw.githubusercontent.com/ProfetGit/timber/main/docs/desc/title-server-friendly.webp)
 
