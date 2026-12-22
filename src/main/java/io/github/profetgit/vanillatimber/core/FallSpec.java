@@ -12,8 +12,18 @@ package io.github.profetgit.vanillatimber.core;
  * @param ft   plunge length in ticks
  * @param dr   blocks the lying tree drops after tipping over an edge (0: none)
  * @param rs   first crown ring (the slam's leaf burst starts there)
+ * @param path the motion from the fall on when the tree goes over an edge (null: the fall curve down to {@code hit})
  */
-public record FallSpec(int h, double hit, int dur, double amp, int km, double fd, int ft, int dr, int rs) {
+public record FallSpec(int h, double hit, int dur, double amp, int km, double fd, int ft, int dr, int rs, Tumble path) {
+    public FallSpec(int h, double hit, int dur, double amp, int km, double fd, int ft, int dr, int rs) {
+        this(h, hit, dur, amp, km, fd, ft, dr, rs, null);
+    }
+
+    /** This fall over an edge: it ends where the tumble ends. */
+    public FallSpec over(Tumble t) {
+        return new FallSpec(h, t.p()[t.p().length - 1] / 100.0, dur, amp, km, fd, ft, 0, rs, t);
+    }
+
     /**
      * The spec 1.3.6 derives from the scan: {@code best} the sweep's landing pitch (degrees), {@code gap} open cells
      * under the cut, {@code hang} whether the tree hangs over the cut (one log at the cut level, no leaves there).

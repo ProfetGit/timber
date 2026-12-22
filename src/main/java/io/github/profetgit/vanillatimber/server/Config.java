@@ -29,6 +29,7 @@ public final class Config {
         LAND_BLOCKS("land_blocks", 0, 0, 100, "Percent of the trunk that stays on the ground as sideways logs, with the leaves next to them, for you to chop by hand; the rest drops as items (ignored when animation is 0)"),
         DROPS("drops", 0, 0, 1, "0: each log hops out where it lands, leaf drops burst from the crown; 1: everything drops at the player"),
         PROTECT("protect", 1, 0, 1, "1: logs placed by players are never felled"),
+        MODDED_FUNGI("modded_fungi", 1, 0, 1, "1: huge nether fungi added by other mods fall like crimson and warped ones"),
         FEEDBACK("feedback", 1, 0, 1, "1: action bar message when a tree is not felled, and why"),
         REPLANT("replant", 0, 0, 1, "1: a free sapling of the tree's kind is planted in each stump cell when the fall ends (giants get four)"),
         KNOCKBACK("knockback", 1, 0, 1, "1: the falling trunk knocks back every mob it sweeps through (never players)"),
@@ -63,7 +64,7 @@ public final class Config {
     /** The items that fell while require_axe is 1 (key {@code tools}, a list of item ids and #tags). */
     private static volatile Tools tools = Tools.DEFAULTS;
     static final String TOOLS = "tools";
-    private static final String TOOLS_COMMENT = "Items that fell trees while require_axe is 1: item ids (minecraft:stick) and item tags (#minecraft:axes)";
+    private static final String TOOLS_COMMENT = "Items that fell trees while require_axe is 1: item ids (minecraft:stick) and item tags (#minecraft:axes); the default list also takes any tool that cuts logs faster than a hand, such as a paxel";
     private static JsonObject extra = new JsonObject();
     private static long stamp = -1;
     /** The file failed to parse at the last read: the values in use are the last good ones. */

@@ -2,6 +2,7 @@ package io.github.profetgit.vanillatimber.server;
 
 //? if >=26.3
 import net.minecraft.commands.arguments.coordinates.LocalCoordinates;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.registries.BuiltInRegistries;
 //? if >=1.20.5
@@ -15,6 +16,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -45,6 +47,13 @@ final class Fx {
     }
 
     static void particle(ServerLevel level, ParticleOptions p, Vec3 at, double dx, double dy, double dz, double speed, int count) {
+//? if <1.20.5 {
+        /*// the small gust and the dust plume are big white puffs here: a modded client has its own sprites
+        if (p == ParticleTypes.POOF) {
+            vanillaOnly(level, p, at, dx, dy, dz, speed, count);
+            return;
+        }
+*///?}
         level.sendParticles(p, at.x, at.y, at.z, count, dx, dy, dz, speed);
     }
 
@@ -96,6 +105,58 @@ final class Fx {
         return leaf.is(net.minecraft.tags.BlockTags.LEAVES) || leaf.getBlock() instanceof net.minecraft.world.level.block.LeavesBlock;
     }
 
+    /** How far above a trunk under water the surface is looked for. */
+    private static final int WATER_UP = 12;
+
+    /** A coloured dust mote, {@code scale} up to 4. */
+    private static ParticleOptions dust(float r, float g, float b, float scale) {
+//? if >=1.21.2 {
+        return new DustParticleOptions(net.minecraft.util.ARGB.colorFromFloat(1f, r, g, b), scale);
+//?} else {
+        /*return new DustParticleOptions(new org.joml.Vector3f(r, g, b), scale);
+*///?}
+    }
+
+    /**
+     * What a trunk stirs up where it comes down: a low cloud in the ground's own colour (paled toward dry earth), or a
+     * splash on the surface when it lands in water. Returns whether it was water. {@code wide} is the half width, {@code n} the motes.
+     */
+    private static boolean stir(ServerLevel level, Vec3 at, double wide, int n) {
+        BlockPos.MutableBlockPos q = BlockPos.containing(at).mutable();
+        if (!level.getFluidState(q).is(FluidTags.WATER)) q.move(0, -1, 0);
+        if (level.getFluidState(q).is(FluidTags.WATER)) {
+            for (int i = 0; i < WATER_UP && level.getFluidState(q.above()).is(FluidTags.WATER); i++) q.move(0, 1, 0);
+            Vec3 top = new Vec3(at.x, q.getY() + 1.0, at.z);
+            particle(level, ParticleTypes.SPLASH, top.add(0, 0.1, 0), wide, 0.1, wide, 0.3, n * 6);
+            particle(level, ParticleTypes.FISHING, top, wide * 0.6, 0, wide * 0.6, 0.12, n * 2);
+            particle(level, ParticleTypes.BUBBLE, top.add(0, -0.6, 0), wide * 0.6, 0.3, wide * 0.6, 0.1, n * 2);
+            // pale chips thrown up are the drops one can see from afar; vanilla's own splash motes are tiny
+            drawn(level, block(Blocks.PACKED_ICE.defaultBlockState()), top.add(0, 0.4, 0), wide * 0.5, 0.35, wide * 0.5, 0.3, n * 5);
+            drawn(level, ParticleTypes.CLOUD, top.add(0, 0.3, 0), wide * 0.5, 0.25, wide * 0.5, 0.06, n);
+            return true;
+        }
+        for (int i = 0; i < 3 && level.getBlockState(q).getCollisionShape(level, q).isEmpty(); i++) q.move(0, -1, 0);
+        BlockState ground = level.getBlockState(q);
+        if (ground.getCollisionShape(level, q).isEmpty()) return false;
+        Vec3 low = new Vec3(at.x, q.getY() + 1.35, at.z);
+        drawn(level, dust(0.74f, 0.67f, 0.55f, 2.2f), low, wide * 0.6, 0.15, wide * 0.6, 0, n * 3);
+        // puffs rolling out low to both sides carry the cloud
+        for (int i = 0; i < n; i++) {
+            double a = level.getRandom().nextDouble() * Math.PI * 2, v = 0.06 + level.getRandom().nextDouble() * 0.1;
+            drawn(level, ParticleTypes.CLOUD, low.add(Math.cos(a) * 0.5, -0.1, Math.sin(a) * 0.5), Math.cos(a) * v, 0.02, Math.sin(a) * v, 1, 0);
+        }
+        return false;
+    }
+
+    /** A particle a modded client draws with its own sprites instead (not on the frozen targets from 1.21.2 to 26.2) ({@code client/GroundFx}). */
+    private static void drawn(ServerLevel level, ParticleOptions p, Vec3 at, double dx, double dy, double dz, double speed, int count) {
+//? if >=26.3 || <1.21.2 {
+        vanillaOnly(level, p, at, dx, dy, dz, speed, count);
+//?} else {
+        /*particle(level, p, at, dx, dy, dz, speed, count);
+*///?}
+    }
+
     private static ParticleOptions tinted(float r, float g, float b) {
 //? if >=1.21.5 {
         return ColorParticleOption.create(ParticleTypes.TINTED_LEAVES, r, g, b);
@@ -123,7 +184,7 @@ final class Fx {
      * into leaf crumbs where it was (2.3.0, director: a tree that just vanishes "looks kinda stupid").
      */
     static void instant(ServerLevel level, Fall f, Vec3 at) {
-        particle(level, ParticleTypes.SMALL_GUST, at.add(0, 1, 0), 0.5, 0.6, 0.5, 0, 3);
+        level.sendParticles(ParticleTypes.SMALL_GUST, at.x, at.y + 1, at.z, 3, 0.5, 0.6, 0.5, 0);
         sound(level, at, WOOD_BREAK, 1, 0.6f);
         Tree t = f.tree;
         if (t.leaf() == null) return;
@@ -140,6 +201,7 @@ final class Fx {
         Vec3 p = local(at, 0, f.tree.yaw(), 0.15, f.lz);
         particle(level, ParticleTypes.SMALL_GUST, p, 0.4, 0.05, 0.4, 0, 3);
         particle(level, block(f.tree.log()), p, 0.4, 0.1, 0.4, 0, 8);
+        if (stir(level, p, 0.9, 10)) sound(level, p, SoundEvents.PLAYER_SPLASH, 0.8f, 0.8f);
     }
 
     static void creak(ServerLevel level, Vec3 at) {
@@ -161,6 +223,23 @@ final class Fx {
         sound(level, at, SoundEvents.GENERIC_BIG_FALL, v, p);
     }
 
+    /** A later hit of a tumbling tree: dust or a splash only where the trunk touches, and the sound from there. */
+    static void bounce(ServerLevel level, Fall f, Vec3 at, double pitch, float v, float p) {
+        int h = f.tl.spec.km() + 1, every = 1 + h / 20;
+        Vec3 q = local(at, pitch, f.tree.yaw(), 0.5, f.lz), low = q;
+        boolean wet = false;
+        for (int k = 0; k < h; k++) {
+            if (q.y < low.y) low = q;
+            Vec3 foot = q.add(0, -0.6, 0);
+            BlockPos b = BlockPos.containing(foot);
+            if (k % every == 0 && (level.getFluidState(b).is(FluidTags.WATER) || !level.getBlockState(b).getCollisionShape(level, b).isEmpty()))
+                wet |= stir(level, q, 0.8, 2);
+            q = local(q, pitch, f.tree.yaw(), 1, 0);
+        }
+        if (wet) sound(level, low, SoundEvents.PLAYER_SPLASH, v, p);
+        else thud(level, low, v, p);
+    }
+
     /**
      * The slam: sounds, dust and leaf bursts walked along the lying trunk, the flutter over the crown
      * ({@code fx/impact}, {@code walk_impact}, {@code step_impact}, {@code fx/flutter}). Returns the leaf drop points.
@@ -178,8 +257,14 @@ final class Fx {
         int burst = t.leaf() == null || leafy(t.leaf()) ? 24 : 36;
         BlockParticleOption log = block(t.log());
         Vec3 p = local(at, pitch, t.yaw(), 0.5, f.lz);
+        int every = 1 + h / 40;
+        boolean wet = false;
         for (int k = 0; k < h; k++) {
             boolean even = k % 2 == 0;
+            if (k % every == 0 && stir(level, p, k >= rs ? Math.max(1.1, cw) : 1.1, 5) && !wet) {
+                wet = true;
+                sound(level, p, SoundEvents.PLAYER_SPLASH_HIGH_SPEED, 1.4f, 0.7f);
+            }
             if (k >= rs && leaf != null) {
                 particle(level, leaf, p.add(0, 0.5, 0), cw, cw, cw, 0.09, burst);
                 particle(level, ParticleTypes.SMALL_GUST, p.add(0, 0.5, 0), cw, cw, cw, 0, 3);

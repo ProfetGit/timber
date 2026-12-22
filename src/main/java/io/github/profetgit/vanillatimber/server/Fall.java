@@ -49,7 +49,8 @@ public final class Fall {
     final ServerLevel level;
     public final Tree tree;
     public final Timeline tl;
-    final ServerPlayer cutter;
+    /** The player, or a colony worker ({@link Workers}). */
+    final net.minecraft.world.entity.LivingEntity cutter;
     final double x, y0, z, lz, cy, cr;
     final float yaw;
     final ParticleOptions leafParticle;
@@ -74,7 +75,8 @@ public final class Fall {
     private final int kn, kt;
     private final double[] oy, oz, corner = new double[3];
     private final double[] sent = new double[7];
-    private double sentRes, lastY = Double.NaN;
+    private double sentRes;
+    private Vec3 last;
     private float lastRot = Float.NaN;
     private boolean spawned;
     private final Knock knock;
@@ -97,7 +99,7 @@ public final class Fall {
     public static volatile java.util.function.Consumer<Fall> probe;
 
     @SuppressWarnings("unchecked")
-    Fall(int id, ServerLevel level, Tree tree, ServerPlayer cutter, ItemStack tool, boolean drops, boolean[] land) {
+    Fall(int id, ServerLevel level, Tree tree, net.minecraft.world.entity.LivingEntity cutter, ItemStack tool, boolean drops, boolean[] land) {
         this.id = id;
         this.level = level;
         this.tree = tree;
@@ -285,7 +287,7 @@ public final class Fall {
         if (n == tl.leavesGone) {
             for (int i = 0; i < shown.length; i++) if (shown[i] != null && tree.parts().get(i).leaf() && landRing[i] < 0) discard(i);
         }
-        Vec3 at = new Vec3(x, y0 + tl.dy[n], z);
+        Vec3 at = at(n);
         double pitch = tl.p[n] / 100.0;
         for (Timeline.Event e : tl.eventsAt(n)) fire(e, at, pitch);
         move(at, pitch);
@@ -421,23 +423,23 @@ public final class Fall {
         for (Tree.Part p : tree.parts()) cells.add(p.pos().asLong());
         int bin = tree.bin(), ox = Layout.ox(bin), oz = Layout.oz(bin), budget = Config.get(Config.Key.DISPLAY_CAP);
         float rot = (float) Rig.step(tl.p[n] / 100.0);
+        Vec3 at = at(n);
         Quaternionf id = new Quaternionf();
         for (int pass = 0; pass < 2; pass++) {
             for (int i = 0; i < shown.length && budget > 0; i++) {
                 Tree.Part p = tree.parts().get(i);
                 if (p.leaf() == (pass == 0) || p.state().isAir()) continue;
-                int at = landRing[i];
-                if (at >= 0 ? n > tl.landTick() : p.leaf() ? n >= tl.leavesGone && tl.leavesGone >= 0
+                if (landRing[i] >= 0 ? n > tl.landTick() : p.leaf() ? n >= tl.leavesGone && tl.leavesGone >= 0
                     : tl.popTick[p.k()] >= 0 && n >= tl.popTick[p.k()]) continue;
                 budget--;
                 Transformation rest = Displays.of((p.tx() + ox) / 1000.0, (p.wy() - 3) / 1000.0, (p.tz() + oz) / 1000.0, id, 1.006, 1.006,
                     1.006, right);
-                shown[i] = Displays.spawn(level, p.state(), x, y0 + tl.dy[n], z, yaw, rot, rest);
+                shown[i] = Displays.spawn(level, p.state(), at.x, at.y, at.z, yaw, rot, rest);
                 lit[i] = -1;
                 light(i, p.pos(), 1);
             }
         }
-        lastY = y0 + tl.dy[n];
+        last = at;
         lastRot = rot;
         if (n > 0) sent[0] = Double.NaN;
     }
@@ -533,7 +535,7 @@ public final class Fall {
 
     /** The pose the displays showed on frame {@code f}: where each part's centre is in the world. */
     private final class Pose {
-        final double res, gy, top;
+        final double res, gy, top, px, pz;
         final int f;
         final double[] loy = new double[kt - kn + 1], loz = new double[kt - kn + 1];
         final Quaternionf left, orient;
@@ -551,7 +553,10 @@ public final class Fall {
             orient = new Quaternionf().rotationYXZ((float) Math.toRadians(-yaw), (float) Math.toRadians(rot), 0);
             axis = Math.abs(Layout.sin(tree.bin())) > Math.abs(Layout.cos(tree.bin())) ? net.minecraft.core.Direction.Axis.X : net.minecraft.core.Direction.Axis.Z;
             lying = Math.abs(pitch) >= 45;
-            top = y0 + tl.dy[f];
+            Vec3 at = at(f);
+            px = at.x;
+            top = at.y;
+            pz = at.z;
         }
 
         double[] centre(Tree.Part p) {
@@ -559,7 +564,7 @@ public final class Fall {
             Rig.corner(p.tx() / 1000.0, p.wy() / 1000.0, p.tz() / 1000.0, p.k(), sx, gy, sz, res, loy[p.k() - kn], loz[p.k() - kn], corner);
             Transformation t = Displays.of(corner[0], corner[1], corner[2], left, sx, gy, sz, right);
             orient.transform(t.getMatrix().transformPosition(0.5f, 0.5f, 0.5f, c));
-            return new double[] {x + c.x, top + c.y, z + c.z};
+            return new double[] {px + c.x, top + c.y, pz + c.z};
         }
     }
 
@@ -623,7 +628,7 @@ public final class Fall {
     }
 
     private boolean open(BlockPos at) {
-        return !level.isOutsideBuildHeight(at.getY()) && level.hasChunkAt(at) && level.getBlockState(at).canBeReplaced() && level.mayInteract(cutter, at);
+        return !level.isOutsideBuildHeight(at.getY()) && level.hasChunkAt(at) && level.getBlockState(at).canBeReplaced() && (!(cutter instanceof ServerPlayer p) || level.mayInteract(p, at));
     }
 
     private boolean put(BlockPos at, BlockState st, boolean leaf) {
@@ -657,7 +662,10 @@ public final class Fall {
                 for (ItemStack s : leafDrops) drop(s, points.get(level.getRandom().nextInt(points.size())), false);
                 leafDrops.clear();
             }
-            case THUD -> Fx.thud(level, at, e.volume(), e.pitch());
+            case THUD -> {
+                if (tl.spec.path() != null) Fx.bounce(level, this, at, pitch, e.volume(), e.pitch());
+                else Fx.thud(level, at, e.volume(), e.pitch());
+            }
             case RING -> {
                 Vec3 p = Fx.local(at, pitch, yaw, e.ring() + 0.5, lz);
                 if (ringExists(e.ring()) && popping[e.ring()]) Fx.ringPop(level, this, p, e.pitch());
@@ -682,8 +690,8 @@ public final class Fall {
     /** The entities carry the yaw and the pitch's byte step ({@code anim/move}); y moves on plunges and drops. */
     private void move(Vec3 at, double pitch) {
         float rot = (float) Rig.step(pitch);
-        if (at.y == lastY && rot == lastRot) return;
-        lastY = at.y;
+        if (at.equals(last) && rot == lastRot) return;
+        last = at;
         lastRot = rot;
         for (Display.BlockDisplay d : shown) if (d != null) d.snapTo(at.x, at.y, at.z, yaw, rot);
     }
@@ -727,7 +735,7 @@ public final class Fall {
             double cx = corner[0], cy = corner[1], cz = corner[2];
             Displays.of(0, 0, 0, flatLeft, sx, sy, sz, right).getMatrix().transformPosition(0.5f, 0.5f, 0.5f, m0);
             BlockPos at = BlockPos.of(logCell[i]);
-            back.transform((float) (at.getX() + 0.5 - x), (float) (at.getY() + 0.5 - rest.top), (float) (at.getZ() + 0.5 - z), to);
+            back.transform((float) (at.getX() + 0.5 - rest.px), (float) (at.getY() + 0.5 - rest.top), (float) (at.getZ() + 0.5 - rest.pz), to);
             lieDelta[i] = new float[] {(float) (to.x - m0.x - cx), (float) (to.y - m0.y - cy), (float) (to.z - m0.z - cz)};
         }
     }
@@ -798,7 +806,7 @@ public final class Fall {
             }
             Displays.pose(shown[i], t, 1);
             orient.transform(t.getMatrix().transformPosition(0.5f, 0.5f, 0.5f, c));
-            cell.set(Math.floor(x + c.x), Math.floor(lastY + c.y), Math.floor(z + c.z));
+            cell.set(Math.floor(last.x + c.x), Math.floor(last.y + c.y), Math.floor(last.z + c.z));
             if (!cells.contains(cell.asLong())) light(i, cell, 0.2f);
         }
     }
@@ -843,7 +851,7 @@ public final class Fall {
         if (stack.isEmpty()) return;
         dropped += stack.getCount();
         if (owed != null) owed.drop(stack);
-        if (Config.get(Config.Key.DROPS) == 1 && !cutter.isRemoved() && cutter.level() == level) {
+        if ((Config.get(Config.Key.DROPS) == 1 || !(cutter instanceof ServerPlayer)) && !cutter.isRemoved() && cutter.level() == level) {
             ItemEntity item = new ItemEntity(level, cutter.getX(), cutter.getY(), cutter.getZ(), stack, 0, 0, 0);
             item.setPickUpDelay(0);
             level.addFreshEntity(item);
@@ -889,12 +897,18 @@ public final class Fall {
         return tl.p[Math.max(n, 0)] / 100.0;
     }
 
+    /** The pivot in the world on frame {@code f}: it moves along the fall only when the tree tumbles over an edge. */
+    Vec3 at(int f) {
+        double a = Math.toRadians(yaw);
+        return new Vec3(x - Math.sin(a) * tl.dz[f], y0 + tl.dy[f], z + Math.cos(a) * tl.dz[f]);
+    }
+
     public double pivotY() {
         return y0 + tl.dy[Math.max(n, 0)];
     }
 
     public Vec3 pivot() {
-        return new Vec3(x, pivotY(), z);
+        return at(Math.max(n, 0));
     }
 
     /** Server time of the chop (scan, loot, set-up), when timed (tests, perf log). */

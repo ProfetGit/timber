@@ -172,6 +172,7 @@ public final class TimberCommand {
             new String[] {"The logs pop ring by ring after the slam", "After the slam the tree waits, swells and vanishes in one cloud, its items left behind"});
         numRow(src, Key.LAND_BLOCKS, "Tree stays fallen %", "Share of the trunk (and the leaves beside it) that stays on the ground as blocks for you to chop", 0, 25, 50, 100);
         boolRow(src, Key.PROTECT, "Protect placed logs", "Logs placed by players are never felled");
+        boolRow(src, Key.MODDED_FUNGI, "Modded nether fungi", "Huge fungi added by other mods fall like crimson and warped ones");
         boolRow(src, Key.FEEDBACK, "Refusal message", "Say on the action bar why a tree was not felled");
         boolRow(src, Key.REPLANT, "Auto-replant", "A free sapling is planted at the stump when the tree has fallen");
         boolRow(src, Key.KNOCKBACK, "Trunk knockback", "The falling trunk knocks back mobs in its way (never players)");

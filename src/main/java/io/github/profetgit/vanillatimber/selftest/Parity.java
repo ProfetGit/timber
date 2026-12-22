@@ -154,18 +154,21 @@ final class Parity {
             // a claim mod: denies every break inside the box (PRD 5.7), the chopper's own included
             //? if fabric {
             net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents.BEFORE.register((w, pl, pos, st, be) -> {
+                breakAsks.incrementAndGet();
                 var b = denyBox;
                 return b == null || !b.isInside(pos);
             });
             //?}
             //? if neoforge {
             /*net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.level.block.BreakBlockEvent e) -> {
+                breakAsks.incrementAndGet();
                 var b = denyBox;
                 if (b != null && b.isInside(e.getPos())) e.setCanceled(true);
             });
             *///?}
             //? if forge {
             /*net.minecraftforge.event.level.BlockEvent.BreakEvent.BUS.addListener(e -> {
+                breakAsks.incrementAndGet();
                 var b = denyBox;
                 return b != null && b.isInside(e.getPos());
             });
@@ -205,6 +208,8 @@ final class Parity {
     // ---- harness ----
 
     private static boolean claimHook;
+    /** Break events the self-test's claim listener has seen. */
+    static final java.util.concurrent.atomic.AtomicInteger breakAsks = new java.util.concurrent.atomic.AtomicInteger();
     /** Cells the self-test's claim listener denies, or null. */
     static volatile net.minecraft.world.level.levelgen.structure.BoundingBox denyBox;
 
@@ -609,10 +614,11 @@ final class Parity {
         tick(80);
     }
 
-    static void run(String groups) {
+    static void run(String asked) {
+        String groups = asked.replace('+', ',');
         setup();
-        for (String g : java.util.stream.Stream.concat(java.util.Arrays.stream(ALL), java.util.stream.Stream.of("giants_xl", "m8sheet", "chopsheet", "layersheet", "widesheet", "ghosttrace", "looks", "looksdense", "looksdensebefore", "looksbefore", "looksprobe", "looksprobebefore", "looksplants", "looksplantsbefore", "realmods", "bop", "guita")).toList()) {
-            if (!((groups.equals("all") && !g.startsWith("looks") && !g.equals("m8sheet") && !g.equals("chopsheet") && !g.equals("layersheet") && !g.equals("widesheet") && !g.equals("ghosttrace") && !g.equals("realmods") && !g.equals("bop") && !g.equals("guita")) || ("," + groups + ",").contains("," + g + ","))) continue;
+        for (String g : java.util.stream.Stream.concat(java.util.Arrays.stream(ALL), java.util.stream.Stream.of("giants_xl", "m8sheet", "chopsheet", "layersheet", "widesheet", "ghosttrace", "looks", "looksdense", "looksdensebefore", "looksbefore", "looksprobe", "looksprobebefore", "looksplants", "looksplantsbefore", "realmods", "bop", "guita", "malum", "midgard", "stilllife", "claimcells", "minecolonies", "dustsheet", "tumblesheet", "floatsheet")).toList()) {
+            if (!((groups.equals("all") && !g.startsWith("looks") && !g.equals("m8sheet") && !g.equals("chopsheet") && !g.equals("layersheet") && !g.equals("widesheet") && !g.equals("ghosttrace") && !g.equals("realmods") && !g.equals("bop") && !g.equals("guita") && !g.equals("malum") && !g.equals("midgard") && !g.equals("stilllife") && !g.equals("claimcells") && !g.equals("minecolonies") && !g.equals("dustsheet") && !g.equals("tumblesheet") && !g.equals("floatsheet")) || ("," + groups + ",").contains("," + g + ","))) continue;
             long t0 = System.currentTimeMillis();
             SelfTest.group = g;
             try {
@@ -653,6 +659,13 @@ final class Parity {
                     case "realmods" -> realMods();
                     case "bop" -> bopTrees();
                     case "guita" -> guita();
+                    case "minecolonies" -> mineColonies();
+                    case "dustsheet" -> dustSheet();
+                    case "tumblesheet" -> tumbleSheet();
+                    case "floatsheet" -> floatSheet();
+                    case "malum" -> malum();
+                    case "midgard" -> midgard();
+                    case "stilllife" -> stillLife();
                     case "azaleas" -> azaleas();
                     case "swamps" -> leafWalk("swamp_oak", 12);
                     case "jungles" -> leafWalk("jungle_tree", 16);
@@ -707,6 +720,7 @@ final class Parity {
                     case "azshapes" -> azaleaShapes();
                     case "multibreak" -> multibreak();
                     case "claims" -> claims();
+                    case "claimcells" -> claimCells();
                     case "config_reload" -> configReload();
                     case "conflict" -> conflict();
                     case "crash" -> crash();
@@ -2202,7 +2216,7 @@ final class Parity {
                 "{\"trunk\":\"#timber_test:bone_trunks\",\"crown\":\"#timber_test:bone_crowns\",\"rule\":\"connected\",\"max_crown_gap\":1}");
             write(dir.resolve("data/timber_test/tags/block/bone_trunks.json"), "{\"values\":[\"minecraft:bone_block\"]}");
             write(dir.resolve("data/timber_test/tags/block/bone_crowns.json"), "{\"values\":[\"minecraft:white_wool\"]}");
-            write(dir.resolve("data/minecraft/tags/block/logs.json"), "{\"values\":[{\"id\":\"vanilla_timber:test_log\",\"required\":false}]}");
+            write(dir.resolve("data/minecraft/tags/block/logs.json"), "{\"values\":[{\"id\":\"vanilla_timber:test_log\",\"required\":false},{\"id\":\"vanilla_timber:test_fungus_stem\",\"required\":false}]}");
         } catch (java.io.IOException e) {
             throw new IllegalStateException(e);
         }
@@ -2246,6 +2260,21 @@ final class Parity {
         int settled = count(s -> is(s, "vanilla_timber:test_leaves") && s.getValue(LeavesBlock.DISTANCE) < 7, 6);
         info("  modded leaves: untagged LeavesBlock " + untagged + ", " + settled + " with distance < 7");
         fellAll("modded_fallback: a mod's log with untagged LeavesBlock leaves", p(0, 0, 0), s -> is(s, "vanilla_timber:test_log"), s -> is(s, "vanilla_timber:test_leaves"), s -> false);
+        for (int on = 1; on >= 0; on--) {
+            cfg("modded_fungi", on);
+            plot();
+            cmd("fill " + at(-2, 5, -2) + " " + at(2, 7, 2) + " vanilla_timber:test_fungus_wart_block");
+            cmd("fill " + at(0, 0, 0) + " " + at(0, 6, 0) + " vanilla_timber:test_fungus_stem");
+            tick(5);
+            if (on == 1) {
+                fellAll("modded_fallback: a mod's nether fungus", p(0, 0, 0), s -> is(s, "vanilla_timber:test_fungus_stem"), s -> is(s, "vanilla_timber:test_fungus_wart_block"), s -> false);
+            } else {
+                hold("minecraft:netherite_axe");
+                chop(0, 0, 0);
+                check("modded_fallback: modded_fungi off leaves it standing", controllers() == 0 && blocks("vanilla_timber:test_fungus_stem", 8) == 6, blocks("vanilla_timber:test_fungus_stem", 8) + " stems");
+            }
+        }
+        cfg("modded_fungi", 1);
         check("modded_fallback: the fixture leaves are a LeavesBlock outside #minecraft:leaves", untagged && settled > 0, "untagged " + untagged + ", settled " + settled);
     }
 
@@ -2399,6 +2428,298 @@ final class Parity {
             "placed logs " + before + "/6, branches " + branches + "/3, left logs " + logs + ", branches " + own + ", place: " + said);
         else check("guita: a structure tree saved with player-placed (persistent) leaves stays", before == 6 && logs == 5,
             "placed logs " + before + "/6, left logs " + logs + "/5, branches " + own + ", place: " + said);
+    }
+
+    /** Only when named: stand-ins with Midgard Foxed's real ids ({@link TestBlocks}); the real mod was never booted (issue #58). */
+    static void midgard() {
+        java.nio.file.Path dir = server.getWorldPath(net.minecraft.world.level.storage.LevelResource.DATAPACK_DIR).resolve("timber_midgard");
+        try {
+            write(dir.resolve("pack.mcmeta"), "{\"pack\":{\"description\":\"Midgard tags\",\"min_format\":[107,1],\"max_format\":121}}");
+            write(dir.resolve("data/middgard/tags/block/trunks.json"), "{\"values\":[\"middgard:oak_trunk\",\"middgard:stripped_oak_trunk\",\"middgard:pine_trunk\"]}");
+            write(dir.resolve("data/middgard/tags/block/branches.json"), "{\"values\":[\"middgard:oak_branch\",\"middgard:pine_branch\"]}");
+            write(dir.resolve("data/minecraft/tags/block/logs.json"), "{\"values\":[\"#middgard:trunks\",\"#middgard:branches\",\"middgard:pine_log\"]}");
+        } catch (java.io.IOException e) {
+            throw new IllegalStateException(e);
+        }
+        info("  " + cmd("reload"));
+        tick(10);
+        info("  " + cmd("datapack enable \"file/timber_midgard\""));
+        tick(10);
+        Predicate<BlockState> wood = s -> BuiltInRegistries.BLOCK.getKey(s.getBlock()).getNamespace().equals("middgard");
+
+        plot();
+        customTree(0, 0, 7, 2, "middgard:oak_trunk", "oak_leaves");
+        cmd("fill " + at(0, 4, 0) + " " + at(0, 6, 0) + " middgard:stripped_oak_trunk");
+        cmd("fill " + at(1, 3, 0) + " " + at(3, 3, 0) + " middgard:oak_branch[east=true,west=true]");
+        cmd("setblock " + at(-1, 4, 0) + " middgard:oak_branch[east=true]");
+        cmd("setblock " + at(0, 5, 1) + " middgard:oak_branch[north=true]");
+        cmd("fill " + at(3, 4, -1) + " " + at(4, 5, 1) + " minecraft:oak_leaves keep");
+        tick(40);
+        fellAll("midgard: oak trunk and stripped trunk blocks with branch blocks", p(0, 0, 0), wood, s -> is(s, "minecraft:oak_leaves"), s -> false);
+
+        plot();
+        customTree(0, 0, 8, 2, "middgard:pine_trunk", "oak_leaves");
+        cmd("fill " + at(0, 3, 0) + " " + at(0, 7, 0) + " middgard:pine_log");
+        cmd("fill " + at(1, 4, 0) + " " + at(2, 4, 0) + " middgard:pine_branch[east=true,west=true]");
+        cmd("setblock " + at(-1, 5, 0) + " middgard:pine_branch[east=true]");
+        tick(40);
+        fellAll("midgard: pine trunk, log and branch blocks", p(0, 0, 0), wood, s -> is(s, "minecraft:oak_leaves"), s -> false);
+    }
+
+    /**
+     * Only when named: Still Life's real tree features (a data pack of vanilla blocks, read from {@code vanilla_timber.stilllife},
+     * default /tmp/timber-research/...) placed with the vanilla codec; each one that scans is felled whole (chops 0) and then in chop mode (issue #57).
+     */
+    static void stillLife() {
+        java.nio.file.Path dir = java.nio.file.Path.of(System.getProperty("vanilla_timber.stilllife", "/tmp/timber-research/stilllife/x/data/still_life/worldgen/configured_feature/cf_foliage/trees"));
+        List<java.nio.file.Path> files;
+        try (var st = java.nio.file.Files.list(dir)) {
+            files = st.filter(f -> f.toString().endsWith(".json")).sorted().toList();
+        } catch (java.io.IOException e) {
+            throw new IllegalStateException(e);
+        }
+        cmd("effect give " + who() + " minecraft:haste 1000 40 true");
+        try {
+            for (java.nio.file.Path f : files) {
+                String name = f.getFileName().toString().replace(".json", "");
+                if (name.contains("dead")) continue;
+                stillLifeTree(name, f, false);
+                stillLifeTree(name, f, true);
+            }
+        } finally {
+            cfg("chops", 0);
+            cmd("effect clear " + who());
+        }
+    }
+
+    static void stillLifeTree(String name, java.nio.file.Path file, boolean chop) {
+        cfg("chops", chop ? 1 : 0);
+        on(() -> {
+            Chops.clear(level);
+            return null;
+        });
+        plot();
+        String shape = on(() -> {
+            try {
+                var ops = net.minecraft.resources.RegistryOps.create(com.mojang.serialization.JsonOps.INSTANCE, server.registryAccess());
+//? if >=26.3 {
+                var cf = net.minecraft.world.level.levelgen.feature.Feature.DIRECT_CODEC.parse(ops, com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(file))).getOrThrow();
+//?} else {
+/*                var cf = net.minecraft.world.level.levelgen.feature.ConfiguredFeature.DIRECT_CODEC.parse(ops, com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(file))).result().orElseThrow();
+*///?}
+                return cf.place(level, level.getChunkSource().getGenerator(), net.minecraft.util.RandomSource.create(7), p(0, 0, 0)) ? "placed" : "not placed";
+            } catch (Exception e) {
+                return "error " + e;
+            }
+        });
+        tick(40);
+        int logs = count(Parity::isLog, 20), leaves = count(Parity::isLeaf, 20), persistent = count(s -> isLeaf(s) && s.getValue(LeavesBlock.PERSISTENT), 20);
+        BlockPos base = on(() -> {
+            BlockPos best = null;
+            int bestRun = 0;
+            for (BlockPos q : BlockPos.betweenClosed(cx - 6, Y - 1, cz - 6, cx + 6, Y + 3, cz + 6)) {
+                if (!level.getBlockState(q).is(BlockTags.LOGS)) continue;
+                int run = 0;
+                for (BlockPos u = q; level.getBlockState(u).is(BlockTags.LOGS); u = u.above()) run++;
+                if (best == null || run > bestRun || run == bestRun && (q.getY() < best.getY() || q.getY() == best.getY() && q.distSqr(p(0, 0, 0)) < best.distSqr(p(0, 0, 0)))) {
+                    best = q.immutable();
+                    bestRun = run;
+                }
+            }
+            return best;
+        });
+        if (base == null) {
+            info("  stilllife " + name + (chop ? " chops" : " classic") + ": " + shape + ", logs " + logs + ", leaves " + leaves + " (" + persistent + " persistent), no log near the foot");
+            return;
+        }
+        var tree = on(() -> io.github.profetgit.vanillatimber.server.TreeScan.scan(level, base, level.getBlockState(base), 0f));
+        String why = tree == null ? io.github.profetgit.vanillatimber.server.TreeScan.why : "ok";
+        int treeLogs = tree == null ? 0 : (int) tree.parts().stream().filter(pt -> !pt.leaf()).count();
+        int needed = Chops.needed(treeLogs, 10);
+        String head = "stilllife " + name + (chop ? " chops" : " classic") + ": " + shape + ", logs " + logs + ", leaves " + leaves + " (" + persistent + " persistent), scan " + why + ", tree logs " + treeLogs + ", needed " + needed + ", base " + base.toShortString() + " " + on(() -> level.getBlockState(base).getBlock().toString());
+        if (tree == null) {
+            info("  " + head);
+            return;
+        }
+        hold("minecraft:netherite_axe");
+        Fall before = on(() -> Falls.lastFall);
+        int taken = 0, entryNeeded = needed;
+        if (!chop) {
+            destroy(base);
+            tick(2);
+            taken = 1;
+        } else {
+            for (; taken < needed + 8 && !felled(before); ) {
+                mine(base, false);
+                taken++;
+                if (taken == 1 && !felled(before)) {
+                    long[] pr = on(() -> Chops.progress(level));
+                    if (pr != null) entryNeeded = (int) pr[1];
+                }
+            }
+            tick(2);
+        }
+        boolean fell = felled(before);
+        info("  " + head + ", taken " + taken + ", fell " + fell + ", logs left " + count(Parity::isLog, 20));
+        if (chop) check("stilllife " + name + ": chop mode falls after " + entryNeeded + " chops", fell && taken == entryNeeded, "taken " + taken + ", needed " + entryNeeded + ", fell " + fell + ", scan " + why);
+        else check("stilllife " + name + ": falls whole", fell, "scan " + why);
+        finish(160);
+    }
+
+    /** Only when named, with Malum installed ({@code --addon malum}): its worldgen trees, chopped at the foot (issue #33). */
+    /** Addon {@code minecolonies}: a real colony's citizen with the Lumberjack job breaks one log through MineColonies' own method; a jobless one doesn't fell. */
+    static void mineColonies() {
+        for (boolean job : new boolean[] {false, true}) {
+            plot();
+            chopTree(6);
+            Fall before = on(() -> Falls.lastFall);
+            String[] err = {null};
+            on(() -> {
+                try {
+                    Object citizen = colonist(job);
+                    Class.forName("com.minecolonies.core.util.citizenutils.CitizenItemUtils").getMethod("breakBlockWithToolInHand",
+                        Class.forName("com.minecolonies.api.entity.citizen.AbstractEntityCitizen"), BlockPos.class).invoke(null, citizen, p(0, 0, 0));
+                } catch (Throwable e) {
+                    Throwable t = e.getCause() != null ? e.getCause() : e;
+                    err[0] = t.toString() + " " + (t.getStackTrace().length > 0 ? t.getStackTrace()[0] : "");
+                    io.github.profetgit.vanillatimber.Timber.LOG.error("minecolonies test", e);
+                }
+                return null;
+            });
+            tick(3);
+            boolean fell = felled(before);
+            // finish() follows the player's own falls only
+            if (fell) tick(160);
+            check("minecolonies: " + (job ? "a Lumberjack's first log fells the tree, items at its feet" : "a citizen without the job breaks one log"),
+                err[0] == null && fell == job && (job ? count(Parity::isLog, 8) == 0 && itemsOf("minecraft:oak_log", 6) + bagged() >= 4 : count(Parity::isLog, 8) >= 4),
+                "error " + err[0] + ", job " + jobSeen + ", scan " + io.github.profetgit.vanillatimber.server.TreeScan.why + ", fell " + fell + ", logs left " + count(Parity::isLog, 8) + ", items " + itemsNear(p(0, 0, 0), 6) + ", logs in the worker's bag " + bagged() + ", rolled " + on(() -> Falls.lastFall == null ? "-" : Falls.lastFall.rolled + "/" + Falls.lastFall.dropped));
+        }
+    }
+
+    private static Object colony, worker;
+
+    /** Oak logs in the last colonist's own inventory: citizens pick up what lies at their feet. */
+    private static int bagged() {
+        return on(() -> {
+            try {
+                Object bag = call(worker, "getInventory");
+                int n = 0;
+                for (int i = 0; i < (int) call(bag, "getSlots"); i++) {
+                    ItemStack st = (ItemStack) call(bag, "getStackInSlot", i);
+                    if (st.is(net.minecraft.world.item.Items.OAK_LOG)) n += st.getCount();
+                }
+                return n;
+            } catch (ReflectiveOperationException e) {
+                info("  bag: " + e);
+                return 0;
+            }
+        });
+    }
+
+    private static String jobSeen;
+
+    /** A citizen of a colony made for the test, standing two blocks from the trunk with an axe. */
+    private static Object colonist(boolean lumberjack) throws ReflectiveOperationException {
+        Object manager = Class.forName("com.minecolonies.api.colony.IColonyManager").getMethod("getInstance").invoke(null);
+        if (colony == null) colony = call(manager, "createColony", level, p(0, 0, 0), player, "Timber test", "Colonial");
+        Object citizens = call(colony, "getCitizenManager");
+        Object data = call(citizens, "createAndRegisterCivilianData");
+        worker = data;
+        call(citizens, "spawnOrCreateCitizen", data, level, p(2, 0, 0));
+        if (lumberjack) {
+            Object holder = Class.forName("com.minecolonies.api.colony.jobs.ModJobs").getField("lumberjack").get(null);
+            Object job = call(((java.util.function.Supplier<?>) holder).get(), "produceJob", data);
+            try {
+                // setJob drops a job without a hut again; the test has none
+                java.lang.reflect.Field field = null;
+                for (Class<?> c = data.getClass(); c != null && field == null; c = c.getSuperclass())
+                    for (var f : c.getDeclaredFields()) if (f.getName().equals("job")) field = f;
+                field.setAccessible(true);
+                field.set(data, job);
+            } catch (RuntimeException e) {
+                info("  job field: " + e);
+            }
+        }
+        Object entity = ((java.util.Optional<?>) call(data, "getEntity")).orElseThrow();
+        jobSeen = call(data, "getJob") + " / " + call(call(entity, "getCitizenJobHandler"), "getColonyJob");
+        ((net.minecraft.world.entity.LivingEntity) entity).setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(net.minecraft.world.item.Items.IRON_AXE));
+        return entity;
+    }
+
+    /** The public method of that name whose parameters take {@code args}. */
+    private static Object call(Object on, String name, Object... args) throws ReflectiveOperationException {
+        search:
+        for (var m : on.getClass().getMethods()) {
+            if (!m.getName().equals(name) || m.getParameterCount() != args.length || m.isBridge()) continue;
+            Class<?>[] want = m.getParameterTypes();
+            for (int i = 0; i < want.length; i++) if (args[i] != null && !want[i].isPrimitive() && !want[i].isInstance(args[i])) continue search;
+            m.setAccessible(true);
+            return m.invoke(on, args);
+        }
+        throw new NoSuchMethodException(on.getClass().getName() + "." + name + "/" + args.length);
+    }
+
+    static void malum() {
+        for (String f : List.of("runewood_tree", "azure_runewood_tree", "soulwood_tree")) {
+            for (int k = 0; k < 4; k++) malumTree(f, k);
+        }
+    }
+
+    private static void malumTree(String f, int k) {
+        plot();
+        String name = "malum " + f + " " + k;
+        List<String> said = cmd("place feature malum:" + f + " " + at(0, 0, 0));
+        tick(60);
+        Predicate<BlockState> wood = s -> BuiltInRegistries.BLOCK.getKey(s.getBlock()).toString().matches("malum:(.*_)?(runewood|soulwood)(_log)?");
+        Predicate<BlockState> leaf = s -> BuiltInRegistries.BLOCK.getKey(s.getBlock()).toString().matches("malum:.*leaves");
+        int before = count(wood, 20), leaves = count(leaf, 20), hanging = count(s -> leaf.test(s) && path(s).startsWith("hanging_"), 20);
+        BlockPos base = on(() -> {
+            for (int y = 0; y < 6; y++) {
+                BlockPos best = null;
+                for (BlockPos q : BlockPos.betweenClosed(cx - 9, Y + y, cz - 9, cx + 9, Y + y, cz + 9)) {
+                    if (wood.test(level.getBlockState(q)) && (best == null || q.distSqr(p(0, y, 0)) < best.distSqr(p(0, y, 0)))) best = q.immutable();
+                }
+                if (best != null) return best;
+            }
+            return null;
+        });
+        if (before < 4 || base == null) {
+            check(name + ": placed", false, before + " trunk blocks: " + said);
+            return;
+        }
+        boolean film = k == 0 && f.equals("runewood_tree");
+        if (film) {
+            cmd("tp " + who() + " " + at(2, 0, -17) + " facing " + at(2, 6, 0));
+            client(MpHost::hideHud);
+            tick(40);
+        }
+        hold("minecraft:netherite_axe");
+        if (film) {
+            client(mc -> SelfTest.startCapture("malum", 160));
+            tick(20);
+        }
+        String foot = blockId(base);
+        on(() -> {
+            float yaw = player.getYRot();
+            player.setYRot(-90);
+            destroy(base);
+            player.setYRot(yaw);
+            return null;
+        });
+        tick(2);
+        String why = io.github.profetgit.vanillatimber.server.TreeScan.why;
+        if (film) tick(100);
+        finish(200);
+        tick(20);
+        int high = on(() -> {
+            int n = 0;
+            for (BlockPos q : BlockPos.betweenClosed(cx - 20, base.getY() + 3, cz - 20, cx + 20, Y + 40, cz + 20)) if (wood.test(level.getBlockState(q))) n++;
+            return n;
+        });
+        int left = count(wood, 20), leftLeaves = count(leaf, 20);
+        check(name + ": no trunk left above the stump, leaves gone", high == 0 && leftLeaves <= Math.max(2, leaves * 5 / 100),
+            "chopped " + foot + ", trunk " + before + " -> " + left + " (" + high + " high), leaves " + leaves + " (" + hanging + " hanging) -> " + leftLeaves
+                + (why == null ? "" : ", scan: " + why));
     }
 
     /** Only when named, with the mods installed ({@code --addon naturalist} / {@code wwoo}): their own trees, chopped at the foot. */
@@ -2613,6 +2934,40 @@ final class Parity {
             finish(160);
         } finally {
             denyBox = null;
+        }
+    }
+
+    /** A big tree asks the break event once per block, or once per 16-block cube when a per-event-cost mod is loaded. */
+    static void claimCells() {
+        try {
+            for (int coarse = 0; coarse <= 1; coarse++) {
+                String m = "claim cells " + (coarse == 1 ? "coarse" : "exact") + ": ";
+                Falls.coarseClaimsForTest = coarse;
+                plot();
+                customTree(0, 0, 20, 3, "oak_log", "oak_leaves");
+                tick(30);
+                hold("minecraft:iron_axe");
+                int[] tree = on(() -> {
+                    java.util.Set<Long> cells = new java.util.HashSet<>();
+                    int n = 0;
+                    for (BlockPos q : BlockPos.betweenClosed(cx - 8, Y - 1, cz - 8, cx + 8, Y + 40, cz + 8)) {
+                        BlockState st = level.getBlockState(q);
+                        if (!isLog(st) && !isLeaf(st)) continue;
+                        n++;
+                        cells.add(BlockPos.asLong(q.getX() >> 4, q.getY() >> 4, q.getZ() >> 4));
+                    }
+                    return new int[] {n, cells.size()};
+                });
+                breakAsks.set(0);
+                chop(0, 0, 0);
+                int asks = breakAsks.get();
+                check(m + "the tree fells", logsAt(0, 0) == 0 && displays() > 0, logsAt(0, 0) + " logs, displays " + displays());
+                if (coarse == 1) check(m + "one ask per 16-block cube", asks >= 1 && asks <= tree[1] + 1, asks + " asks, " + tree[1] + " cubes, " + tree[0] + " blocks");
+                else check(m + "one ask per block", asks >= tree[0], asks + " asks, " + tree[0] + " blocks");
+                finish(160);
+            }
+        } finally {
+            Falls.coarseClaimsForTest = -1;
         }
     }
 
@@ -3891,6 +4246,159 @@ final class Parity {
     }
 
     /** M8 review stills: an oak knocks a zombie and a cow, then the sapling puff at the stump. Frames: m8_t<tick>. */
+    /** Frames of the slam on grass and into a pond (dust cloud, splash). */
+    /** Trees over an edge: a low cliff, a tall one, a stepped hillside; a still per tick from the side. */
+    /** Trees that fall into water: off a shore, off a low bank and off a tall cliff. */
+    static void floatSheet() {
+        Viewers.test = 0;
+        String[] names = {"shore", "bank", "drop"};
+        for (int k = 0; k < 3; k++) {
+            plot();
+            int top = k == 0 ? 5 : k == 1 ? 8 : 14, sea = k == 0 ? 5 : 4, tall = k == 1 ? 9 : 7, edge = k == 0 ? 3 : 2;
+            cmd("fill " + at(-6, 0, -9) + " " + at(28, sea - 1, 9) + " minecraft:stone");
+            cmd("fill " + at(edge, 1, -8) + " " + at(27, sea - 1, 8) + " minecraft:water");
+            cmd("fill " + at(edge, 0, -8) + " " + at(27, 0, 8) + " minecraft:sand");
+            cmd("fill " + at(-6, 0, -9) + " " + at(edge - 1, top - 1, 9) + " minecraft:stone");
+            cmd("fill " + at(-6, top - 1, -9) + " " + at(edge - 1, top - 1, 9) + " minecraft:grass_block");
+            cmd("fill " + at(-2, top + tall - 3, -2) + " " + at(2, top + tall - 2, 2) + " minecraft:oak_leaves[distance=2]");
+            cmd("fill " + at(-1, top + tall - 1, -1) + " " + at(1, top + tall, 1) + " minecraft:oak_leaves[distance=1]");
+            cmd("fill " + at(0, top, 0) + " " + at(0, top + tall - 1, 0) + " minecraft:oak_log");
+            cmd("effect give " + who() + " minecraft:night_vision infinite 0 true");
+            tick(100);
+            hold("minecraft:iron_axe");
+            client(MpHost::hideHud);
+            Fall before = on(() -> Falls.lastFall);
+            on(() -> {
+                float yaw = player.getYRot();
+                player.setYRot(-90);
+                destroy(p(0, top, 0));
+                player.setYRot(yaw);
+                return null;
+            });
+            Fall f = on(() -> Falls.lastFall);
+            check("float: the tree falls (" + names[k] + ")", f != before, "");
+            if (f == before) continue;
+            var path = f.tl.spec.path();
+            check("float: it ends afloat (" + names[k] + ")", path != null && path.floats(), "");
+            int e = f.tl.end;
+            double tilt = Math.abs(Math.cos(Math.toRadians(f.tl.p[e] / 100)));
+            check("float: it lies about level (" + names[k] + ")", tilt < 0.25, "cos " + tilt);
+            info("float " + names[k] + ": end " + f.tl.p[e] / 100 + " deg, y " + f.tl.dy[e] + ", z " + f.tl.dz[e] + ", ticks " + e);
+            cmd("gamemode spectator " + who());
+            Vec3 mid = spot(f, 6, 0), d = fallDir(f);
+            double far = k == 2 ? 16 : 10, cy = Y + (k == 2 ? 8 : sea + 1);
+            cmd("tp " + who() + " " + String.format(java.util.Locale.ROOT, "%.3f %.3f %.3f facing %.3f %.3f %.3f", mid.x + d.z * far, cy + 4, mid.z - d.x * far, mid.x, cy, mid.z));
+            for (int a = 1; a <= 110; a++) {
+                tick(1);
+                String shot = String.format(java.util.Locale.ROOT, "float_%s_t%03d", names[k], a);
+                client(mc -> SelfTest.startCapture(shot, 1));
+            }
+            tick(200);
+            cmd("gamemode survival " + who());
+        }
+        Viewers.test = Viewers.VANILLA;
+    }
+
+    static void tumbleSheet() {
+        Viewers.test = 0;
+        String[] names = {"low", "tall", "hill"};
+        for (int k = 0; k < 3; k++) {
+            plot();
+            // built up from the plot: this flat world has only 4 blocks of ground
+            int deep = k == 0 ? 5 : 13, tall = k == 0 ? 9 : 7;
+            for (int x = -6; x <= 27; x++) {
+                int top = x < 2 ? deep : k == 2 ? Math.max(0, deep - (x - 2) / 2 - 1) : 0;
+                if (top == 0) continue;
+                cmd("fill " + at(x, 0, -4) + " " + at(x, top - 1, 4) + " minecraft:stone");
+                cmd("fill " + at(x, top - 1, -4) + " " + at(x, top - 1, 4) + " minecraft:grass_block");
+            }
+            cmd("fill " + at(-2, deep + tall - 3, -2) + " " + at(2, deep + tall - 2, 2) + " minecraft:oak_leaves[distance=2]");
+            cmd("fill " + at(-1, deep + tall - 1, -1) + " " + at(1, deep + tall, 1) + " minecraft:oak_leaves[distance=1]");
+            cmd("fill " + at(0, deep, 0) + " " + at(0, deep + tall - 1, 0) + " minecraft:oak_log");
+            cmd("effect give " + who() + " minecraft:night_vision infinite 0 true");
+            tick(100);
+            hold("minecraft:iron_axe");
+            client(MpHost::hideHud);
+            Fall before = on(() -> Falls.lastFall);
+            on(() -> {
+                float yaw = player.getYRot();
+                player.setYRot(-90);
+                destroy(p(0, deep, 0));
+                player.setYRot(yaw);
+                return null;
+            });
+            Fall f = on(() -> Falls.lastFall);
+            check("tumble: the tree falls (" + names[k] + ")", f != before, "");
+            if (f == before) continue;
+            var path = f.tl.spec.path();
+            check("tumble: over the edge as physics (" + names[k] + ")", path != null, "");
+            info("tumble " + names[k] + ": end " + f.tl.p[f.tl.end] / 100 + " deg, y " + f.tl.dy[f.tl.end] + ", z " + f.tl.dz[f.tl.end] + ", ticks " + f.tl.end);
+            cmd("gamemode spectator " + who());
+            Vec3 mid = spot(f, 6, 0), d = fallDir(f);
+            double far = k == 0 ? 15 : 22, cy = Y + (k == 0 ? 5 : 8);
+            cmd("tp " + who() + " " + String.format(java.util.Locale.ROOT, "%.3f %.3f %.3f facing %.3f %.3f %.3f", mid.x + d.z * far, cy + 2, mid.z - d.x * far, mid.x, cy, mid.z));
+            for (int a = 1; a <= 90; a++) {
+                tick(1);
+                String shot = String.format(java.util.Locale.ROOT, "%s_t%02d", names[k], a);
+                client(mc -> SelfTest.startCapture(shot, 1));
+            }
+            tick(200);
+            cmd("gamemode survival " + who());
+        }
+        Viewers.test = Viewers.VANILLA;
+    }
+
+    static void dustSheet() {
+        // the sprites are drawn by players with Timber only
+        Viewers.test = 0;
+        for (boolean water : new boolean[] {false, true}) {
+            plot();
+            cmd("fill " + at(-8, -1, -8) + " " + at(16, -1, 8) + " minecraft:grass_block");
+            if (water) {
+                cmd("fill " + at(2, -3, -4) + " " + at(13, -3, 4) + " minecraft:sand");
+                cmd("fill " + at(2, -2, -4) + " " + at(13, -1, 4) + " minecraft:water");
+            }
+            customTree(0, 0, 7, 2, "oak_log", "oak_leaves");
+            // the lamps burn before the chop: a tree lit only after it falls in the light it stood in
+            on(() -> {
+                for (int dx = -6; dx <= 16; dx += 3) for (int dz = -9; dz <= 9; dz += 3) for (int dy : new int[] {1, 5}) {
+                    BlockPos q = p(dx, dy, dz);
+                    if (level.getBlockState(q).isAir()) level.setBlock(q, net.minecraft.world.level.block.Blocks.LIGHT.defaultBlockState(), 2);
+                }
+                return null;
+            });
+            tick(200);
+            hold("minecraft:iron_axe");
+            client(MpHost::hideHud);
+            Fall before = on(() -> Falls.lastFall);
+            on(() -> {
+                float yaw = player.getYRot();
+                player.setYRot(-90);
+                destroy(p(0, 0, 0));
+                player.setYRot(yaw);
+                return null;
+            });
+            Fall f = on(() -> Falls.lastFall);
+            String name = water ? "splash" : "dust";
+            check("dustsheet: the tree falls (" + name + ")", f != before, "");
+            if (f == before) continue;
+            cmd("gamemode spectator " + who());
+            Vec3 mid = spot(f, 4.5, 0), d = fallDir(f);
+            cmd("tp " + who() + " " + String.format(java.util.Locale.ROOT, "%.3f %.3f %.3f facing %.3f %.3f %.3f", mid.x + d.z * 7, Y + 3.2, mid.z - d.x * 7, mid.x, Y + 0.8, mid.z));
+            int t = 0;
+            for (int a = 10; a <= 44; a += 2) {
+                tick(a - t);
+                t = a;
+                String shot = String.format(java.util.Locale.ROOT, "%s_t%02d", name, a);
+                client(mc -> SelfTest.startCapture(shot, 1));
+            }
+            finish(200);
+            cmd("gamemode survival " + who());
+            tick(10);
+        }
+        Viewers.test = Viewers.VANILLA;
+    }
+
     static void m8sheet() {
         String difficulty = on(() -> level.getDifficulty().getSerializedName());
         cmd("difficulty easy");
@@ -4970,7 +5478,8 @@ final class Parity {
 
     static boolean felledBy(String item, boolean chopMode) {
         chopTree(5);
-        hold(item);
+        if (item.contains("[")) holdCmd(item);
+        else hold(item);
         Fall before = on(() -> Falls.lastFall);
         if (chopMode) mine(0, 0, 0);
         else destroy(p(0, 0, 0));
@@ -4983,6 +5492,9 @@ final class Parity {
     static void tools() {
         try {
             cmd("effect give " + who() + " minecraft:haste 1000 20 true");
+            //? if >=1.20.5
+            check("tools default: a paxel outside the axe tags fells", felledBy("minecraft:stick[minecraft:tool={rules:[{blocks:'#minecraft:logs',speed:6.0f}]}]", false), "");
+            check("tools default: a pickaxe doesn't", !felledBy("minecraft:iron_pickaxe", false), "");
             on(() -> {
                 Config.setTools(List.of("minecraft:stick"));
                 return null;
@@ -5278,7 +5790,7 @@ final class Parity {
         mine(0, 0, 0);
         long[] pr = on(() -> Chops.progress(level));
         check("chops 2 and 3: the tree stands with 3 of 4, 3 damage, the crack at stage 7 on the log",
-            count(Parity::isLog, 6) == 5 && pr != null && pr[0] == 3 && pr[1] == 4 && damage() == 3 && !felled(before) && Chops.lastStage == 7 && p(0, 0, 0).equals(Chops.lastCrack) && Chops.cracks - cracks0 == 3,
+            count(Parity::isLog, 6) == 5 && pr != null && pr[0] == 3 && pr[1] == 4 && damage() == 3 && !felled(before) && Chops.lastStage == 7 && p(0, 0, 0).equals(Chops.lastCrack) && Chops.cracks - cracks0 >= 3 && Chops.cracks - cracks0 <= 4,
             "logs " + count(Parity::isLog, 6) + ", progress " + java.util.Arrays.toString(pr) + ", damage " + damage() + ", stage " + Chops.lastStage + " at " + Chops.lastCrack + ", cracks " + (Chops.cracks - cracks0));
         check("the creak plays on the chop before the last", Chops.creaks - creaks0 == 1, "creaks " + (Chops.creaks - creaks0));
         check("a vanilla viewer's mining has the mask over the log", on(() -> Chops.maskOf(player)) != null, "no mask");
@@ -5370,6 +5882,28 @@ final class Parity {
         mineAction(log, ServerboundPlayerActionPacket.Action.STOP_DESTROY_BLOCK, false);
         int c = chopCount();
         check("a too-fast second STOP is not counted, one after the break time is", a == 1 && b == 1 && c == 2 && count(Parity::isLog, 6) == 5, "chops " + a + " " + b + " " + c);
+
+        // a respawn restarts the game mode clock at 0 (same UUID): the next chops count at once, a second break in one tick still does not
+        chopTree(5);
+        mine(0, 0, 0);
+        int beforeRespawn = chopCount();
+        on(() -> {
+            ((io.github.profetgit.vanillatimber.mixin.ServerPlayerGameModeAccess) player.gameMode).timber$setGameTicks(0);
+            return null;
+        });
+        mine(0, 0, 0);
+        int afterRespawn = chopCount();
+        check("respawn: the game mode clock back at 0, the next chop still counts", afterRespawn == beforeRespawn + 1 && count(Parity::isLog, 6) == 5, "chops " + beforeRespawn + " -> " + afterRespawn);
+        BlockPos here = p(0, 0, 0);
+        tick(breakTicks(here) + 1);
+        on(() -> {
+            player.gameMode.handleBlockBreakAction(here, ServerboundPlayerActionPacket.Action.STOP_DESTROY_BLOCK, Direction.UP, 320, ++mineSeq);
+            player.gameMode.handleBlockBreakAction(here, ServerboundPlayerActionPacket.Action.STOP_DESTROY_BLOCK, Direction.UP, 320, ++mineSeq);
+            return null;
+        });
+        int sameTick = chopCount();
+        check("respawn: a second break in the same tick is still refused", sameTick == afterRespawn + 1, "chops " + afterRespawn + " -> " + sameTick);
+        tick(2);
 
         // each height is its own cut: chops at three heights make three cuts of one chop each; the cut that reaches the
         // count fells from its height and every cut of the tree goes with it

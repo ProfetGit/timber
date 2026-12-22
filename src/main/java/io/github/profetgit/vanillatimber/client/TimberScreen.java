@@ -43,7 +43,7 @@ public final class TimberScreen extends OptionsSubScreen {
     private record Section(String id, String title, Key... keys) {}
 
     private static final Section[] SECTIONS = {
-        new Section("felling", "Felling", Key.CHOPS, Key.CHOP_CURVE, Key.SNEAK, Key.PROTECT),
+        new Section("felling", "Felling", Key.CHOPS, Key.CHOP_CURVE, Key.SNEAK, Key.PROTECT, Key.MODDED_FUNGI),
         new Section("fall", "Fall", Key.ANIMATION, Key.STYLE, Key.LAND_BLOCKS, Key.DROPS, Key.KNOCKBACK, Key.TRUNK_DAMAGE, Key.REPLANT),
         new Section("axe", "Tool", Key.REQUIRE_AXE, Key.DURABILITY),
         new Section("server", "Server", Key.MAX_LOGS, Key.MAX_BLOCKS, Key.RADIUS, Key.FEEDBACK, Key.DISPLAY_CAP, Key.SLICE_MS),

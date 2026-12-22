@@ -70,7 +70,8 @@ public final class TimberSettings {
             v.bool(Key.CHOPS).preview("chop"),
             v.range(Key.CHOP_CURVE).preview("chop"),
             v.choice(Key.SNEAK).preview("sneak"),
-            v.bool(Key.PROTECT).preview("protect"));
+            v.bool(Key.PROTECT).preview("protect"),
+            v.bool(Key.MODDED_FUNGI));
         m.group(t("config.section.fall", "Fall"),
             v.bool(Key.ANIMATION).preview("fall"),
             v.choice(Key.STYLE).preview("fall"),

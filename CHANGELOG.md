@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.5.0 — 2026-12-22
+
+### Added
+- **Minecraft 26.4.1** on Fabric.
+- **Dust when a tree comes down**: a low sandy cloud, and a splash when it lands in water.
+- **Modded nether fungi fall** like crimson and warped ones. Turn it off with "Modded nether fungi" in the settings (`modded_fungi`).
+- **MineColonies: the Lumberjack fells whole trees** (1.20.1 and 1.21.1). Its first log brings the tree down and the items land at its feet.
+
+### Changed
+- **Trees fall over cliffs by physics.** At an edge or on a steep slope the trunk tips over the lip, slides, tumbles and comes to rest on the ground that is really there. Falls on level ground look as before.
+- **Trees float.** A tree that falls into water splashes, comes back up and bobs on the surface before it breaks up.
+- **Paxels, saws and mattocks from other mods work without setup.** With the default tools list, any tool that cuts logs faster than a hand fells trees. A list you changed yourself stays as it is.
+
 ## 2.4.40 — 2026-12-21
 
 ### Fixed

@@ -77,6 +77,8 @@ public final class Tools {
     public boolean matches(ItemStack stack) {
         if (stack.isEmpty()) return false;
         for (TagKey<Item> t : tags) if (stack.is(t)) return true;
+        // the default list means "anything that works as an axe": paxels, saws and mattocks many mods leave out of the axe tags
+        if (this == DEFAULTS && stack.getDestroySpeed(net.minecraft.world.level.block.Blocks.OAK_LOG.defaultBlockState()) > 1f) return true;
         if (items.isEmpty()) return false;
         if (!checked) {
             checked = true;

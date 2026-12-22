@@ -49,7 +49,10 @@ public final class MixinPlugin implements IMixinConfigPlugin {
         String name = mixinClassName.substring(mixinClassName.lastIndexOf('.') + 1);
         if (name.startsWith("Sodium05")) return sodium05(node);
         String wanted = METHODS.get(name);
-        if (wanted == null) return true;
+        if (wanted == null) {
+            org.slf4j.LoggerFactory.getLogger("Timber").info("Timber: {} applies", name);
+            return true;
+        }
         String[] shape = wanted.split(":");
         String tail = TAILS.get(name);
         for (MethodNode m : node.methods) {

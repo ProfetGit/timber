@@ -37,6 +37,7 @@ public final class TreeTypes {
     public static TreeType forTrunk(BlockState s) {
         if (s.is(NEVER)) return null;
         for (TreeType t : data) if (s.is(t.trunk())) return t;
+        if (Config.on(Config.Key.MODDED_FUNGI) && ModdedFungi.stem(s)) return ModdedFungi.TYPE;
         return s.is(TreeType.OVERWORLD.trunk()) || s.is(TreeScan.LOGS) ? TreeType.OVERWORLD : null;
     }
 

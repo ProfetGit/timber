@@ -34,6 +34,7 @@ public final class TestBlocks {
         TestBlocks.sink = sink;
         // the one self-test call every loader makes at init on a dedicated server too: arms the server-side run
         if (ServerRun.wanted()) ServerRun.arm();
+        midgard();
 //? if >=1.21.5 {
         block("test_log", k -> new RotatedPillarBlock(BlockBehaviour.Properties.of().strength(2f).setId(k)));
         block("test_branch", k -> new RotatedPillarBlock(BlockBehaviour.Properties.of().strength(2f).setId(k)));
@@ -62,6 +63,23 @@ public final class TestBlocks {
         block("test_fruit", k -> new Fruit(BlockBehaviour.Properties.of().strength(0.2f).noOcclusion(), false));
         block("test_cast", k -> new Fruit(BlockBehaviour.Properties.of().strength(0.2f).noOcclusion(), true));
         block("test_cling", k -> new Cling(BlockBehaviour.Properties.of().strength(0.2f)));
+*///?}
+    }
+
+    /** Midgard Foxed's real ids and block-state shapes (wall-like trunks, fence-like branches, pillar logs) for the {@code midgard} group. */
+    private static void midgard() {
+        for (String n : new String[] {"oak_trunk", "stripped_oak_trunk", "pine_trunk"}) block("middgard", n, k -> new net.minecraft.world.level.block.WallBlock(wood(k)));
+        for (String n : new String[] {"oak_branch", "pine_branch"}) block("middgard", n, k -> new net.minecraft.world.level.block.IronBarsBlock(wood(k)));
+        block("test_fungus_stem", k -> new RotatedPillarBlock(wood(k)));
+        block("test_fungus_wart_block", k -> new Block(wood(k)));
+        block("middgard", "pine_log", k -> new RotatedPillarBlock(wood(k)));
+    }
+
+    private static BlockBehaviour.Properties wood(ResourceKey<Block> k) {
+//? if >=1.21.2 {
+        return BlockBehaviour.Properties.of().strength(2f).noOcclusion().setId(k);
+//?} else {
+        /*return BlockBehaviour.Properties.of().strength(2f).noOcclusion();
 *///?}
     }
 
@@ -105,7 +123,11 @@ public final class TestBlocks {
     private static java.util.function.BiConsumer<ResourceKey<Block>, Block> sink;
 
     private static void block(String name, java.util.function.Function<ResourceKey<Block>, Block> make) {
-        ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(Timber.ID, name));
+        block(Timber.ID, name, make);
+    }
+
+    private static void block(String ns, String name, java.util.function.Function<ResourceKey<Block>, Block> make) {
+        ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(ns, name));
         sink.accept(key, make.apply(key));
     }
 }

@@ -27,6 +27,7 @@
     "DisplayAccess",
     "EntityMixin",
     "ServerPlayerGameModeAccess",
-    "ServerPlayerGameModeMixin"
+    "ServerPlayerGameModeMixin",
+    "compat.MineColoniesMixin"
   ]
 }

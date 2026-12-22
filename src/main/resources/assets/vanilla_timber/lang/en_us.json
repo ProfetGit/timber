@@ -21,6 +21,7 @@
   "vanilla_timber.config.sneak.2": "Sneaking or not",
   "vanilla_timber.config.sneak.desc": "Not sneaking: sneak to break just one log. Only sneaking: only a sneaking chop fells the tree. Sneaking or not: every chop fells it.",
   "vanilla_timber.config.protect": "Protect placed logs",
+  "vanilla_timber.config.modded_fungi": "Modded nether fungi",
   "vanilla_timber.config.replant": "Auto-replant",
   "vanilla_timber.config.animation": "Falling animation",
   "vanilla_timber.config.land_blocks": "Tree stays fallen",

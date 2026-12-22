@@ -14,7 +14,7 @@ public final class DrawnPose {
     public final Timeline tl;
     public final int kn, kt;
     /** This frame: the entity's pitch, the residual on top (degrees), height (blocks), group scales, spawn inflate. */
-    public double tau, rot, res, dy, gx, gy, gz, lx, lz, inflate;
+    public double tau, rot, res, dy, dz, gx, gy, gz, lx, lz, inflate;
     public boolean leaves;
     /** Ring origins (y, z) of rings kn..kt at index k - kn, in the entity's frame (below the byte step). */
     public final double[] oy, oz;
@@ -108,6 +108,7 @@ public final class DrawnPose {
         double sa = Rig.step(tl.p[a] / 100.0), sb = Rig.step(tl.p[b] / 100.0);
         rot = sa + (sb - sa) * f;
         dy = tl.dy[a] + (tl.dy[b] - tl.dy[a]) * f;
+        dz = tl.dz[a] + (tl.dz[b] - tl.dz[a]) * f;
         leaves = tl.leavesGone < 0 || tau < tl.leavesGone - 1;
     }
 

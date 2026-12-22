@@ -1,6 +1,7 @@
 package io.github.profetgit.vanillatimber.server;
 
 import io.github.profetgit.vanillatimber.core.FallSpec;
+import io.github.profetgit.vanillatimber.core.Tumble;
 import io.github.profetgit.vanillatimber.core.Layout;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
@@ -366,6 +367,11 @@ public final class TreeScan {
         for (Tree.Part part : parts) if (!part.leaf()) logRings[part.k()] = true;
         int rs = lymin == Integer.MAX_VALUE ? h : lymin - by - (hang ? 1 : 0);
         FallSpec spec = FallSpec.sized(h, best / 100.0, gap, hang, dr, km, rs);
+        // over an edge the tree tumbles down the real ground; with land_blocks it lies square on the grid, so it keeps the curve
+        if (!axis && best >= 8500 && Config.on(Config.Key.ANIMATION)) {
+            Tumble t = Tumble.run(km + 1, hw / 500.0, spec.dur(), sw.ground(byaw, px / 1000.0, pz / 1000.0, by - gap));
+            if (t != null) spec = spec.over(t);
+        }
         BlockState leaf = take.lastLeaf == null ? null : level.getBlockState(take.lastLeaf);
         return new Tree(origin, parts, px, py, pz, bin, spec, logRings, anchor, gap, hang, logs.size(), take.leafCount, hw,
             Math.min(cw, 4000), chopped, leaf, roots, base.immutable(), total, take.watch);
@@ -903,6 +909,28 @@ public final class TreeScan {
                 if (--r < 1) return drop;
                 p = Fx.local(p, rot, 0, 1, 0);
             }
+        }
+
+        /** The ground from the side, along the trunk's own line from the pivot; row 0 is the layer the tree lies down on. */
+        Tumble.Ground ground(int yaw, double px, double pz, int y0) {
+            double a = Math.toRadians(yaw / 100.0), dx = -Math.sin(a), dz = Math.cos(a);
+            return new Tumble.Ground() {
+                private BlockPos at(int z, int y) {
+                    return BlockPos.containing(px + dx * (z + 0.5), y0 + y, pz + dz * (z + 0.5));
+                }
+
+                @Override
+                public boolean solid(int z, int y) {
+                    BlockPos p = at(z, y);
+                    return level.isLoaded(p) && !open(p);
+                }
+
+                @Override
+                public boolean water(int z, int y) {
+                    BlockPos p = at(z, y);
+                    return level.isLoaded(p) && level.getFluidState(p).is(net.minecraft.tags.FluidTags.WATER);
+                }
+            };
         }
 
         boolean open(BlockPos p) {

@@ -58,7 +58,7 @@ public record TreeType(TagKey<Block> trunk, Optional<TagKey<Block>> crown, Rule 
 
     public boolean isCrown(BlockState s) {
         if (rule == Rule.DISTANCE) return naturalLeaf(s) && (crown.isEmpty() || s.is(crown.get()));
-        return crown.isPresent() && s.is(crown.get());
+        return crown.isPresent() && s.is(crown.get()) || this == ModdedFungi.TYPE && ModdedFungi.crown(s);
     }
 
     public boolean isDecor(BlockState s) {

@@ -40,7 +40,7 @@ public final class Timeline {
     /** Log rings that turn into blocks at their pop tick instead of popping ({@code land_blocks}); all false when none. */
     public final boolean[] landed;
     /** Per frame: pitch and tip bend (centi-degrees, as 1.3.6), squash (x1000), height offset (blocks), phase. */
-    public final double[] p, bn, gx, gy, gz, lx, lz, dy;
+    public final double[] p, bn, gx, gy, gz, lx, lz, dy, dz;
     public final int[] ph;
     /** Tick each log ring is tagged to pop (-1: never), for rings 0..km. */
     public final int[] popTick;
@@ -78,6 +78,7 @@ public final class Timeline {
         lx = new double[n];
         lz = new double[n];
         dy = new double[n];
+        dz = new double[n];
         ph = new int[n];
         for (int i = 0; i < n; i++) {
             double[] f = s.frames.get(i);
@@ -90,6 +91,7 @@ public final class Timeline {
             lz[i] = f[6];
             dy[i] = f[7];
             ph[i] = (int) f[8];
+            dz[i] = f[9];
         }
         popTick = s.popTick;
         leavesGone = s.leavesGone;
@@ -120,6 +122,7 @@ public final class Timeline {
         out.lx = lerp(lx[a], lx[b], f) / 1000.0;
         out.lz = lerp(lz[a], lz[b], f) / 1000.0;
         out.dy = lerp(dy[a], dy[b], f);
+        out.dz = lerp(dz[a], dz[b], f);
         out.leaves = leavesGone < 0 || tau < leavesGone - 1;
         out.alive = tau < end;
         // the spawn pose is 1.006x about each block's centre (no z-fighting with the blocks still standing); the first
@@ -218,7 +221,7 @@ public final class Timeline {
 
     /** One drawn pose: degrees, scale factors, blocks. */
     public static final class Sample {
-        public double tau, pitch, bend, gx, gy, gz, lx, lz, dy, inflate;
+        public double tau, pitch, bend, gx, gy, gz, lx, lz, dy, dz, inflate;
         public boolean leaves, alive;
     }
 
@@ -233,8 +236,8 @@ public final class Timeline {
         int leavesGone = -1, settled = -1;
         /** Some leaves stay fallen: the crown keeps its shape at the slam (a squash made the kept leaves jump for a frame, critic). */
         final boolean keep;
-        int n, t, ph, dur, kr, ks, kf, kx;
-        double p, bn, bv, pv, wv, gx = 1000, gy = 1000, gz = 1000, lx = 1000, lz = 1000, y, y0;
+        int n, t, ph, dur, kr, ks, kf, kx, at;
+        double p, bn, bv, pv, wv, gx = 1000, gy = 1000, gz = 1000, lx = 1000, lz = 1000, y, y0, z;
         boolean shiver = true, flex = true, hang, whoosh, dropped, done;
 
         Sim(FallSpec s, boolean[] logRings, boolean poof, boolean keep) {
@@ -260,7 +263,7 @@ public final class Timeline {
         }
 
         void frame() {
-            frames.add(new double[] {p, bn, gx, gy, gz, lx, lz, y, ph});
+            frames.add(new double[] {p, bn, gx, gy, gz, lx, lz, y, ph, z});
         }
 
         void event(Kind k, int ring, float v, float pitch) {
@@ -329,7 +332,64 @@ public final class Timeline {
             }
         }
 
+        /** Over an edge: the tumble's ticks, the slam's squash and the leaves' burst at its first hard hit, then the pops. */
+        void tumble() {
+            Tumble r = s.path();
+            int i = Math.min(t, r.p().length) - 1, u = i - r.impact();
+            if (t == 1) y0 = y;
+            follow(i);
+            if (!whoosh && i * 2 >= r.impact()) {
+                whoosh = true;
+                event(Kind.WHOOSH, -1, 0.8f, 0.6f);
+            }
+            if (u == 0) {
+                // the trunk stays springy: it whips and wobbles out of the hit
+                if (keep) shape(1060, 1000, 820, 1000, 1000);
+                else shape(1060, 1000, 820, 1080, 380);
+                event(Kind.IMPACT, -1, 1.6f, 0.6f);
+            }
+            if (u == 1) {
+                if (keep) shape(980, 1000, 1060, 1000, 1000);
+                else shape(980, 1000, 1060, 1140, 90);
+            }
+            if (u == 2) {
+                if (!poof) {
+                    leavesGone = n;
+                    event(Kind.LEAVES_GONE, -1, 0, 0);
+                }
+                shape(1010, 1000, 985, 1000, 1000);
+            }
+            if (u == 3) shape(1000, 1000, 1000, 1000, 1000);
+            for (int j = 0; j < r.thuds().length; j++) {
+                // each hit is softer, higher and squashes less than the one before
+                int h = r.thuds()[j];
+                double f = Math.pow(0.65, j);
+                if (h == i) {
+                    event(Kind.THUD, -1, (float) Math.max(0.35, f), 0.75f + 0.12f * j);
+                    shape(1000 + 50 * f, 1000, 1000 - 130 * f, 1000, 1000);
+                }
+                if (h == i - 1) shape(1000 - 18 * f, 1000, 1000 + 48 * f, 1000, 1000);
+                if (h == i - 2) shape(1000, 1000, 1000, 1000, 1000);
+            }
+            if (i < r.rest()) return;
+            phase(poof ? 8 : 7);
+            kx = 4;
+        }
+
+        /** The tumble's tick {@code i}; afloat it goes on under the pops. */
+        void follow(int i) {
+            Tumble r = s.path();
+            at = Math.min(i, r.p().length - 1);
+            p = r.p()[at];
+            y = y0 + r.y()[at] / 1000.0;
+            z = r.z()[at] / 1000.0;
+        }
+
         void fall() {
+            if (s.path() != null) {
+                tumble();
+                return;
+            }
             int u = Math.min(t, dur);
             long f = Curve.at(dur, u);
             long fr = Math.max(Math.round(s.hit() * 100), 9000) + 1000;
@@ -417,6 +477,7 @@ public final class Timeline {
          */
         void poofing() {
             int u = t;
+            if (s.path() != null) follow(at + 1);
             if (u == 2) {
                 event(Kind.INHALE, -1, 0.8f, 1.1f);
                 swell(1030, 965);
@@ -441,9 +502,10 @@ public final class Timeline {
         }
 
         void ripple() {
-            if (t <= 4) arc(0, 4, 140, 1600);
+            if (s.path() != null) follow(at + 1);
+            if (t <= 4 && s.path() == null) arc(0, 4, 140, 1600);
             if (t == 4) {
-                event(Kind.THUD, -1, 0.5f, 1.2f);
+                if (s.path() == null) event(Kind.THUD, -1, 0.5f, 1.2f);
                 settled = n;
             }
             while (kr <= s.km() && t >= ks) {

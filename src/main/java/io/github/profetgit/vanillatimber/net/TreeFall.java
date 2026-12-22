@@ -98,6 +98,7 @@ public record TreeFall(int id, BlockPos origin, int px, int py, int pz, int bin,
         buf.writeVarInt(s.ft());
         buf.writeVarInt(s.dr());
         buf.writeVarInt(s.rs());
+        path(buf, s.path());
         buf.writeVarInt(f.logRings.length);
         bits(buf, f.logRings);
         bits(buf, f.landed);
@@ -126,7 +127,7 @@ public record TreeFall(int id, BlockPos origin, int px, int py, int pz, int bin,
         int km = buf.readVarInt();
         double fd = buf.readDouble();
         int ft = buf.readVarInt(), dr = buf.readVarInt(), rs = buf.readVarInt();
-        FallSpec spec = new FallSpec(h, hit, dur, amp, km, fd, ft, dr, rs);
+        FallSpec spec = new FallSpec(h, hit, dur, amp, km, fd, ft, dr, rs, path(buf));
         boolean[] rings = new boolean[buf.readVarInt()], landed = new boolean[rings.length];
         unbits(buf, rings);
         unbits(buf, landed);
@@ -144,6 +145,28 @@ public record TreeFall(int id, BlockPos origin, int px, int py, int pz, int bin,
             cells[i + 3] = buf.readVarInt();
         }
         return new TreeFall(id, origin, px, py, pz, bin, spec, rings, landed, e, probe, palette, cells, poof);
+    }
+
+    /** Each tick as its step from the last one: 1-2 bytes a number. */
+    private static void path(RegistryFriendlyByteBuf buf, io.github.profetgit.vanillatimber.core.Tumble t) {
+        buf.writeVarInt(t == null ? 0 : t.p().length);
+        if (t == null) return;
+        for (int[] v : new int[][] {t.p(), t.y(), t.z()}) for (int i = 0; i < v.length; i++) zig(buf, v[i] - (i == 0 ? 0 : v[i - 1]));
+        buf.writeVarInt(t.impact());
+        buf.writeVarInt(t.thuds().length);
+        for (int h : t.thuds()) buf.writeVarInt(h);
+        buf.writeVarInt(t.rest());
+    }
+
+    private static io.github.profetgit.vanillatimber.core.Tumble path(RegistryFriendlyByteBuf buf) {
+        int n = buf.readVarInt();
+        if (n == 0) return null;
+        int[][] v = new int[3][n];
+        for (int[] a : v) for (int i = 0; i < n; i++) a[i] = unzig(buf) + (i == 0 ? 0 : a[i - 1]);
+        int impact = buf.readVarInt();
+        int[] thuds = new int[buf.readVarInt()];
+        for (int i = 0; i < thuds.length; i++) thuds[i] = buf.readVarInt();
+        return new io.github.profetgit.vanillatimber.core.Tumble(v[0], v[1], v[2], impact, thuds, buf.readVarInt());
     }
 
     private static void bits(RegistryFriendlyByteBuf buf, boolean[] v) {

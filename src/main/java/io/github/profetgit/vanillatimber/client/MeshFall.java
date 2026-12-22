@@ -298,7 +298,7 @@ final class MeshFall {
             air.add(BlockPos.asLong(o.getX() + cells[i * 4], o.getY() + cells[i * 4 + 1], o.getZ() + cells[i * 4 + 2]));
             if (landRing[i] < 0) continue;
             int gi = (ring[i] - kn) * 2 + (leaf[i] ? 1 : 0);
-            if (mats[gi] == null) mats[gi] = pose(new Matrix4f(), ring[i], 0, s.pitch, s.dy, leaf[i] ? s.lx : s.gx, s.gy, leaf[i] ? s.lz : s.gz, ly, lz, 0, 0, 0);
+            if (mats[gi] == null) mats[gi] = pose(new Matrix4f(), ring[i], 0, s.pitch, s.dy, s.dz, leaf[i] ? s.lx : s.gx, s.gy, leaf[i] ? s.lz : s.gz, ly, lz, 0, 0, 0);
             mats[gi].transformPosition(cx[i], cy[i], cz[i], w);
             at[i] = BlockPos.asLong(Mth.floor(w.x), Mth.floor(w.y), Mth.floor(w.z));
             BlockState b = states[i];
@@ -360,7 +360,7 @@ final class MeshFall {
             g.llight = new int[g.quads * 4];
             g.to = new float[g.quads * 12];
             g.luv = new float[g.quads * 8];
-            Matrix4f mr = pose(new Matrix4f(), g.k, 0, s.pitch, s.dy, g.leaf ? s.lx : s.gx, s.gy, g.leaf ? s.lz : s.gz, ly, lz, 0, 0, 0);
+            Matrix4f mr = pose(new Matrix4f(), g.k, 0, s.pitch, s.dy, s.dz, g.leaf ? s.lx : s.gx, s.gy, g.leaf ? s.lz : s.gz, ly, lz, 0, 0, 0);
             for (int qi = 0; qi < g.quads; qi++) {
                 int b = g.block[qi];
                 float bx = BlockPos.getX(at[b]) + 0.5f - (float) x, by = BlockPos.getY(at[b]) + 0.5f - (float) y0, bz = BlockPos.getZ(at[b]) + 0.5f - (float) z;
@@ -438,17 +438,18 @@ final class MeshFall {
 
     /** The group matrix of ring k at the exact sample (origins from {@link #origins}), translated by -cam. */
     private Matrix4f pose(Matrix4f out, int k, boolean lf, Timeline.Sample s, double camX, double camY, double camZ) {
-        return pose(out, k, 0, s.pitch, s.dy, lf ? s.lx : s.gx, s.gy, lf ? s.lz : s.gz, oy, oz, camX, camY, camZ);
+        return pose(out, k, 0, s.pitch, s.dy, s.dz, lf ? s.lx : s.gx, s.gy, lf ? s.lz : s.gz, oy, oz, camX, camY, camZ);
     }
 
     /** The group matrix of ring k as drawn this frame, translated by -cam. */
     private Matrix4f pose(Matrix4f out, int k, boolean lf, DrawnPose d, double camX, double camY, double camZ) {
-        return pose(out, k, d.rot, d.res, d.dy, lf ? d.lx : d.gx, d.gy, lf ? d.lz : d.gz, d.oy, d.oz, camX, camY, camZ);
+        return pose(out, k, d.rot, d.res, d.dy, d.dz, lf ? d.lx : d.gx, d.gy, lf ? d.lz : d.gz, d.oy, d.oz, camX, camY, camZ);
     }
 
-    private Matrix4f pose(Matrix4f out, int k, double rot, double res, double dy, double sx, double sy, double sz, double[] oy,
+    private Matrix4f pose(Matrix4f out, int k, double rot, double res, double dy, double dz, double sx, double sy, double sz, double[] oy,
                           double[] oz, double camX, double camY, double camZ) {
-        return out.translation((float) (x - camX), (float) (y0 + dy - camY), (float) (z - camZ))
+        double a = Math.toRadians(yaw);
+        return out.translation((float) (x - Math.sin(a) * dz - camX), (float) (y0 + dy - camY), (float) (z + Math.cos(a) * dz - camZ))
             .rotateY((float) Math.toRadians(-yaw))
             .rotateX((float) Math.toRadians(rot))
             .translate(0, (float) oy[k - kn], (float) oz[k - kn])
@@ -536,6 +537,75 @@ final class MeshFall {
 
     /** The poof: a puff at a spread of the tree's blocks as they were on its last drawn frame, bigger at the logs. */
     private boolean poofed;
+
+    private int stirred;
+
+    /** The tick each log ring last splashed into the water, afloat; and the last tick looked at. */
+    private int[] splashed;
+    private boolean[] wet;
+    private int swum = -1;
+
+    /** Dust or splashes at the plunge onto the stump, along the trunk at the slam and where a tumbling tree hits again, once each. */
+    private void stirs(ClientLevel level, double t) {
+        var path = tl.spec.path();
+        for (; stirred < tl.events.size() && t >= tl.events.get(stirred).tick(); stirred++) {
+            Timeline.Event e = tl.events.get(stirred);
+            // a fall that came into view after its slam
+            if (t > e.tick() + 6) continue;
+            if (e.kind() == Timeline.Kind.LAND) stirTrunk(level, e.tick(), GroundFx.ALL, true);
+            if (e.kind() == Timeline.Kind.IMPACT) stirTrunk(level, e.tick(), path == null ? GroundFx.ALL : path.floats() ? GroundFx.TOUCH_DRY : GroundFx.TOUCH, false);
+            if (e.kind() == Timeline.Kind.THUD && path != null) stirTrunk(level, e.tick(), GroundFx.SOFT, false);
+        }
+        if (path != null && path.floats() && (int) t > swum) {
+            swum = (int) t;
+            stirTrunk(level, swum, GroundFx.SWIM, false);
+        }
+    }
+
+    /** One ring of a floating trunk: a splash as it dips in, foam rings around it while it lies in the water. */
+    private void swim(ClientLevel level, int g, int tick, double x, double y, double z, double sx, double sz, double half) {
+        if (splashed == null) {
+            splashed = new int[kt - kn + 1];
+            wet = new boolean[splashed.length];
+            java.util.Arrays.fill(splashed, -99);
+        }
+        boolean in = GroundFx.wet(level, x, y - 0.4, z);
+        if (in && !wet[g] && tick - splashed[g] > 10) {
+            splashed[g] = tick;
+            GroundFx.splash(level, x, y - 0.4, z, sx, sz, half, g);
+        } else if (in && g % 3 == 1 && (tick + g * 5) % 16 == 0) GroundFx.wake(level, x, y - 0.4, z, g);
+        wet[g] = in;
+    }
+
+    private void stirTrunk(ClientLevel level, int tick, int how, boolean stump) {
+        double[] c = new double[blocks * 3];
+        int[] rings = new int[blocks];
+        int n = centresAt(tick, c, rings), top = kt - kn + 1;
+        double[] sum = new double[top * 4];
+        for (int i = 0; i < n; i++) {
+            if (leaf[i]) continue;
+            int g = (ring[i] - kn) * 4;
+            sum[g] += c[i * 3];
+            sum[g + 1] = sum[g + 3] == 0 ? c[i * 3 + 1] : Math.min(sum[g + 1], c[i * 3 + 1]);
+            sum[g + 2] += c[i * 3 + 2];
+            sum[g + 3]++;
+        }
+        double a = Math.toRadians(yaw), sx = Math.cos(a), sz = Math.sin(a);
+        int every = 1 + top / 40, k = 0;
+        for (int g = 0; g < top; g += every) {
+            double m = sum[g * 4 + 3];
+            if (m == 0) continue;
+            double half = Math.min(2, Math.sqrt(m) / 2);
+            if (how == GroundFx.SWIM) {
+                swim(level, g, tick, sum[g * 4] / m, sum[g * 4 + 1], sum[g * 4 + 2] / m, sx, sz, half);
+                continue;
+            }
+            GroundFx.stir(level, sum[g * 4] / m, sum[g * 4 + 1], sum[g * 4 + 2] / m, sx, sz, half, k++, how);
+            if (!stump) continue;
+            GroundFx.stir(level, sum[g * 4] / m, sum[g * 4 + 1], sum[g * 4 + 2] / m, -sz, sx, half, k, how);
+            return;
+        }
+    }
 
     private void poofOnce(ClientLevel level) {
         if (!tl.poof || poofed || level == null) return;
@@ -672,6 +742,7 @@ final class MeshFall {
             dead = true;
             return;
         }
+        stirs(level, t);
         if ((ticks & 1) != 0 || t < 0) return;
         tl.sample(t, sample);
         origins(sample);

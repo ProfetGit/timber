@@ -47,6 +47,7 @@ public final class Falls {
         Hold.clear();
         FELLED.clear();
         Viewers.clear();
+        Workers.clear();
         Chops.stopping();
     }
 
@@ -114,11 +115,17 @@ public final class Falls {
         boolean[] land = landMask(tree);
         if (!chops) wear(level, player, tree.logs() - landedLogs(tree, land));
         else Chops.breakCut(level, player, fin);
+        begin(level, tree, player, tool, land, t0);
+        Timber.LOG.debug("tree at {}: {} logs, {} leaves, {}", pos, tree.logs(), tree.leaves(), tree.spec());
+    }
+
+    private static void begin(ServerLevel level, Tree tree, net.minecraft.world.entity.LivingEntity cutter, ItemStack tool, boolean[] land, long t0) {
 //? if >=1.21.11 {
-        Fall fall = new Fall(nextId++ & 0x7FFFFFFF, level, tree, player, tool, level.getGameRules().get(GameRules.BLOCK_DROPS), land);
+        boolean drops = level.getGameRules().get(GameRules.BLOCK_DROPS);
 //?} else {
-        /*Fall fall = new Fall(nextId++ & 0x7FFFFFFF, level, tree, player, tool, level.getGameRules().getBoolean(GameRules.RULE_DOBLOCKDROPS), land);
+        /*boolean drops = level.getGameRules().getBoolean(GameRules.RULE_DOBLOCKDROPS);
 *///?}
+        Fall fall = new Fall(nextId++ & 0x7FFFFFFF, level, tree, cutter, tool, drops, land);
         lastFall = fall;
         if (!Config.on(Config.Key.ANIMATION)) {
             fall.instantly();
@@ -127,7 +134,25 @@ public final class Falls {
         ACTIVE.computeIfAbsent(level, l -> new ArrayList<>()).add(fall);
         fall.hold();
         if (timed()) fall.chopNs = System.nanoTime() - t0;
-        Timber.LOG.debug("tree at {}: {} logs, {} leaves, {}", pos, tree.logs(), tree.leaves(), tree.spec());
+    }
+
+    /**
+     * A colony worker ({@link Workers}) broke the log at {@code pos}: the rest of its tree falls and drops at the worker,
+     * whose own chopping then finds nothing left. The tool pays for the logs but is never broken here.
+     */
+    static void work(ServerLevel level, net.minecraft.world.entity.LivingEntity worker, BlockPos pos, BlockState state) {
+        if (Migrate.inert || worker.isRemoved() || !level.getBlockState(pos).isAir()) return;
+        int taken = Placed.take(level, pos);
+        if (TreeTypes.forTrunk(state) == null || (taken & 1) != 0 && Config.on(Config.Key.PROTECT) || (taken & 2) != 0 || busy(level, pos)) return;
+        long t0 = System.nanoTime();
+        Tree tree = TreeScan.scan(level, pos, state, worker.getYRot(), null);
+        if (tree == null) return;
+        last = tree;
+        ItemStack held = worker.getMainHandItem(), tool = held.copy();
+        if (Config.on(Config.Key.DURABILITY) && held.isDamageableItem()) {
+            held.setDamageValue(Math.min(held.getMaxDamage() - 1, held.getDamageValue() + tree.logs()));
+        }
+        begin(level, tree, worker, tool, new boolean[tree.logRings().length], t0);
     }
 
     /** The log rings that stay on the ground as blocks ({@code land_blocks}); none without the animation. */
@@ -227,6 +252,7 @@ public final class Falls {
     }
 
     static void tick(ServerLevel level) {
+        Workers.tick(level);
         List<Fall> falls = ACTIVE.get(level);
         if (falls == null || falls.isEmpty()) return;
         if (!timed()) {

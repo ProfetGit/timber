@@ -83,7 +83,8 @@ final class Knock {
         Timeline tl = f.tl;
         double p0 = tl.p[n - 1] / 100.0, p1 = tl.p[n] / 100.0;
         double lo = Math.min(p0, p1) - 0.01, hi = Math.max(p0, p1) + 0.01;
-        double px = f.x, py = f.y0 + tl.dy[n], pz = f.z;
+        Vec3 at = f.at(n);
+        double px = at.x, py = at.y, pz = at.z;
         // one query over the swept wedge: the pivot, the tip at both pitches and between, plus the crown and a mob's size
         double minX = px, maxX = px, minY = py, maxY = py, minZ = pz, maxZ = pz;
         for (int i = 0; i <= 2; i++) {

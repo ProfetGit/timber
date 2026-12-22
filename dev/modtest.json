@@ -42,6 +42,10 @@
         {
           "mc": "26.3",
           "loader": "fabric"
+        },
+        {
+          "mc": "26.4.1",
+          "loader": "fabric"
         }
       ]
     },
@@ -121,15 +125,15 @@
           "tag": "all"
         },
         {
-          "mc": "26.3",
+          "mc": [
+            "26.4.1",
+            "26.3"
+          ],
           "loader": "fabric"
         },
         {
           "mc": [
             "26.3",
-            "26.2",
-            "26.1.2",
-            "1.21.11",
             "1.21.1",
             "1.20.1"
           ],
@@ -147,9 +151,6 @@
         },
         {
           "mc": [
-            "26.2",
-            "26.1.2",
-            "1.21.11",
             "1.21.1",
             "1.20.1"
           ],
@@ -183,12 +184,9 @@
         },
         {
           "mc": [
-            "1.20.1",
             "26.3",
-            "26.2",
-            "26.1.2",
-            "1.21.11",
-            "1.21.1"
+            "1.21.1",
+            "1.20.1"
           ],
           "loader": [
             "fabric",
@@ -206,13 +204,17 @@
           }
         },
         {
-          "mc": "26.1.2",
-          "loader": "quilt",
+          "mc": "26.4.1",
+          "loader": "fabric",
+          "side": "server",
+          "tag": "parity",
           "vars": {
-            "scene": "smoke,fall,mesh",
-            "frames": "24"
-          },
-          "tag": "scenes"
+            "scene": "parity",
+            "mode": "server",
+            "groups": "oak,replant,knock,claims,durability",
+            "timing": "0",
+            "tickrate": "100"
+          }
         }
       ],
       "timing": [
@@ -444,6 +446,21 @@
       "jars": [
         "dev/addons/guita-branches-1.21.1.jar",
         "dev/addons/guita-macu_lib-1.21.1.jar"
+      ]
+    },
+    "minecolonies": {
+      "jars": [
+        "dev/addons/minecolonies/minecolonies-1448-{mc}.jar",
+        "dev/addons/minecolonies/structurize-{mc}.jar",
+        "dev/addons/minecolonies/blockui-{mc}.jar",
+        "dev/addons/minecolonies/domum-{mc}.jar"
+      ]
+    },
+    "malum": {
+      "jars": [
+        "dev/addons/malum/malum-1.21.1-1.8.2.jar",
+        "dev/addons/malum/lodestone-1.21.1-1.8.2.jar",
+        "dev/addons/malum/curios-neoforge-9.5.1+1.21.1.jar"
       ]
     },
     "sodium_old": {
@@ -854,6 +871,14 @@
       "client": true
     },
     "chopsheet": {
+      "client": true
+    },
+    "malum": {
+      "client": true
+    },
+    "midgard": {},
+    "claimcells": {},
+    "stilllife": {
       "client": true
     },
     "layersheet": {
