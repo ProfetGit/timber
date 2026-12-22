@@ -839,11 +839,12 @@ public final class ChopModels {
     public static String chipSprite(BlockAndTintGetter level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
         BlockStateModel m = model(state);
-        ModelData data = m.getModelData(level, pos, state, ModelData.EMPTY);
-//? if >=26.1 {
-        return m.particleMaterial(data).sprite().contents().name().toString();
+//? if >=26.4.1 {
+        /^return m.particleMaterial(level, pos, state).sprite().contents().name().toString();
+^///?} else if >=26.1 {
+        return m.particleMaterial(m.getModelData(level, pos, state, ModelData.EMPTY)).sprite().contents().name().toString();
 //?} else {
-        /^return m.particleIcon(data).contents().name().toString();
+        /^return m.particleIcon(m.getModelData(level, pos, state, ModelData.EMPTY)).contents().name().toString();
 ^///?}
     }
 
@@ -853,12 +854,14 @@ public final class ChopModels {
         if (box == Cut.WHOLE) return new int[] {-1, -1};
         BlockState state = level.getBlockState(pos);
         BlockStateModel m = model(state);
-        ModelData data = m.getModelData(level, pos, state, ModelData.EMPTY);
         List<BlockStateModelPart> parts = new ArrayList<>();
-//? if >=26.1 {
-        m.collectParts(RandomSource.create(42L), parts, data);
+//? if >=26.4.1 {
+        /^m.collectParts(level, pos, state, RandomSource.create(42L), parts);
+^///?} else if >=26.1 {
+        m.collectParts(RandomSource.create(42L), parts, m.getModelData(level, pos, state, ModelData.EMPTY));
 //?} else {
-        /^for (ChunkSectionLayer layer : m.getRenderTypes(state, RandomSource.create(42L), data)) m.collectParts(RandomSource.create(42L), parts, data, layer);
+        /^ModelData data = m.getModelData(level, pos, state, ModelData.EMPTY);
+        for (ChunkSectionLayer layer : m.getRenderTypes(state, RandomSource.create(42L), data)) m.collectParts(RandomSource.create(42L), parts, data, layer);
 ^///?}
         int viaModel = 0;
         for (BlockStateModelPart part : parts) {
@@ -876,6 +879,7 @@ public final class ChopModels {
             this.wrapped = wrapped;
         }
 
+//? if <26.4.1 {
         @Override
         public ModelData getModelData(BlockAndTintGetter level, BlockPos pos, BlockState state, ModelData data) {
             data = wrapped.getModelData(level, pos, state, data);
@@ -893,13 +897,42 @@ public final class ChopModels {
 ^///?}
             return out.build();
         }
+//?}
 
         @Override
         public void collectParts(RandomSource random, List<BlockStateModelPart> output) {
             wrapped.collectParts(random, output);
         }
 
-//? if >=26.1 {
+//? if >=26.4.1 {
+        /^// Forge 68 dropped the model data hook: the model sees the level itself
+        @Override
+        public void collectParts(BlockAndTintGetter level, BlockPos pos, BlockState state, RandomSource random, List<BlockStateModelPart> output) {
+            int box = ChoppedCells.box(pos);
+            if (box == Cut.WHOLE || isEmpty(level)) {
+                wrapped.collectParts(level, pos, state, random, output);
+                return;
+            }
+            ChoppedCells.drew();
+            output.addAll(parts(wrapped, cell(level, pos, state, box), null, null));
+        }
+
+        @Override
+        public net.minecraft.client.resources.model.sprite.Material.Baked particleMaterial() {
+            return wrapped.particleMaterial();
+        }
+
+        @Override
+        public net.minecraft.client.resources.model.sprite.Material.Baked particleMaterial(BlockAndTintGetter level, BlockPos pos, BlockState state) {
+            BlockState strip = ChoppedCells.box(pos) == Cut.WHOLE ? null : stripped(state);
+            return strip == null ? wrapped.particleMaterial(level, pos, state) : model(strip).particleMaterial();
+        }
+
+        @Override
+        public int materialFlags() {
+            return wrapped.materialFlags();
+        }
+^///?} else if >=26.1 {
         @Override
         public void collectParts(RandomSource random, List<BlockStateModelPart> output, ModelData data) {
             List<Cell> cells = data == null ? null : data.get(CELLS);

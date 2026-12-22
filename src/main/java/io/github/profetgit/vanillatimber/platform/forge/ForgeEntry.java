@@ -82,7 +82,7 @@ public final class ForgeEntry implements Platform {
             return false;
         });
         RegisterCommandsEvent.BUS.addListener(e -> Hooks.commands(e.getDispatcher()));
-        if (FMLEnvironment.dist.isClient()) ForgeClientEntry.register();
+        if (FMLEnvironment.dist.isClient()) ForgeClientEntry.register(context);
     }
 
     @Override

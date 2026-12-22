@@ -10,7 +10,7 @@ import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraftforge.client.ConfigScreenHandler;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
-import net.minecraftforge.fml.ModLoadingContext;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.network.PacketDistributor;
 
@@ -19,11 +19,11 @@ final class ForgeClientEntry implements Platform.Client {
     private ForgeClientEntry() {
     }
 
-    static void register() {
+    static void register(FMLJavaModLoadingContext context) {
         TimberClient.init(new ForgeClientEntry());
 //? if >=1.21.11
         io.github.profetgit.vanillatimber.client.ChopModels.register();
-        if (ConfigHook.AVAILABLE) ModLoadingContext.get().registerExtensionPoint(ConfigScreenHandler.ConfigScreenFactory.class, () -> new ConfigScreenHandler.ConfigScreenFactory(screen -> ConfigHook.create(screen)));
+        if (ConfigHook.AVAILABLE) context.registerExtensionPoint(ConfigScreenHandler.ConfigScreenFactory.class, () -> new ConfigScreenHandler.ConfigScreenFactory(screen -> ConfigHook.create(screen)));
         ClientPlayerNetworkEvent.LoggingIn.BUS.addListener(e -> TimberClient.joined());
         ClientPlayerNetworkEvent.LoggingOut.BUS.addListener(e -> TimberClient.left());
         TickEvent.LevelTickEvent.Post.BUS.addListener(e -> {

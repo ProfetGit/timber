@@ -3,7 +3,7 @@
 ## 2.5.0 — 2026-12-22
 
 ### Added
-- **Minecraft 26.4.1** on Fabric.
+- **Minecraft 26.4.1** on Fabric, NeoForge and Forge.
 - **Dust when a tree comes down**: a low sandy cloud, and a splash when it lands in water.
 - **Modded nether fungi fall** like crimson and warped ones. Turn it off with "Modded nether fungi" in the settings (`modded_fungi`).
 - **MineColonies: the Lumberjack fells whole trees** (1.20.1 and 1.21.1). Its first log brings the tree down and the items land at its feet.
