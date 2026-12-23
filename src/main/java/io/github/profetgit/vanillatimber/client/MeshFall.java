@@ -552,7 +552,7 @@ final class MeshFall {
             Timeline.Event e = tl.events.get(stirred);
             // a fall that came into view after its slam
             if (t > e.tick() + 6) continue;
-            if (e.kind() == Timeline.Kind.LAND) stirTrunk(level, e.tick(), GroundFx.ALL, true);
+            if (e.kind() == Timeline.Kind.LAND) stirTrunk(level, e.tick(), GroundFx.STUMP, true);
             if (e.kind() == Timeline.Kind.IMPACT) stirTrunk(level, e.tick(), path == null ? GroundFx.ALL : path.floats() ? GroundFx.TOUCH_DRY : GroundFx.TOUCH, false);
             if (e.kind() == Timeline.Kind.THUD && path != null) stirTrunk(level, e.tick(), GroundFx.SOFT, false);
         }

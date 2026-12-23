@@ -928,7 +928,8 @@
   "select": {
     "code": [
       "src/main/java/*/server/Wood.java",
-      "src/main/java/*/server/Displays.java"
+      "src/main/java/*/server/Displays.java",
+      "src/main/java/*/server/Fx.java"
     ]
   }
 }

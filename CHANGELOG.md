@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.5.2 — 2026-12-23
+
+### Added
+- **guita's Woodworks: beams fall with the tree.** Beams of the same wood as the trunk come down with it, like the branches of guita's Branches. Beams you placed yourself stay.
+
+### Changed
+- **Smaller dust when a tree drops onto its stump.** A few small puffs around the trunk instead of a big cloud. The dust when the tree slams down is unchanged.
+
 ## 2.5.0 — 2026-12-22
 
 ### Added

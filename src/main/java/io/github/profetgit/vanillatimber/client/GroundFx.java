@@ -35,8 +35,8 @@ import net.minecraft.resources.Identifier;
 final class GroundFx {
     private GroundFx() {}
 
-    /** Along the whole trunk; only where it touches; the same but not in water; small puffs where it touches; afloat (not a stir). */
-    static final int ALL = 0, TOUCH = 1, TOUCH_DRY = 2, SOFT = 3, SWIM = 4;
+    /** Along the whole trunk; only where it touches; the same but not in water; small puffs where it touches; afloat (not a stir); the short drop onto the stump. */
+    static final int ALL = 0, TOUCH = 1, TOUCH_DRY = 2, SOFT = 3, SWIM = 4, STUMP = 5;
 
     private static final int DUST = 0, DUST_SMALL = 1, SPLASH = 2, WAKE = 3;
     private static final String[] NAMES = {"dust_", "dust_small_", "splash_", "wake_"};
@@ -67,23 +67,24 @@ final class GroundFx {
      */
     static void stir(ClientLevel level, double x, double y, double z, double sx, double sz, double half, int k, int how) {
         RandomSource r = level.getRandom();
+        boolean stump = how == STUMP, whole = how == ALL || stump;
         BlockPos.MutableBlockPos q = BlockPos.containing(x, y, z).mutable();
         // a log's centre can lie a hair inside the ground at the slam
         if (!water(level, q) && level.getBlockState(q).getCollisionShape(level, q).isEmpty()) q.move(0, -1, 0);
         if (water(level, q)) {
-            if (how == ALL || how == TOUCH) splash(level, x, q.getY() + 0.5, z, sx, sz, half, k);
+            if (whole || how == TOUCH) splash(level, x, q.getY() + 0.5, z, sx, sz, half, k);
             return;
         }
-        for (int i = 0; i < (how == ALL ? 3 : 0) && level.getBlockState(q).getCollisionShape(level, q).isEmpty(); i++) q.move(0, -1, 0);
+        for (int i = 0; i < (whole ? 3 : 0) && level.getBlockState(q).getCollisionShape(level, q).isEmpty(); i++) q.move(0, -1, 0);
         BlockState ground = level.getBlockState(q);
-        if (ground.getCollisionShape(level, q).isEmpty() || how != ALL && y - q.getY() > 1.95) return;
+        if (ground.getCollisionShape(level, q).isEmpty() || !whole && y - q.getY() > 1.95) return;
         for (int s = -1; s <= 1; s += 2) {
             for (int small = 0; small < 2; small++) {
                 boolean skip = (k + (s + 1) / 2) % 2 != 0;
-                if (how == SOFT ? small == 0 || skip : small == 0 && skip) continue;
-                float size = small == 0 ? 1.7F + r.nextFloat() * 0.6F : 0.9F + r.nextFloat() * 0.3F;
-                double off = s * (half + (small == 0 ? 0.25 : 0.55) + r.nextDouble() * 0.35), along = (r.nextDouble() - 0.5) * 0.8;
-                double v = s * (0.07 + r.nextDouble() * 0.06);
+                if (stump ? small == 0 : how == SOFT ? small == 0 || skip : small == 0 && skip) continue;
+                float size = small == 0 ? 1.7F + r.nextFloat() * 0.6F : stump ? 0.7F + r.nextFloat() * 0.2F : 0.9F + r.nextFloat() * 0.3F;
+                double off = s * (half + (small == 0 || stump ? 0.25 : 0.55) + r.nextDouble() * (stump ? 0.15 : 0.35)), along = (r.nextDouble() - 0.5) * 0.8;
+                double v = s * (0.07 + r.nextDouble() * 0.06) * (stump ? 0.6 : 1);
                 puff(level, x + sx * off - sz * along, q.getY() + 1 + size * 0.5 - 0.06, z + sz * off + sx * along,
                     small == 0 ? DUST : DUST_SMALL, size, small == 0 ? 15 + r.nextInt(6) : 10 + r.nextInt(5), sx * v, sz * v);
             }

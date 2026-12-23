@@ -122,6 +122,11 @@ final class Fx {
      * splash on the surface when it lands in water. Returns whether it was water. {@code wide} is the half width, {@code n} the motes.
      */
     private static boolean stir(ServerLevel level, Vec3 at, double wide, int n) {
+        return stir(level, at, wide, n, n);
+    }
+
+    /** {@code dry}: the motes on dry ground, {@code n} those of a splash. */
+    private static boolean stir(ServerLevel level, Vec3 at, double wide, int n, int dry) {
         BlockPos.MutableBlockPos q = BlockPos.containing(at).mutable();
         if (!level.getFluidState(q).is(FluidTags.WATER)) q.move(0, -1, 0);
         if (level.getFluidState(q).is(FluidTags.WATER)) {
@@ -139,9 +144,9 @@ final class Fx {
         BlockState ground = level.getBlockState(q);
         if (ground.getCollisionShape(level, q).isEmpty()) return false;
         Vec3 low = new Vec3(at.x, q.getY() + 1.35, at.z);
-        drawn(level, dust(0.74f, 0.67f, 0.55f, 2.2f), low, wide * 0.6, 0.15, wide * 0.6, 0, n * 3);
+        drawn(level, dust(0.74f, 0.67f, 0.55f, 2.2f), low, wide * 0.6, 0.15, wide * 0.6, 0, dry * 3);
         // puffs rolling out low to both sides carry the cloud
-        for (int i = 0; i < n; i++) {
+        for (int i = 0; i < dry; i++) {
             double a = level.getRandom().nextDouble() * Math.PI * 2, v = 0.06 + level.getRandom().nextDouble() * 0.1;
             drawn(level, ParticleTypes.CLOUD, low.add(Math.cos(a) * 0.5, -0.1, Math.sin(a) * 0.5), Math.cos(a) * v, 0.02, Math.sin(a) * v, 1, 0);
         }
@@ -201,7 +206,7 @@ final class Fx {
         Vec3 p = local(at, 0, f.tree.yaw(), 0.15, f.lz);
         particle(level, ParticleTypes.SMALL_GUST, p, 0.4, 0.05, 0.4, 0, 3);
         particle(level, block(f.tree.log()), p, 0.4, 0.1, 0.4, 0, 8);
-        if (stir(level, p, 0.9, 10)) sound(level, p, SoundEvents.PLAYER_SPLASH, 0.8f, 0.8f);
+        if (stir(level, p, 0.9, 10, 3)) sound(level, p, SoundEvents.PLAYER_SPLASH, 0.8f, 0.8f);
     }
 
     static void creak(ServerLevel level, Vec3 at) {
