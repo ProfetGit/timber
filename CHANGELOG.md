@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.5.4 — 2026-12-26
+
+### Fixed
+- Fixed the settings screen showing only a blurred game in NeoForge 1.21.1 packs with many on-screen overlays from other mods.
+- With the Caustica ray tracing mod installed, trees should now fall in a simpler style instead of vanishing (not yet tried with Caustica itself).
+
 ## 2.5.2 — 2026-12-23
 
 ### Added

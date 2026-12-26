@@ -16,7 +16,7 @@ public final class TimberClient {
      * PRD 5.5 {@code draw}: "server" sends no Hello, so the server shows this player its displays like a vanilla
      * client's. A JVM property until the client config lands (M2).
      */
-    public static final boolean DRAW_LOCAL = !"server".equals(System.getProperty("vanilla_timber.draw"));
+    private static final boolean DRAW_SERVER = "server".equals(System.getProperty("vanilla_timber.draw"));
     private static Platform.Client net;
     /** Hello is out for this connection; a server whose channels arrive after the join (behind a proxy) gets it on a later tick. */
     private static boolean helloSent;
@@ -34,11 +34,17 @@ public final class TimberClient {
         ClientFalls.clear();
         ChoppedCells.clear();
         helloSent = false;
+        if (Platform.get().isModLoaded("caustica")) LOG.info("Caustica skips the world renderer that draws Timber's falls: the server shows them as block displays instead");
         hello();
     }
 
+    /** Whether this client draws falls itself. Under Caustica the mesh would never reach the screen. */
+    public static boolean drawLocal() {
+        return !DRAW_SERVER && !Platform.get().isModLoaded("caustica");
+    }
+
     private static void hello() {
-        if (helloSent || !DRAW_LOCAL || !net.canSendToServer(Hello.TYPE)) return;
+        if (helloSent || !drawLocal() || !net.canSendToServer(Hello.TYPE)) return;
         net.sendToServer(new Hello(Hello.VERSION));
         helloSent = true;
     }

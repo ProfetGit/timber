@@ -54,7 +54,7 @@ public final class ChopClient {
 
     /** The local break of {@code pos} would be a chop: no local removal. */
     public static boolean keeps(BlockPos pos) {
-        if (chops != 1) return false;
+        if (chops != 1 || !TimberClient.drawLocal()) return false;
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null || mc.gameMode == null) return false;
         GameType mode = mc.gameMode.getPlayerMode();

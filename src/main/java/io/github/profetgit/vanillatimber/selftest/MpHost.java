@@ -145,13 +145,13 @@ final class MpHost {
                 chop[0] = nowMicros();
                 mc.gameMode.startDestroyBlock(new BlockPos(x, -60, 8), Direction.WEST);
             })
-            .until("mp " + name + " payload", 200, mc -> TimberClient.DRAW_LOCAL ? ClientFalls.last != null : displays(mc, x) > 0)
-            .until("mp " + name + " fall to end", 900, mc -> TimberClient.DRAW_LOCAL ? ClientFalls.active() == 0 : displays(mc, x) == 0)
+            .until("mp " + name + " payload", 200, mc -> TimberClient.drawLocal() ? ClientFalls.last != null : displays(mc, x) > 0)
+            .until("mp " + name + " fall to end", 900, mc -> TimberClient.drawLocal() ? ClientFalls.active() == 0 : displays(mc, x) == 0)
             .waitTicks(30)
             .run(mc -> {
                 SelfTest.frameHook = null;
                 if (probe) cmd(mc, "tellraw Guest \"[probe] stop\"");
-                if (!TimberClient.DRAW_LOCAL) {
+                if (!TimberClient.drawLocal()) {
                     // draw: server, this client draws the server's displays (the A/B against the mesh): frames only
                     TREES.put(name, String.format(Locale.ROOT, "{\"draw\":\"server\",\"x\":%d,\"chop_us\":%d}", x, chop[0]));
                     StringBuilder cf = new StringBuilder("frame\twall_us\n");
